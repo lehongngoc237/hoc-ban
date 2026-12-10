@@ -1,0 +1,127 @@
+# Góc Phân Tử: chuẩn bị bài ở nhà cùng Puppy
+
+Kho tư liệu tự học **trước khi lên lớp** cho chủ đề *Phân tử – Liên kết hóa học* (KHTN 7, bộ Kết nối tri thức: Bài 5, 6, 7).
+Trợ lý là **Puppy**, một chú cún trắng tai nâu đeo khăn xanh biển. Puppy **chỉ gợi ý** để học sinh tự nghĩ, không đưa đáp án.
+
+## 1. Học được gì từ truongnha.com (và trang này khác ở đâu)
+
+| truongnha.com | Góc Phân Tử |
+|---|---|
+| Ứng dụng một trang, viết bằng JS thuần, chia nhỏ mã, có máy chủ API riêng | Cũng là ứng dụng một trang bằng JS thuần, không cần bước build. Máy chủ Node nhỏ, chỉ dùng thư viện chuẩn và SDK Claude |
+| Màu xanh chàm `#203ABA`/`#2F4FD8`, phông Inter | Nền kem ấm, xanh biển `#1769C8` (màu khăn Puppy), cam san hô. Phông Lexend + Nunito |
+| Trình chiếu slide toàn màn hình, thanh công cụ có laser và bút vẽ | Bố cục "trang vở": cột các bước bên trái, bảng học ở giữa, hình động có thể bấm vào được |
+| Trợ lý "bạn đồng hành" (mặc định là mèo), gợi ý theo nấc "Xem gợi ý tiếp theo" | Puppy (cún) có chế độ AI và chế độ ngoại tuyến. Gợi ý theo bậc thang, có lưới an toàn chặn lộ đáp án |
+| Giọng đọc lấy từ máy chủ `/api/ai/tts`, popup "Ngôn ngữ, phụ đề, giọng, tốc độ" | Cũng có popup chọn Ngôn ngữ, Giọng nam/nữ, Tốc độ, Phụ đề. Thêm **bộ lập ngữ điệu kiểu giáo viên** |
+| Kho bài nhiều môn, có lớp học và đăng nhập | Chỉ một chủ đề, không cần đăng nhập. Có **Sổ chuẩn bị bài** và **Xưởng phân tử** riêng |
+
+## 2. Chạy thử
+
+Cần cài Node.js 18 trở lên.
+
+```bash
+cd puppy-phan-tu
+```
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+Mở tệp `.env` và đặt `ADMIN_PASSWORD`. Có thể điền thêm khóa AI hoặc khóa giọng đọc (xem mục 4).
+
+```bash
+npm start
+```
+
+Sau đó mở:
+- Trang học sinh: http://localhost:8080
+- Trang soạn học liệu cho giáo viên: http://localhost:8080/editor.html
+
+Nếu không có khóa nào, trang vẫn chạy đầy đủ. Puppy khi đó dùng các gợi ý do thầy cô soạn sẵn, còn giọng đọc lấy từ trình duyệt.
+
+## 3. Sửa học liệu (không cần biết lập trình)
+
+Vào `editor.html` và nhập mật khẩu giáo viên. Ở đây thầy cô sửa được:
+- **Thông tin bài**: mục tiêu và câu hỏi khởi động.
+- **Từng bước học**: nội dung, hình minh họa và kịch bản Puppy giảng (tiếng Việt và tiếng Anh). Có nút ▶ Nghe thử.
+  - Hình minh họa có sẵn: mô hình phân tử, mô hình lớp electron, hoạt hình liên kết ion và cộng hóa trị, cân quy tắc hóa trị, biểu đồ phần trăm khối lượng.
+  - Thầy cô cũng có thể tải ảnh hoặc video lên, dán link YouTube, hoặc nhúng trang Canva, PhET, Google Slides.
+- **Câu hỏi**: 4 lựa chọn, đáp án đúng, các gợi ý từ nhẹ đến rõ và lời giải thích.
+- **Gợi ý của Puppy**: từ khóa học sinh hay hỏi, kèm các bước gợi ý tương ứng.
+
+Bấm **Lưu lên máy chủ** thì học sinh thấy ngay. Trước mỗi lần lưu, máy chủ tự sao lưu bản cũ vào `data/backups/`.
+Muốn xem trước khi lưu thì bấm **Xem trước**. Mọi học liệu nằm trong một tệp duy nhất là `data/content.json`.
+
+### Cách viết kịch bản để Puppy giảng có hồn
+| Viết | Puppy sẽ |
+|---|---|
+| `*từ khóa*` | đọc chậm lại, cao giọng nhẹ, ngắt hơi trước và sau từ đó |
+| `\|\|` | dừng lâu, như cô giáo chờ học sinh suy nghĩ |
+| câu kết thúc bằng `?` | lên giọng ở cuối câu và dừng lâu hơn |
+| câu kết thúc bằng `!` | đọc tươi và nhanh hơn một chút |
+| `bằng…` | kéo dài, tạo chút hồi hộp |
+| `[[H2O\|hát hai ô]]` | hiện chữ H₂O nhưng đọc theo cách thầy cô ghi |
+
+Công thức như `H2O`, `Fe2O3`, `Na^+` được tự đọc thành "hát hai ô", "ép e hai ô ba", "en a cộng".
+Các dấu `×`, `=` và `→` được đọc thành "nhân", "bằng" và "suy ra".
+
+## 4. Giọng Puppy: tự nhiên, có nhấn nhá
+
+Mỗi câu được tách thành nhiều cụm, và mỗi cụm có tốc độ, cao độ và khoảng nghỉ riêng (xem `public/js/speech-text.js`):
+- đầu câu đọc chậm rãi; câu kể thì hạ giọng ở cuối; câu hỏi thì lên giọng;
+- từ được nhấn đọc chậm và cao hơn;
+- dừng sau dấu phẩy, sau câu và sau mỗi đoạn;
+- thêm một chút dao động nhỏ để giọng không đều đều như máy.
+
+Có hai bộ máy đọc, nằm trong `public/js/voice.js`:
+1. **Giọng thần kinh trên máy chủ (khuyên dùng, tự nhiên nhất).** Điền `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` vào `.env`. Azure có gói miễn phí 0,5 triệu ký tự mỗi tháng.
+   - Các giọng: `vi-VN-HoaiMyNeural` (nữ), `vi-VN-NamMinhNeural` (nam), `en-US-JennyNeural` và `en-US-GuyNeural` (dùng phong cách *friendly*).
+   - Ngữ điệu ở trên được chuyển thành SSML (`<prosody>`, `<break>`). Âm thanh được lưu đệm trong `data/tts-cache/`, nên mỗi câu chỉ tốn phí một lần.
+2. **Giọng của trình duyệt (miễn phí, dùng khi không có khóa).** Puppy tự chọn giọng tốt nhất có trên máy.
+   - Trên máy tính, **Microsoft Edge** có sẵn giọng Việt rất tự nhiên (HoaiMy, NamMinh). Chrome có giọng Google Tiếng Việt, nhưng chỉ có giọng nữ.
+   - Nếu máy thiếu giọng nam hoặc giọng nữ, Puppy chỉnh cao độ để nghe gần giống, và ghi rõ điều đó trong bảng giọng nói.
+
+## 5. Puppy hỏi gợi mở
+
+- **Có `ANTHROPIC_API_KEY`**: Puppy dùng Claude. Lời dặn cho Puppy nằm trong `server.js`, hàm `puppySystem`. Puppy:
+  - không nói đáp án, không chọn A/B/C/D thay học sinh;
+  - mỗi lượt chỉ đưa một bước nhỏ, và gợi ý rõ dần theo mức học sinh bí;
+  - khi học sinh trả lời đúng thì hỏi lại "vì sao".
+- **Lưới an toàn**: nếu câu trả lời của AI lộ đáp án của câu hỏi đang làm, máy chủ yêu cầu AI viết lại thành một câu hỏi gợi mở.
+- **Giới hạn số câu hỏi**: mỗi học sinh hỏi tối đa `AI_LIMIT` câu trong 10 phút, để kiểm soát chi phí.
+- **Mô hình AI**: mặc định là `claude-opus-5-5`. Muốn rẻ hơn thì đặt `PUPPY_MODEL=claude-haiku-5-5` trong `.env`.
+- **Không có khóa**: Puppy dùng bộ gợi ý ngoại tuyến trong `public/js/hint-engine.js`. Bộ này:
+  - nhận ra câu kiểu "cho mình đáp án", từ chối nhẹ nhàng rồi đưa gợi ý;
+  - kiểm tra câu trả lời của học sinh và yêu cầu giải thích;
+  - nhận ra câu hỏi lạc đề.
+- Học sinh có thể hỏi bằng giọng nói (micro). Thắc mắc được ghi vào **Sổ chuẩn bị bài** để mang lên lớp.
+
+## 6. Đưa lên mạng
+
+- **Có AI và giọng máy chủ**: dùng bất kỳ dịch vụ nào chạy được Node, ví dụ Render, Railway hoặc một VPS. Lệnh chạy là `npm start`, và nhớ khai báo các biến trong `.env`.
+- **Chỉ trang tĩnh** (miễn phí, ví dụ GitHub Pages hoặc Netlify): chạy lệnh dưới đây rồi đăng thư mục `dist/` lên.
+
+```bash
+npm run build:static
+```
+
+Khi sửa học liệu ở bản tĩnh, dùng nút "Xuất JSON" trong trang soạn, rồi thay tệp `dist/data/content.json` bằng tệp vừa xuất.
+
+## 7. Cấu trúc thư mục
+```
+server.js              máy chủ: học liệu, tải tệp, Puppy AI, giọng Azure
+data/content.json      TOÀN BỘ học liệu (thầy cô sửa qua editor.html)
+public/index.html      trang học sinh
+public/editor.html     trang soạn học liệu
+public/js/app.js       điều hướng, trang chủ, bài học, xưởng phân tử, sổ chuẩn bị
+public/js/voice.js     chọn giọng, phát, phụ đề
+public/js/speech-text.js  lập ngữ điệu, đọc công thức, sinh SSML
+public/js/puppy*.js    hình Puppy (SVG) và khung hỏi đáp
+public/js/hint-engine.js  bộ gợi ý ngoại tuyến
+public/js/visuals.js   hình minh họa động
+```
+
+Tiến độ, điểm thử sức và sổ ghi chép được lưu ngay trên máy học sinh (localStorage), nên không cần tài khoản.

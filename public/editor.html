@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soạn học liệu – Góc Phân Tử</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body{background:#F7F4EE}
+  .ed-top{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .ed-top h1{font-size:18px;margin:0 auto 0 0}
+  .ed-top input{border:2px solid var(--line);border-radius:999px;padding:7px 12px;font:15px var(--f-body)}
+  .ed{display:grid;grid-template-columns:300px 1fr;gap:20px;max-width:1300px;margin:20px auto;padding:0 20px}
+  .tree{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+  .tree a{display:block;padding:6px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;cursor:pointer}
+  .tree a.on{background:var(--blue-soft);color:var(--blue);font-weight:800}
+  .tree .grp{font:700 13px var(--f-head);color:var(--ink-2);margin:12px 0 4px;display:flex;justify-content:space-between;align-items:center}
+  .tree .sub{padding-left:18px}
+  .form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+  .form input[type=text],.form input[type=number],.form select{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font:16px var(--f-body);background:#FFFCF7}
+  .form textarea{min-height:90px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{border:1px dashed #DCCDB6;border-radius:14px;padding:12px 16px;margin:14px 0;background:#FFFCF7}
+  .box h4{margin:0 0 6px}
+  .help{font-size:13px;color:var(--ink-2);background:var(--blue-soft);border-radius:10px;padding:8px 12px;margin:6px 0}
+  .help code{background:#fff;border-radius:4px;padding:0 4px}
+  .opt-row{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;margin:4px 0}
+  .bar-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .preview-v{background:linear-gradient(160deg,#F8FBFF,#EEF5FE);border-radius:14px;padding:10px;margin-top:8px}
+  .msg-ok{color:var(--mint);font-weight:800}.msg-bad{color:var(--bad);font-weight:800}
+  @media(max-width:860px){.ed{grid-template-columns:1fr}.tree{position:static;max-height:none}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="ed-top">
+  <h1>✏️ Soạn học liệu · Góc Phân Tử</h1>
+  <input type="password" id="pw" placeholder="Mật khẩu giáo viên" autocomplete="current-password">
+  <button class="btn sm" id="save">💾 Lưu lên máy chủ</button>
+  <button class="btn sm" id="preview">👀 Xem trước</button>
+  <button class="btn sm" id="export">⬇️ Xuất JSON</button>
+  <label class="btn sm" style="margin:0">⬆️ Nhập JSON<input type="file" id="import" accept=".json" hidden></label>
+  <a class="btn sm" href="./">← Về trang học</a>
+  <span id="status" class="tiny"></span>
+</div>
+<div class="ed"><nav class="tree" id="tree"></nav><section class="form" id="form"></section></div>
+<script type="module" src="js/editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "goc-phan-tu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kho tư liệu chuẩn bị bài ở nhà – Phân tử & Liên kết hóa học (KHTN 7 KNTT) với trợ lý Puppy",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:static": "node tools/build-static.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  }
+}

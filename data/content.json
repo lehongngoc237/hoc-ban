@@ -1,0 +1,962 @@
+{
+  "site": {
+    "title": "Góc Phân Tử",
+    "tagline": "Chuẩn bị bài ở nhà cùng Puppy · KHTN 7 – Kết nối tri thức",
+    "topic": "Chủ đề 2: Phân tử – Liên kết hóa học",
+    "teacher": "Giáo viên bộ môn KHTN",
+    "welcome": "Chào bạn! Mình là *Puppy*. Trước khi lên lớp, mình cùng xem bài, thử sức và ghi lại điều còn thắc mắc nhé!",
+    "welcome_en": "Hi there! I'm *Puppy*. Before class, let's preview the lesson, try a few questions, and note down what we still wonder about!"
+  },
+  "lessons": [
+    {
+      "id": "bai5",
+      "code": "Bài 5",
+      "title": "Phân tử – Đơn chất – Hợp chất",
+      "title_en": "Molecules – Elements – Compounds",
+      "color": "#1769C8",
+      "minutes": 20,
+      "goals": [
+        "Nêu được khái niệm phân tử.",
+        "Tính được khối lượng phân tử theo đơn vị amu.",
+        "Phân biệt được đơn chất và hợp chất, lấy được ví dụ."
+      ],
+      "warmup": {
+        "question": "Nếu chia một giọt nước thành những phần nhỏ hơn, nhỏ hơn nữa… thì phần nhỏ nhất *vẫn còn là nước* sẽ trông như thế nào?",
+        "question_en": "If we keep splitting a drop of water into smaller and smaller parts, what does the smallest part that is *still water* look like?",
+        "hint": "Nghĩ xem nước được tạo nên từ những nguyên tố nào nhé."
+      },
+      "slides": [
+        {
+          "id": "b5s1",
+          "title": "Phân tử là gì?",
+          "title_en": "What is a molecule?",
+          "visual": {
+            "type": "molecules",
+            "items": [
+              "O2",
+              "H2O",
+              "CO2"
+            ]
+          },
+          "body": "Trong bình khí oxygen có rất nhiều hạt giống hệt nhau. Mỗi hạt gồm **2 nguyên tử O** liên kết với nhau.\n\n**Phân tử** là hạt đại diện cho chất, gồm một số nguyên tử liên kết với nhau và thể hiện đầy đủ tính chất hóa học của chất.\n\n- Phân tử oxygen O2: 2 nguyên tử O\n- Phân tử nước H2O: 2 nguyên tử H và 1 nguyên tử O\n- Phân tử carbon dioxide CO2: 1 nguyên tử C và 2 nguyên tử O",
+          "script": {
+            "vi": "Các bạn ơi, hãy tưởng tượng mình phóng to một bình khí oxygen lên thật nhiều lần. || Mình sẽ thấy rất nhiều hạt *giống hệt nhau*, mỗi hạt gồm *hai nguyên tử ô* dính chặt với nhau. || Những hạt như vậy gọi là *phân tử*. Phân tử là hạt *đại diện cho chất*, gồm một số nguyên tử liên kết với nhau, và thể hiện *đầy đủ tính chất hóa học* của chất đó. || Vậy theo bạn, phân tử nước gồm những nguyên tử nào nhỉ?",
+            "en": "Imagine we zoom into a bottle of oxygen gas, again and again. || We would see many *identical* particles, and each one is made of *two oxygen atoms* joined together. || These particles are called *molecules*. A molecule is the particle that *represents a substance*: a group of atoms bonded together that shows *all the chemical properties* of that substance. || So, which atoms do you think make up a water molecule?"
+          },
+          "check": {
+            "q": "Phân tử nước H2O gồm bao nhiêu nguyên tử?",
+            "options": [
+              "2 nguyên tử",
+              "3 nguyên tử",
+              "1 nguyên tử",
+              "4 nguyên tử"
+            ],
+            "answer": 1,
+            "hints": [
+              "Nhìn vào công thức: chữ cái in hoa là kí hiệu nguyên tố, con số nhỏ bên dưới cho biết số nguyên tử.",
+              "H có chỉ số 2, còn O không ghi chỉ số – nghĩa là bao nhiêu nguyên tử O?",
+              "Cộng số nguyên tử H và số nguyên tử O lại nhé."
+            ],
+            "explain": "H2O có 2 nguyên tử H và 1 nguyên tử O, tổng cộng 3 nguyên tử."
+          }
+        },
+        {
+          "id": "b5s2",
+          "title": "Khối lượng phân tử",
+          "title_en": "Molecular mass",
+          "visual": {
+            "type": "mass",
+            "formula": "H2O"
+          },
+          "body": "**Khối lượng phân tử** bằng tổng khối lượng của các nguyên tử có trong phân tử, tính theo đơn vị **amu**.\n\nVí dụ: khối lượng phân tử H2O = 2 × 1 + 16 = **18 amu**.\n\n| Nguyên tố | H | C | N | O | Na | S | Cl |\n| Khối lượng nguyên tử (amu) | 1 | 12 | 14 | 16 | 23 | 32 | 35,5 |",
+          "script": {
+            "vi": "Bây giờ, mình cùng *cân* một phân tử nhé. || Khối lượng phân tử bằng *tổng khối lượng* của tất cả các nguyên tử trong phân tử đó, và tính theo đơn vị *a mu*. || Với phân tử nước: có *hai* nguyên tử hát, mỗi nguyên tử nặng một a mu, và *một* nguyên tử ô nặng mười sáu a mu. || Hai nhân một, cộng mười sáu, bằng… *mười tám a mu*. || Bạn thử tự tính khối lượng phân tử của khí carbon dioxide xem sao nhé!",
+            "en": "Now, let's *weigh* a molecule. || The molecular mass is the *sum of the masses* of all the atoms in the molecule, measured in *amu*. || In a water molecule there are *two* hydrogen atoms, each with a mass of one amu, and *one* oxygen atom with a mass of sixteen amu. || Two times one, plus sixteen, gives us… *eighteen amu*. || Now try working out the molecular mass of carbon dioxide on your own!"
+          },
+          "check": {
+            "q": "Khối lượng phân tử của CO2 là bao nhiêu? (C = 12, O = 16)",
+            "options": [
+              "28 amu",
+              "32 amu",
+              "44 amu",
+              "40 amu"
+            ],
+            "answer": 2,
+            "hints": [
+              "Trong CO2 có mấy nguyên tử C và mấy nguyên tử O?",
+              "Lấy khối lượng của 1 nguyên tử nhân với số nguyên tử của nguyên tố đó.",
+              "Tính 1 × 12 và 2 × 16 rồi cộng lại."
+            ],
+            "explain": "CO2 = 1 × 12 + 2 × 16 = 44 amu."
+          }
+        },
+        {
+          "id": "b5s3",
+          "title": "Đơn chất",
+          "title_en": "Elements (simple substances)",
+          "visual": {
+            "type": "molecules",
+            "items": [
+              "Cu",
+              "O2",
+              "He"
+            ]
+          },
+          "body": "**Đơn chất** là chất được tạo nên từ **một** nguyên tố hóa học.\n\n- Đơn chất kim loại: đồng (Cu), sắt (Fe), nhôm (Al)…\n- Đơn chất phi kim: oxygen (O2), nitrogen (N2), lưu huỳnh (S)…\n- Khí hiếm: helium (He), neon (Ne)…\n\nLưu ý: với kim loại và khí hiếm, hạt đại diện là **nguyên tử**.",
+          "script": {
+            "vi": "Hãy để ý cái tên nhé: *đơn chất*, chữ *đơn* nghĩa là *một*. || Đơn chất là chất được tạo nên từ *một nguyên tố hóa học* duy nhất. || Đồng, sắt, nhôm là đơn chất kim loại. Khí oxygen, khí nitrogen, lưu huỳnh là đơn chất phi kim. Còn helium, neon là các khí hiếm. || Bạn có đoán được, khí oxygen trong không khí là đơn chất hay không?",
+            "en": "Look at the name: a *simple substance*, or an *element*, contains only *one* kind of atom. || It is made from just *one chemical element*. || Copper, iron and aluminium are metal elements. Oxygen gas, nitrogen gas and sulfur are non-metal elements. Helium and neon are noble gases. || Can you guess: is the oxygen gas in the air an element or not?"
+          },
+          "check": {
+            "q": "Chất nào sau đây là đơn chất?",
+            "options": [
+              "H2O",
+              "NaCl",
+              "N2",
+              "CO2"
+            ],
+            "answer": 2,
+            "hints": [
+              "Đơn chất chỉ được tạo nên từ mấy nguyên tố?",
+              "Đếm số loại kí hiệu nguyên tố (chữ in hoa) trong từng công thức.",
+              "Công thức nào chỉ có đúng một loại kí hiệu nguyên tố?"
+            ],
+            "explain": "N2 chỉ gồm nguyên tố nitrogen nên là đơn chất."
+          }
+        },
+        {
+          "id": "b5s4",
+          "title": "Hợp chất",
+          "title_en": "Compounds",
+          "visual": {
+            "type": "molecules",
+            "items": [
+              "H2O",
+              "NaCl",
+              "CH4"
+            ]
+          },
+          "body": "**Hợp chất** là chất được tạo nên từ **hai hay nhiều** nguyên tố hóa học.\n\n- Nước H2O: từ H và O\n- Muối ăn NaCl: từ Na và Cl\n- Khí methane CH4: từ C và H\n\nMẹo: đếm số **loại** kí hiệu nguyên tố trong công thức, không phải đếm số nguyên tử!",
+          "script": {
+            "vi": "Còn *hợp chất* thì sao? || Chữ *hợp* gợi cho mình ý *hợp lại*: hợp chất được tạo nên từ *hai hay nhiều* nguyên tố hóa học. || Nước được tạo nên từ hát và ô. Muối ăn được tạo nên từ natri và chlorine. || Một mẹo nhỏ nè: muốn phân biệt, bạn hãy đếm số *loại* nguyên tố, *chứ không phải* đếm số nguyên tử nhé. || Vậy ô hai, có phải hợp chất không?",
+            "en": "What about *compounds*? || The word reminds us of *combining*: a compound is made from *two or more* chemical elements. || Water is made from hydrogen and oxygen. Table salt is made from sodium and chlorine. || Here's a little tip: to tell them apart, count the *kinds* of elements, *not* the number of atoms. || So, is O two a compound?"
+          },
+          "check": {
+            "q": "O2 có 2 nguyên tử. Vậy O2 là đơn chất hay hợp chất?",
+            "options": [
+              "Hợp chất, vì có 2 nguyên tử",
+              "Đơn chất, vì chỉ có 1 nguyên tố",
+              "Không phải chất",
+              "Vừa là đơn chất vừa là hợp chất"
+            ],
+            "answer": 1,
+            "hints": [
+              "Ta phân biệt đơn chất – hợp chất dựa vào số nguyên tử hay số loại nguyên tố?",
+              "Trong O2 có mấy loại kí hiệu nguyên tố?"
+            ],
+            "explain": "O2 chỉ có một nguyên tố (oxygen) nên là đơn chất, dù phân tử có 2 nguyên tử."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Phân tử là hạt",
+          "options": [
+            "mang điện tích dương",
+            "đại diện cho chất, thể hiện đầy đủ tính chất hóa học của chất",
+            "nhỏ nhất, không thể chia nhỏ",
+            "chỉ gồm một nguyên tử"
+          ],
+          "answer": 1,
+          "hints": [
+            "Nhớ lại định nghĩa: phân tử 'đại diện' cho cái gì?",
+            "Phân tử gồm các nguyên tử liên kết và thể hiện tính chất gì của chất?"
+          ],
+          "explain": "Phân tử là hạt đại diện cho chất, gồm một số nguyên tử liên kết với nhau và thể hiện đầy đủ tính chất hóa học của chất."
+        },
+        {
+          "q": "Khối lượng phân tử của NaCl là (Na = 23, Cl = 35,5)",
+          "options": [
+            "58,5 amu",
+            "12,5 amu",
+            "46 amu",
+            "71 amu"
+          ],
+          "answer": 0,
+          "hints": [
+            "NaCl có mấy nguyên tử Na, mấy nguyên tử Cl?",
+            "Cộng khối lượng các nguyên tử lại."
+          ],
+          "explain": "NaCl = 23 + 35,5 = 58,5 amu."
+        },
+        {
+          "q": "Dãy nào chỉ gồm các hợp chất?",
+          "options": [
+            "O2, H2O, CO2",
+            "H2O, NaCl, CH4",
+            "Fe, Cu, Al",
+            "N2, H2, Cl2"
+          ],
+          "answer": 1,
+          "hints": [
+            "Hợp chất cần ít nhất mấy loại nguyên tố?",
+            "Kiểm tra từng chất trong mỗi dãy – chỉ cần một chất là đơn chất thì dãy đó bị loại."
+          ],
+          "explain": "H2O, NaCl, CH4 đều gồm từ 2 nguyên tố trở lên."
+        },
+        {
+          "q": "Khí helium (He) dùng bơm bóng bay. Helium là",
+          "options": [
+            "hợp chất",
+            "đơn chất khí hiếm",
+            "đơn chất kim loại",
+            "hỗn hợp"
+          ],
+          "answer": 1,
+          "hints": [
+            "He có mấy nguyên tố?",
+            "Helium thuộc nhóm nguyên tố nào trong bảng tuần hoàn?"
+          ],
+          "explain": "Helium chỉ gồm một nguyên tố, thuộc nhóm khí hiếm."
+        }
+      ],
+      "puppy": [
+        {
+          "keys": [
+            "phan tu la gi",
+            "phan tu",
+            "dinh nghia phan tu"
+          ],
+          "steps": [
+            "Bạn thử nghĩ: nếu chia nhỏ khí oxygen mãi, hạt nhỏ nhất *vẫn còn là oxygen* gồm những gì?",
+            "Hạt đó gồm một hay nhiều nguyên tử? Các nguyên tử ấy đứng riêng hay *liên kết* với nhau?",
+            "Bây giờ bạn thử tự nói định nghĩa phân tử bằng lời của mình, có hai ý: *gồm gì* và *thể hiện gì* của chất. Puppy nghe nè!"
+          ]
+        },
+        {
+          "keys": [
+            "khoi luong phan tu",
+            "tinh khoi luong",
+            "amu",
+            "nang bao nhieu"
+          ],
+          "steps": [
+            "Muốn biết cả phân tử nặng bao nhiêu, mình cần biết khối lượng của *từng nguyên tử* trước. Bạn tra bảng khối lượng nguyên tử chưa?",
+            "Mỗi nguyên tố có *mấy nguyên tử* trong phân tử? Nhìn chỉ số nhỏ bên dưới kí hiệu nhé.",
+            "Nhân khối lượng mỗi nguyên tử với số nguyên tử, rồi *cộng hết lại*. Bạn tính thử và gửi kết quả cho Puppy kiểm tra nha!"
+          ]
+        },
+        {
+          "keys": [
+            "don chat",
+            "hop chat",
+            "phan biet",
+            "khac nhau"
+          ],
+          "steps": [
+            "Câu hỏi then chốt: chất đó được tạo nên từ *mấy nguyên tố*?",
+            "Bạn đếm số *loại* kí hiệu hóa học trong công thức – đừng đếm số nguyên tử nhé.",
+            "Một loại thì là gì, từ hai loại trở lên thì là gì? Bạn thử tự kết luận xem!"
+          ]
+        },
+        {
+          "keys": [
+            "chi so",
+            "so nho",
+            "so 2"
+          ],
+          "steps": [
+            "Con số nhỏ phía dưới bên phải kí hiệu gọi là *chỉ số*. Bạn đoán xem nó cho biết điều gì?",
+            "Thử so sánh O và O2: khác nhau ở số lượng của cái gì?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bai6",
+      "code": "Bài 6",
+      "title": "Giới thiệu về liên kết hóa học",
+      "title_en": "Introduction to chemical bonding",
+      "color": "#E0663A",
+      "minutes": 25,
+      "goals": [
+        "Nêu được mô hình sắp xếp electron của khí hiếm; giải thích vì sao các nguyên tử liên kết với nhau.",
+        "Nêu được sự hình thành liên kết ion và liên kết cộng hóa trị qua ví dụ.",
+        "Nêu được một số tính chất của chất ion và chất cộng hóa trị."
+      ],
+      "warmup": {
+        "question": "Vì sao khí helium gần như *không kết hợp* với chất nào, còn natri lại phản ứng rất mạnh với nước?",
+        "question_en": "Why does helium *almost never combine* with anything, while sodium reacts so strongly with water?",
+        "hint": "Hãy so sánh lớp electron ngoài cùng của hai nguyên tử."
+      },
+      "slides": [
+        {
+          "id": "b6s1",
+          "title": "Vì sao các nguyên tử liên kết với nhau?",
+          "title_en": "Why do atoms bond together?",
+          "visual": {
+            "type": "bohr",
+            "items": [
+              "He",
+              "Ne",
+              "Na",
+              "Cl"
+            ]
+          },
+          "body": "Các nguyên tử **khí hiếm** (trừ He) có **8 electron** ở lớp ngoài cùng (He có 2) – đây là cấu trúc **bền vững**, nên chúng hầu như không liên kết với nguyên tử khác.\n\nNguyên tử của các nguyên tố khác có xu hướng **nhường, nhận hoặc dùng chung electron** để đạt lớp electron ngoài cùng giống khí hiếm gần nhất.",
+          "script": {
+            "vi": "Bạn để ý nhé: khí hiếm thì gần như *không chịu kết bạn* với ai cả. || Bí mật nằm ở *lớp electron ngoài cùng*: các khí hiếm có *tám* electron ở lớp ngoài cùng, riêng helium có *hai*. Đó là một cấu trúc *rất bền vững*. || Còn những nguyên tử khác, như natri hay chlorine, thì chưa bền. Chúng có xu hướng *nhường*, *nhận*, hoặc *dùng chung* electron, để có lớp ngoài cùng *giống khí hiếm*. || Theo bạn, natri có một electron ở lớp ngoài cùng, thì nó dễ nhường hay dễ nhận electron hơn?",
+            "en": "Notice this: noble gases almost *never make friends* with other atoms. || The secret is in the *outer electron shell*: noble gases have *eight* outer electrons, and helium has *two*. That is a *very stable* arrangement. || Other atoms, like sodium or chlorine, are not stable yet. They tend to *give*, *take*, or *share* electrons so that their outer shell becomes *like a noble gas*. || Sodium has one electron in its outer shell. Is it easier for it to give one away, or to take seven more?"
+          },
+          "check": {
+            "q": "Lớp electron ngoài cùng của nguyên tử neon (Ne) có bao nhiêu electron?",
+            "options": [
+              "2",
+              "6",
+              "8",
+              "10"
+            ],
+            "answer": 2,
+            "hints": [
+              "Neon là khí hiếm. Khí hiếm (trừ He) có đặc điểm gì ở lớp ngoài cùng?",
+              "Ne có 10 electron, xếp thành 2 lớp: lớp trong cùng chứa tối đa 2 electron."
+            ],
+            "explain": "Ne có 10 electron: lớp 1 có 2, lớp ngoài cùng có 8."
+          }
+        },
+        {
+          "id": "b6s2",
+          "title": "Liên kết ion",
+          "title_en": "Ionic bonding",
+          "visual": {
+            "type": "ionic"
+          },
+          "body": "Khi natri (Na) gặp chlorine (Cl):\n\n- Na **nhường 1 electron** → trở thành ion dương Na^+ (lớp ngoài cùng giống Ne).\n- Cl **nhận 1 electron** → trở thành ion âm Cl^- (lớp ngoài cùng giống Ar).\n- Hai ion trái dấu **hút nhau** tạo thành sodium chloride NaCl.\n\n**Liên kết ion** được tạo thành bởi lực hút giữa các ion mang điện tích trái dấu.",
+          "script": {
+            "vi": "Bây giờ mình xem một cuộc *trao đổi* nhé. || Nguyên tử natri có *một* electron ở lớp ngoài cùng, nó *nhường* electron đó đi, và trở thành *ion dương* natri. || Nguyên tử chlorine có *bảy* electron ở lớp ngoài cùng, nó *nhận* thêm một electron, và trở thành *ion âm* chloride. || Một ion dương, một ion âm, *trái dấu* nên *hút nhau*. Lực hút đó chính là *liên kết ion*. || Bạn thử nghĩ xem: sau khi nhường electron, lớp ngoài cùng của natri giống khí hiếm nào?",
+            "en": "Now let's watch an *exchange*. || A sodium atom has *one* electron in its outer shell. It *gives* that electron away and becomes a *positive* sodium ion. || A chlorine atom has *seven* outer electrons. It *takes* one more electron and becomes a *negative* chloride ion. || One positive ion, one negative ion: *opposite charges attract*. That attraction is called an *ionic bond*. || Think about it: after giving away its electron, which noble gas does sodium look like?"
+          },
+          "check": {
+            "q": "Trong quá trình tạo thành NaCl, nguyên tử Cl đã",
+            "options": [
+              "nhường 1 electron",
+              "nhận 1 electron",
+              "dùng chung 1 cặp electron",
+              "nhường 7 electron"
+            ],
+            "answer": 1,
+            "hints": [
+              "Cl có 7 electron ở lớp ngoài cùng. Nó cần thêm hay bớt để có 8?",
+              "Sau đó Cl trở thành ion âm hay ion dương? Ion âm nghĩa là có thêm hay mất electron?"
+            ],
+            "explain": "Cl nhận 1 electron của Na để có 8 electron ở lớp ngoài cùng, trở thành ion Cl-."
+          }
+        },
+        {
+          "id": "b6s3",
+          "title": "Liên kết cộng hóa trị",
+          "title_en": "Covalent bonding",
+          "visual": {
+            "type": "covalent",
+            "molecule": "H2"
+          },
+          "body": "Hai nguyên tử hydrogen, mỗi nguyên tử **góp chung 1 electron** tạo thành **1 cặp electron dùng chung** → mỗi nguyên tử H có lớp ngoài cùng giống He.\n\nTương tự: trong H2O, nguyên tử O dùng chung 2 cặp electron với 2 nguyên tử H.\n\n**Liên kết cộng hóa trị** được tạo nên do sự **dùng chung electron** giữa các nguyên tử.",
+          "script": {
+            "vi": "Không phải lúc nào các nguyên tử cũng *cho và nhận* đâu. Có khi chúng chọn cách *chia sẻ*. || Hai nguyên tử hát, mỗi bạn có *một* electron. Mỗi bạn *góp chung* một electron, tạo thành *một cặp electron dùng chung*. || Thế là cả hai đều có lớp ngoài cùng *giống helium*, rất bền. || Liên kết được tạo nên do *dùng chung electron* như vậy gọi là *liên kết cộng hóa trị*. || Bạn thử đoán xem, trong phân tử nước, nguyên tử ô dùng chung bao nhiêu cặp electron?",
+            "en": "Atoms don't always *give and take*. Sometimes they choose to *share*. || Two hydrogen atoms each have *one* electron. Each atom *contributes* one electron, forming *one shared pair*. || Now both of them have an outer shell *like helium*, which is very stable. || A bond formed by *sharing electrons* like this is called a *covalent bond*. || Can you guess how many electron pairs the oxygen atom shares in a water molecule?"
+          },
+          "check": {
+            "q": "Trong phân tử H2, hai nguyên tử H liên kết với nhau bằng",
+            "options": [
+              "1 cặp electron dùng chung",
+              "2 cặp electron dùng chung",
+              "lực hút giữa hai ion",
+              "không có liên kết"
+            ],
+            "answer": 0,
+            "hints": [
+              "Mỗi nguyên tử H có mấy electron?",
+              "Mỗi nguyên tử góp 1 electron thì được bao nhiêu cặp?"
+            ],
+            "explain": "Mỗi H góp 1 electron → 1 cặp electron dùng chung."
+          }
+        },
+        {
+          "id": "b6s4",
+          "title": "Chất ion và chất cộng hóa trị",
+          "title_en": "Ionic and covalent substances",
+          "visual": {
+            "type": "compare"
+          },
+          "body": "| Tính chất | Chất ion (VD: NaCl) | Chất cộng hóa trị (VD: đường, nước) |\n| Trạng thái (điều kiện thường) | Thể rắn | Rắn, lỏng hoặc khí |\n| Nhiệt độ nóng chảy, sôi | Cao | Thường thấp hơn |\n| Tan trong nước tạo dung dịch dẫn điện | Có | Đa số không |",
+          "script": {
+            "vi": "Cách các nguyên tử liên kết sẽ *ảnh hưởng* đến tính chất của chất đấy. || Chất ion, như muối ăn, ở điều kiện thường là *chất rắn*, có nhiệt độ nóng chảy và nhiệt độ sôi *rất cao*, và khi tan trong nước thì dung dịch *dẫn được điện*. || Chất cộng hóa trị, như đường hay nước, có thể ở thể rắn, lỏng hoặc khí, nhiệt độ nóng chảy thường *thấp hơn*, và đa số *không dẫn điện*. || Ở nhà, bạn thử nghĩ xem: muối và đường, chất nào sẽ khó nóng chảy hơn khi đun trên chảo?",
+            "en": "The way atoms are bonded *affects* the properties of a substance. || Ionic substances, like table salt, are *solid* at room temperature, have *very high* melting and boiling points, and their solutions in water *conduct electricity*. || Covalent substances, like sugar or water, can be solid, liquid or gas, usually have *lower* melting points, and most of them *do not conduct* electricity. || At home, think about this: salt and sugar, which one is harder to melt in a pan?"
+          },
+          "check": {
+            "q": "Dung dịch nào sau đây dẫn được điện?",
+            "options": [
+              "Nước đường",
+              "Nước muối ăn",
+              "Nước cất",
+              "Rượu (ethanol)"
+            ],
+            "answer": 1,
+            "hints": [
+              "Chất ion hay chất cộng hóa trị khi tan trong nước tạo dung dịch dẫn điện?",
+              "Trong các chất trên, chất nào được tạo thành từ các ion?"
+            ],
+            "explain": "Muối ăn NaCl là chất ion; dung dịch của nó dẫn được điện."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Nguyên tử các nguyên tố có xu hướng liên kết với nhau để",
+          "options": [
+            "có lớp electron ngoài cùng giống khí hiếm",
+            "tăng khối lượng",
+            "giảm số proton",
+            "tạo ra nguyên tố mới"
+          ],
+          "answer": 0,
+          "hints": [
+            "Cấu trúc electron của khí hiếm có đặc điểm gì?",
+            "Nguyên tử 'muốn' trở nên bền vững giống ai?"
+          ],
+          "explain": "Nguyên tử liên kết để đạt lớp electron ngoài cùng bền vững giống khí hiếm."
+        },
+        {
+          "q": "Liên kết trong phân tử NaCl là",
+          "options": [
+            "liên kết cộng hóa trị",
+            "liên kết ion",
+            "liên kết kim loại",
+            "không có liên kết"
+          ],
+          "answer": 1,
+          "hints": [
+            "Na nhường hay dùng chung electron với Cl?",
+            "Sau khi trao đổi electron, ta có các hạt mang điện gì?"
+          ],
+          "explain": "Na nhường electron, Cl nhận electron tạo ion trái dấu hút nhau – liên kết ion."
+        },
+        {
+          "q": "Trong phân tử H2O, nguyên tử O có bao nhiêu cặp electron dùng chung?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "answer": 1,
+          "hints": [
+            "O có 6 electron lớp ngoài cùng, cần thêm bao nhiêu để đủ 8?",
+            "Mỗi nguyên tử H góp chung được mấy electron với O?"
+          ],
+          "explain": "O dùng chung 1 cặp với mỗi nguyên tử H → 2 cặp."
+        },
+        {
+          "q": "Chất nào có nhiệt độ nóng chảy cao nhất?",
+          "options": [
+            "Nước đá",
+            "Đường",
+            "Muối ăn",
+            "Nến (sáp)"
+          ],
+          "answer": 2,
+          "hints": [
+            "Chất ion hay chất cộng hóa trị thường có nhiệt độ nóng chảy cao hơn?",
+            "Chất nào trong 4 chất là chất ion?"
+          ],
+          "explain": "Muối ăn là chất ion, có nhiệt độ nóng chảy rất cao (khoảng 801 °C)."
+        }
+      ],
+      "puppy": [
+        {
+          "keys": [
+            "khi hiem",
+            "ben vung",
+            "vi sao lien ket",
+            "tai sao lien ket"
+          ],
+          "steps": [
+            "Khí hiếm rất 'lười' phản ứng. Bạn thử xem lớp electron ngoài cùng của chúng có bao nhiêu electron?",
+            "Các nguyên tử khác có lớp ngoài cùng *chưa đủ* như vậy. Theo bạn, chúng sẽ làm gì để 'giống' khí hiếm?",
+            "Có ba cách: nhường, nhận, hoặc dùng chung electron. Bạn thử nói lại mục đích chung của cả ba cách đó nhé!"
+          ]
+        },
+        {
+          "keys": [
+            "lien ket ion",
+            "ion",
+            "nhuong",
+            "nhan electron",
+            "nacl"
+          ],
+          "steps": [
+            "Natri có mấy electron ở lớp ngoài cùng? Chlorine có mấy?",
+            "Bạn nghĩ: bên nào dễ *bỏ bớt* electron, bên nào dễ *nhận thêm*?",
+            "Sau khi trao đổi, mỗi nguyên tử mang điện gì? Hai điện tích *trái dấu* thì sẽ thế nào với nhau?"
+          ]
+        },
+        {
+          "keys": [
+            "cong hoa tri",
+            "dung chung",
+            "cap electron",
+            "h2",
+            "h2o"
+          ],
+          "steps": [
+            "Khi hai nguyên tử đều *không muốn nhường* electron, chúng có thể làm gì khác?",
+            "Mỗi nguyên tử *góp* electron vào giữa. Bạn thử đếm xem một cặp gồm mấy electron?",
+            "Hãy vẽ phân tử ra giấy: chấm mỗi electron góp chung vào giữa hai nguyên tử rồi đếm số cặp nhé!"
+          ]
+        },
+        {
+          "keys": [
+            "tinh chat",
+            "dan dien",
+            "nong chay",
+            "chat ion",
+            "so sanh"
+          ],
+          "steps": [
+            "Hãy nhớ lại: trong chất ion có những hạt *mang điện*. Điều đó có liên quan gì đến khả năng dẫn điện?",
+            "Lực hút giữa các ion rất mạnh. Lực mạnh thì muốn làm nóng chảy cần nhiệt độ cao hay thấp?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bai7",
+      "code": "Bài 7",
+      "title": "Hóa trị và công thức hóa học",
+      "title_en": "Valency and chemical formulas",
+      "color": "#17936B",
+      "minutes": 30,
+      "goals": [
+        "Trình bày được khái niệm hóa trị (cho chất cộng hóa trị).",
+        "Viết được công thức hóa học của một số đơn chất và hợp chất; nêu được ý nghĩa của công thức hóa học.",
+        "Tính được phần trăm khối lượng nguyên tố; lập được công thức hóa học khi biết hóa trị."
+      ],
+      "warmup": {
+        "question": "Vì sao nước là H2O mà không phải HO hay H3O? *Ai* quyết định con số đó?",
+        "question_en": "Why is water H2O and not HO or H3O? *What* decides those numbers?",
+        "hint": "Mỗi nguyên tử có thể tạo được bao nhiêu liên kết?"
+      },
+      "slides": [
+        {
+          "id": "b7s1",
+          "title": "Hóa trị là gì?",
+          "title_en": "What is valency?",
+          "visual": {
+            "type": "valence",
+            "items": [
+              "HCl",
+              "H2O",
+              "NH3",
+              "CH4"
+            ]
+          },
+          "body": "Trong hợp chất cộng hóa trị, **hóa trị** của nguyên tố bằng **số cặp electron dùng chung** của nguyên tử nguyên tố đó với nguyên tử khác.\n\nHóa trị được ghi bằng **số La Mã**. Quy ước: **H có hóa trị I**, **O có hóa trị II**.\n\n| Chất | HCl | H2O | NH3 | CH4 |\n| Hóa trị | Cl: I | O: II | N: III | C: IV |",
+          "script": {
+            "vi": "Bạn có thể hình dung *hóa trị* giống như *số cánh tay* mà một nguyên tử dùng để nắm tay các nguyên tử khác. || Trong hợp chất cộng hóa trị, hóa trị của một nguyên tố bằng *số cặp electron dùng chung* của nguyên tử đó. || Hát có *một* cánh tay, nên hóa trị *một*. Ô có *hai* cánh tay, nên hóa trị *hai*. Ta viết hóa trị bằng *số La Mã*. || Nhìn vào phân tử en hát ba: nguyên tử nitrogen đang nắm tay *mấy* nguyên tử hát? Vậy hóa trị của nitrogen là bao nhiêu?",
+            "en": "You can picture *valency* as the *number of hands* an atom uses to hold other atoms. || In a covalent compound, an element's valency equals the *number of shared electron pairs* its atom forms. || Hydrogen has *one* hand, so its valency is *one*. Oxygen has *two* hands, so its valency is *two*. We write valency in *Roman numerals*. || Look at N H three: how many hydrogen atoms is the nitrogen atom holding? So what is nitrogen's valency?"
+          },
+          "check": {
+            "q": "Trong phân tử CH4, hóa trị của C là",
+            "options": [
+              "I",
+              "II",
+              "III",
+              "IV"
+            ],
+            "answer": 3,
+            "hints": [
+              "Mỗi nguyên tử H có hóa trị I – tức là 1 'cánh tay'.",
+              "Nguyên tử C đang liên kết với mấy nguyên tử H?"
+            ],
+            "explain": "C liên kết với 4 nguyên tử H (mỗi H hóa trị I) nên C có hóa trị IV."
+          }
+        },
+        {
+          "id": "b7s2",
+          "title": "Quy tắc hóa trị",
+          "title_en": "The valency rule",
+          "visual": {
+            "type": "rule",
+            "a": "Al",
+            "va": 3,
+            "b": "O",
+            "vb": 2
+          },
+          "body": "Trong phân tử hợp chất hai nguyên tố AxBy (A có hóa trị a, B có hóa trị b):\n\n**x × a = y × b**\n\nVí dụ: Al2O3 → 2 × III = 3 × II (= 6) ✔",
+          "script": {
+            "vi": "Có một quy tắc rất *công bằng* trong thế giới phân tử. || Trong hợp chất của hai nguyên tố, *số nguyên tử nhân hóa trị* của nguyên tố này, phải *bằng* số nguyên tử nhân hóa trị của nguyên tố kia. || Ví dụ nhôm ô xít, A lờ hai ô ba: hai nhân ba bằng sáu, ba nhân hai cũng bằng sáu. *Bằng nhau*, đúng quy tắc! || Giống như mọi cánh tay đều phải *được nắm*, không cánh tay nào bị bỏ lơ. || Bạn thử kiểm tra quy tắc này với phân tử nước xem nhé!",
+            "en": "There is a very *fair* rule in the world of molecules. || In a compound of two elements, *the number of atoms times the valency* of one element must *equal* the number of atoms times the valency of the other. || For aluminium oxide, A L two O three: two times three is six, and three times two is also six. *Equal*, so the rule holds! || It's as if every hand must *be held*, and no hand is left alone. || Try checking this rule with a water molecule!"
+          },
+          "check": {
+            "q": "Áp dụng quy tắc hóa trị cho H2O (H: I, O: II). Biểu thức nào đúng?",
+            "options": [
+              "2 × I = 1 × II",
+              "1 × I = 2 × II",
+              "2 × II = 1 × I",
+              "2 × I = 2 × II"
+            ],
+            "answer": 0,
+            "hints": [
+              "Trong H2O: x là số nguyên tử H, y là số nguyên tử O. x và y bằng bao nhiêu?",
+              "Nhân số nguyên tử với hóa trị của chính nguyên tố đó."
+            ],
+            "explain": "x = 2, a = I; y = 1, b = II → 2 × I = 1 × II = 2."
+          }
+        },
+        {
+          "id": "b7s3",
+          "title": "Công thức hóa học và ý nghĩa",
+          "title_en": "Chemical formulas and their meaning",
+          "visual": {
+            "type": "percent",
+            "formula": "H2O"
+          },
+          "body": "**Công thức hóa học** biểu diễn chất bằng **kí hiệu nguyên tố** và **chỉ số** ghi ở chân bên phải.\n\n- Đơn chất kim loại: Cu, Fe. Đơn chất phi kim: O2, N2, Cl2 (một số viết như S, C, P).\n- Hợp chất: H2O, NaCl, CO2.\n\nTừ công thức hóa học biết được: các **nguyên tố** tạo nên chất, **số nguyên tử** mỗi nguyên tố, **khối lượng phân tử**, và **phần trăm khối lượng** nguyên tố.\n\nVí dụ: %O trong H2O = 16 / 18 × 100% ≈ **88,9%**.",
+          "script": {
+            "vi": "Công thức hóa học giống như một *tấm thẻ căn cước* của chất vậy. || Chỉ cần nhìn vào hát hai ô, mình biết ngay: nước được tạo nên từ *hai nguyên tố* hát và ô, có *hai* nguyên tử hát và *một* nguyên tử ô, khối lượng phân tử là *mười tám a mu*. || Mình còn tính được *phần trăm khối lượng* nữa: ô nặng mười sáu trên tổng mười tám, tức là khoảng *tám mươi tám phẩy chín phần trăm*. || Ồ, vậy là phần lớn khối lượng của nước là do nguyên tố ô đóng góp đấy! || Còn phần trăm khối lượng của hát thì sao? Bạn có cách nào tính nhanh không?",
+            "en": "A chemical formula is like an *ID card* for a substance. || Just by looking at H two O, we know: water is made of *two elements*, hydrogen and oxygen, with *two* hydrogen atoms and *one* oxygen atom, and its molecular mass is *eighteen amu*. || We can even work out the *percentage by mass*: oxygen is sixteen out of eighteen, which is about *eighty-eight point nine percent*. || Wow, so most of water's mass comes from oxygen! || What about the percentage of hydrogen? Is there a quick way to find it?"
+          },
+          "check": {
+            "q": "Phần trăm khối lượng của C trong CO2 gần bằng (C = 12, O = 16)",
+            "options": [
+              "12%",
+              "27,3%",
+              "50%",
+              "72,7%"
+            ],
+            "answer": 1,
+            "hints": [
+              "Trước hết, tính khối lượng phân tử CO2.",
+              "Lấy khối lượng của C chia cho khối lượng phân tử rồi nhân 100%.",
+              "12 / 44 × 100% ≈ ?"
+            ],
+            "explain": "%C = 12 / 44 × 100% ≈ 27,3%."
+          }
+        },
+        {
+          "id": "b7s4",
+          "title": "Lập công thức hóa học khi biết hóa trị",
+          "title_en": "Writing formulas from valencies",
+          "visual": {
+            "type": "rule",
+            "a": "P",
+            "va": 5,
+            "b": "O",
+            "vb": 2
+          },
+          "body": "**Bước 1:** Viết công thức dạng chung AxBy.\n\n**Bước 2:** Áp dụng quy tắc hóa trị: x × a = y × b → x / y = b / a.\n\n**Bước 3:** Chọn x, y là các số nguyên đơn giản nhất, viết công thức.\n\nVí dụ: P (V) và O (II) → x / y = II / V = 2 / 5 → **P2O5**.",
+          "script": {
+            "vi": "Giờ mình thử làm *thám tử* lập công thức nhé, chỉ cần *ba bước*. || Bước một: viết dạng chung, A x B y. || Bước hai: dùng quy tắc hóa trị, rút ra tỉ lệ *x trên y bằng b trên a*, nghĩa là *đảo hóa trị* cho nhau. || Bước ba: chọn x, y là những số *nguyên đơn giản nhất*. || Với phosphorus hóa trị năm và ô hóa trị hai: x trên y bằng hai trên năm, vậy công thức là *pê hai ô năm*. || Bây giờ đến lượt bạn: nhôm hóa trị ba và chlorine hóa trị một thì công thức là gì?",
+            "en": "Now let's be *detectives* and build a formula, in just *three steps*. || Step one: write the general form, A x B y. || Step two: use the valency rule, so *x over y equals b over a*. In other words, we *swap* the valencies. || Step three: choose x and y as the *simplest whole numbers*. || For phosphorus with valency five and oxygen with valency two: x over y equals two over five, so the formula is *P two O five*. || Your turn: aluminium has valency three and chlorine has valency one. What is the formula?"
+          },
+          "check": {
+            "q": "Công thức hóa học của hợp chất tạo bởi Al (III) và Cl (I) là",
+            "options": [
+              "AlCl",
+              "Al3Cl",
+              "AlCl3",
+              "Al2Cl3"
+            ],
+            "answer": 2,
+            "hints": [
+              "Viết dạng chung AlxCly, áp dụng x × III = y × I.",
+              "Tỉ lệ x / y = I / III. Số nguyên đơn giản nhất là bao nhiêu?"
+            ],
+            "explain": "x / y = 1 / 3 → AlCl3."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Hóa trị của S trong hợp chất SO2 là (O: II)",
+          "options": [
+            "II",
+            "III",
+            "IV",
+            "VI"
+          ],
+          "answer": 2,
+          "hints": [
+            "Áp dụng quy tắc: 1 × a = 2 × II.",
+            "Giải tìm a."
+          ],
+          "explain": "1 × a = 2 × II = 4 → S có hóa trị IV."
+        },
+        {
+          "q": "Công thức hóa học của hợp chất tạo bởi Ca (II) và O (II) là",
+          "options": [
+            "Ca2O",
+            "CaO2",
+            "CaO",
+            "Ca2O2"
+          ],
+          "answer": 2,
+          "hints": [
+            "Hai hóa trị bằng nhau thì tỉ lệ x / y bằng bao nhiêu?",
+            "Nhớ chọn số nguyên đơn giản nhất."
+          ],
+          "explain": "x / y = II / II = 1 / 1 → CaO."
+        },
+        {
+          "q": "Từ công thức CuSO4, ta KHÔNG biết được điều gì?",
+          "options": [
+            "Các nguyên tố tạo nên chất",
+            "Số nguyên tử mỗi nguyên tố trong phân tử",
+            "Khối lượng phân tử",
+            "Màu sắc của chất"
+          ],
+          "answer": 3,
+          "hints": [
+            "Nhớ lại các ý nghĩa của công thức hóa học.",
+            "Thông tin nào cần quan sát thực tế chứ không đọc được từ kí hiệu?"
+          ],
+          "explain": "Công thức hóa học không cho biết màu sắc của chất."
+        },
+        {
+          "q": "Phần trăm khối lượng của Fe trong Fe2O3 là (Fe = 56, O = 16)",
+          "options": [
+            "30%",
+            "56%",
+            "70%",
+            "77,8%"
+          ],
+          "answer": 2,
+          "hints": [
+            "Khối lượng phân tử Fe2O3 = 2 × 56 + 3 × 16 = ?",
+            "Khối lượng Fe trong phân tử là 2 × 56. Chia cho khối lượng phân tử rồi nhân 100%."
+          ],
+          "explain": "M = 160 amu; %Fe = 112 / 160 × 100% = 70%."
+        }
+      ],
+      "puppy": [
+        {
+          "keys": [
+            "hoa tri la gi",
+            "hoa tri",
+            "canh tay"
+          ],
+          "steps": [
+            "Hãy hình dung mỗi liên kết là một 'cái nắm tay'. Hóa trị cho biết nguyên tử có *bao nhiêu* cánh tay. Nếu H nắm được 1 tay thì hóa trị H là mấy?",
+            "Nhìn vào phân tử: nguyên tử đó đang liên kết với *bao nhiêu* nguyên tử H (hoặc bao nhiêu 'tay' của O)?",
+            "Bạn thử tự kiểm tra lại bằng quy tắc hóa trị xem kết quả có khớp không nhé!"
+          ]
+        },
+        {
+          "keys": [
+            "quy tac hoa tri",
+            "x a y b",
+            "x nhan a"
+          ],
+          "steps": [
+            "Trong công thức AxBy, bạn xác định giúp Puppy: x, y là gì, a, b là gì?",
+            "Quy tắc nói rằng 'tổng số tay' của hai bên phải *bằng nhau*. Bạn viết thành phép tính được không?"
+          ]
+        },
+        {
+          "keys": [
+            "lap cong thuc",
+            "viet cong thuc",
+            "tim cong thuc"
+          ],
+          "steps": [
+            "Bắt đầu từ bước 1: viết dạng chung AxBy nhé. A và B ở đây là gì?",
+            "Áp dụng quy tắc để có tỉ lệ x / y. Bạn thấy tỉ lệ đó liên quan gì đến hai hóa trị?",
+            "Chọn hai số nguyên *nhỏ nhất* đúng tỉ lệ đó, rồi gửi công thức cho Puppy kiểm tra nha!"
+          ]
+        },
+        {
+          "keys": [
+            "phan tram",
+            "% khoi luong",
+            "phan tram khoi luong"
+          ],
+          "steps": [
+            "Muốn biết một nguyên tố 'chiếm bao nhiêu phần', mình cần biết *cả phân tử* nặng bao nhiêu trước. Bạn tính khối lượng phân tử chưa?",
+            "Khối lượng của nguyên tố đó trong phân tử = khối lượng nguyên tử × *số nguyên tử*. Đừng quên nhân chỉ số nhé.",
+            "Chia phần đó cho cả phân tử rồi nhân 100%. Bạn thử tính rồi gửi Puppy xem nha!"
+          ]
+        }
+      ]
+    }
+  ],
+  "elements": {
+    "H": {
+      "name": "Hydrogen",
+      "mass": 1,
+      "z": 1,
+      "valence": [
+        1
+      ],
+      "color": "#FFFFFF"
+    },
+    "He": {
+      "name": "Helium",
+      "mass": 4,
+      "z": 2,
+      "valence": [
+        0
+      ],
+      "color": "#D9F5FF"
+    },
+    "C": {
+      "name": "Carbon",
+      "mass": 12,
+      "z": 6,
+      "valence": [
+        4,
+        2
+      ],
+      "color": "#3A3F4B"
+    },
+    "N": {
+      "name": "Nitrogen",
+      "mass": 14,
+      "z": 7,
+      "valence": [
+        3
+      ],
+      "color": "#4C6FE7"
+    },
+    "O": {
+      "name": "Oxygen",
+      "mass": 16,
+      "z": 8,
+      "valence": [
+        2
+      ],
+      "color": "#E5484D"
+    },
+    "Ne": {
+      "name": "Neon",
+      "mass": 20,
+      "z": 10,
+      "valence": [
+        0
+      ],
+      "color": "#FFB46B"
+    },
+    "Na": {
+      "name": "Sodium (natri)",
+      "mass": 23,
+      "z": 11,
+      "valence": [
+        1
+      ],
+      "color": "#A77BF3"
+    },
+    "Mg": {
+      "name": "Magnesium",
+      "mass": 24,
+      "z": 12,
+      "valence": [
+        2
+      ],
+      "color": "#7BC86C"
+    },
+    "Al": {
+      "name": "Aluminium (nhôm)",
+      "mass": 27,
+      "z": 13,
+      "valence": [
+        3
+      ],
+      "color": "#B6BCC8"
+    },
+    "P": {
+      "name": "Phosphorus",
+      "mass": 31,
+      "z": 15,
+      "valence": [
+        5,
+        3
+      ],
+      "color": "#FF8A3D"
+    },
+    "S": {
+      "name": "Sulfur (lưu huỳnh)",
+      "mass": 32,
+      "z": 16,
+      "valence": [
+        2,
+        4,
+        6
+      ],
+      "color": "#F2C230"
+    },
+    "Cl": {
+      "name": "Chlorine",
+      "mass": 35.5,
+      "z": 17,
+      "valence": [
+        1
+      ],
+      "color": "#3CC46E"
+    },
+    "Ar": {
+      "name": "Argon",
+      "mass": 40,
+      "z": 18,
+      "valence": [
+        0
+      ],
+      "color": "#9FD8F0"
+    },
+    "K": {
+      "name": "Potassium (kali)",
+      "mass": 39,
+      "z": 19,
+      "valence": [
+        1
+      ],
+      "color": "#C08BF0"
+    },
+    "Ca": {
+      "name": "Calcium",
+      "mass": 40,
+      "z": 20,
+      "valence": [
+        2
+      ],
+      "color": "#9AD39A"
+    },
+    "Fe": {
+      "name": "Iron (sắt)",
+      "mass": 56,
+      "z": 26,
+      "valence": [
+        2,
+        3
+      ],
+      "color": "#C06A3E"
+    },
+    "Cu": {
+      "name": "Copper (đồng)",
+      "mass": 64,
+      "z": 29,
+      "valence": [
+        1,
+        2
+      ],
+      "color": "#D9843B"
+    },
+    "Zn": {
+      "name": "Zinc (kẽm)",
+      "mass": 65,
+      "z": 30,
+      "valence": [
+        2
+      ],
+      "color": "#8E9AAF"
+    }
+  }
+}
