@@ -19,8 +19,9 @@ export function setPuppyContext(c) {
   if (changed) chat.hintLevel = 0;
 }
 
-export function mountPuppy(content, config) {
-  C = content; CONFIG = config; offline = createHintEngine(C);
+let HOOKS = {};
+export function mountPuppy(content, config, hooks = {}) {
+  C = content; CONFIG = config; HOOKS = hooks; offline = createHintEngine(C);
   const dock = document.createElement('div');
   dock.id = 'pup-dock';
   dock.innerHTML = `<div class="pup-bubble" hidden></div><button class="pup-btn" aria-label="Mở khung hỏi Puppy">${puppySVG({ size: 92 })}</button>`;
@@ -89,13 +90,10 @@ function chip(c) {
   if (c === 'next') { chat.hintLevel++; return send(en ? 'Can I have another hint?' : 'Puppy cho mình gợi ý tiếp nhé', { next: true }); }
   if (c === 'try') { const i = $('#pup-chat input'); i.placeholder = en ? 'Type your answer and explain why…' : 'Gõ câu trả lời của bạn và giải thích vì sao…'; i.focus(); return; }
   if (c === 'note') {
-    const P = JSON.parse(localStorage.getItem('goc-phan-tu.progress') || '{}');
     const id = ctx.lessonId || C.lessons[0].id;
-    P[id] ||= { seen: [], checks: {}, quiz: null, understood: '', questions: '' };
     const q = [...chat.items].reverse().find((m) => m.who === 'em')?.t || ctx.item?.q || '';
-    P[id].questions = (P[id].questions ? P[id].questions + '\n' : '') + '• ' + q;
-    localStorage.setItem('goc-phan-tu.progress', JSON.stringify(P));
-    addBot(en ? 'Saved to your notebook! Ask your teacher about it in class.' : 'Đã ghi vào Sổ chuẩn bị rồi! Lên lớp nhớ hỏi thầy cô nha.', { speak: false });
+    HOOKS.addNote?.(id, ctx.slide?.id || (ctx.quizMode ? 'quiz' : 'chung'), q);
+    addBot(en ? 'Saved to your notebook and sent to your teacher!' : 'Đã ghi vào Sổ chuẩn bị và gửi tới thầy cô rồi! Lên lớp thầy cô sẽ giải đáp nha.', { speak: false });
   }
 }
 

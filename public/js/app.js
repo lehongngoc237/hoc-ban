@@ -7,6 +7,10 @@ import { puppySVG } from './puppy-art.js';
 import { asElements, BY as PTBY, CATS } from './ptable-data.js';
 import { viewPeriodic, mountBTH, updateBTHFab } from './ptable.js';
 import { getTray, addToTray, removeFromTray, clearTray, trayKeys } from './lab-tray.js';
+import * as Store from './store.js';
+import { viewTeacher } from './teacher.js';
+import { viewParent } from './parent.js';
+import { toast } from './ptable.js';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -15,17 +19,14 @@ let C = null; // nội dung
 let ELS = {}; // nguyên tố: 20 nguyên tố đầu + nguyên tố giáo viên khai báo (Fe, Cu, Zn…)
 let CONFIG = { ai: false, tts: false };
 
-// ---------- tiến độ (lưu trên máy HS) ----------
-const PKEY = 'goc-phan-tu.progress';
-const P = JSON.parse(localStorage.getItem(PKEY) || '{}');
-const saveP = () => localStorage.setItem(PKEY, JSON.stringify(P));
-const lp = (id) => (P[id] ||= { seen: [], checks: {}, quiz: null, understood: '', questions: '' });
-function lessonPct(l) {
-  const p = lp(l.id);
-  const total = l.slides.length * 2 + 1;
-  const done = p.seen.filter((x) => l.slides.some((s) => s.id === x)).length + Object.values(p.checks).filter(Boolean).length + (p.quiz != null ? 1 : 0);
-  return Math.min(100, Math.round((done / total) * 100));
-}
+// ---------- tiến độ của học sinh đang đăng nhập (dùng chung với Giáo viên & Phụ huynh qua store.js) ----------
+let SID = 's1';
+let P = null;
+const loadP = () => { SID = Store.currentId(); P = Store.loadProgress(SID); };
+const saveP = (what) => Store.saveProgress(SID, P, what);
+const lp = (id) => Store.lessonOf(P, id);
+const lessonPct = (l) => Store.lessonPct(P, l);
+const role = () => { const pg = location.hash.split('/')[1]; return pg === 'gv' ? 'gv' : pg === 'ph' ? 'ph' : 'hs'; };
 const L = () => Voice.settings.lang;
 const tr = (o, k) => (L() === 'en' && o[k + '_en']) || o[k];
 
@@ -41,21 +42,65 @@ async function loadContent() {
 }
 
 // ---------- thanh trên ----------
+const NAVS = {
+  hs: () => [['#/', 'home', 'Trang chủ', 'Trang chủ'], [`#/bai/${C.lessons[0].id}`, 'bai', 'Bài học', 'Bài học'], ['#/xuong', 'xuong', 'Xưởng phân tử', 'Xưởng'], ['#/bang-tuan-hoan', 'bang-tuan-hoan', 'Bảng tuần hoàn', 'BTH'], ['#/so-tay', 'so-tay', 'Sổ chuẩn bị', 'Sổ tay']],
+  gv: () => [['#/gv/lop', 'lop', 'Lớp học', 'Lớp'], ['#/gv/giao', 'giao', 'Giao bài & tiến độ', 'Giao bài'], ['#/gv/so', 'so', 'Sổ chuẩn bị cả lớp', 'Sổ lớp'], ['#/gv/the', 'the', 'Thẻ đăng nhập', 'Thẻ'], ['#/gv/tin', 'tin', 'Tin nhắn PH', 'Tin nhắn']],
+  ph: () => [['#/ph/bao-cao', 'bao-cao', 'Báo cáo học tập', 'Báo cáo'], ['#/ph/tap-trung', 'tap-trung', 'Giờ học tập trung', 'Tập trung'], ['#/ph/tin', 'tin', 'Nhắn giáo viên', 'Nhắn GV']],
+};
+const ROLE_HOME = { hs: '#/', gv: '#/gv/lop', ph: '#/ph/bao-cao' };
 function header() {
+  const r = role();
+  document.body.dataset.role = r;
   $('#top').innerHTML = `
-    <a class="brand" href="#/"><span class="logo">${moleculeLogo()}</span><span><b>${esc(C.site.title)}</b><small>${esc(C.site.topic)}</small></span></a>
-    <nav class="nav">
-      <a href="#/" data-nav="home"><span class="full">Trang chủ</span><span class="short">Trang chủ</span></a>
-      <a href="#/bai/${C.lessons[0].id}" data-nav="bai"><span class="full">Bài học</span><span class="short">Bài học</span></a>
-      <a href="#/xuong" data-nav="xuong"><span class="full">Xưởng phân tử</span><span class="short">Xưởng</span></a>
-      <a href="#/bang-tuan-hoan" data-nav="bang-tuan-hoan"><span class="full">Bảng tuần hoàn</span><span class="short">BTH</span></a>
-      <a href="#/so-tay" data-nav="so-tay"><span class="full">Sổ chuẩn bị</span><span class="short">Sổ tay</span></a>
-    </nav>
+    <a class="brand" href="${ROLE_HOME[r]}"><span class="logo">${moleculeLogo()}</span><span><b>${esc(C.site.title)}</b><small>${r === 'gv' ? 'Bàn làm việc của giáo viên' : r === 'ph' ? 'Góc phụ huynh' : esc(C.site.topic)}</small></span></a>
+    <nav class="nav">${NAVS[r]().map(([h, k, full, short]) => `<a href="${h}" data-nav="${k}"><span class="full">${full}</span><span class="short">${short}</span></a>`).join('')}</nav>
     <div class="tools">
+      <div class="roles seg" role="tablist" aria-label="Chuyển vai trò">
+        <button data-r="hs" role="tab" aria-selected="${r === 'hs'}" class="${r === 'hs' ? 'on' : ''}">🎒<span> Học sinh</span></button>
+        <button data-r="gv" role="tab" aria-selected="${r === 'gv'}" class="${r === 'gv' ? 'on' : ''}">🍎<span> Giáo viên</span></button>
+        <button data-r="ph" role="tab" aria-selected="${r === 'ph'}" class="${r === 'ph' ? 'on' : ''}">🏠<span> Phụ huynh</span></button>
+      </div>
+      ${r === 'hs' ? `<button class="tool me-chip" id="btnMe" title="Học sinh đang đăng nhập · sao · chuỗi ngày"></button>` : ''}
       <button class="tool" id="btnVoice" aria-haspopup="dialog" title="Ngôn ngữ, giọng, tốc độ, phụ đề"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tool-lb" id="voiceLabel"></span></button>
     </div>`;
   $('#btnVoice').onclick = toggleVoicePanel;
-  updateVoiceLabel();
+  $$('.roles button').forEach((b) => (b.onclick = () => switchRole(b.dataset.r)));
+  if ($('#btnMe')) $('#btnMe').onclick = toggleMePanel;
+  updateVoiceLabel(); updateMe();
+}
+// nhớ trang đang mở của từng vai trò để chuyển qua lại không mất chỗ
+function switchRole(r) {
+  const cur = role();
+  if (r === cur) return;
+  try { sessionStorage.setItem('goc-phan-tu.last.' + cur, location.hash || '#/'); } catch {}
+  let to = ROLE_HOME[r];
+  try { to = sessionStorage.getItem('goc-phan-tu.last.' + r) || to; } catch {}
+  location.hash = to;
+}
+function updateMe() {
+  const b = $('#btnMe'); if (!b || !P) return;
+  const st = Store.stats(P), me = Store.student(SID);
+  const f = Store.focus();
+  b.innerHTML = `<span class="me-n">👤 ${esc((me?.name || 'Học sinh').split(' ').slice(-2).join(' '))}</span><span class="me-s">⭐ ${st.stars}</span><span class="me-f">🔥 ${st.streak}</span>${f.on ? '<span class="me-focus" title="Phụ huynh đang bật Giờ học tập trung">🎯</span>' : ''}`;
+}
+function toggleMePanel() {
+  let pn = $('#mePanel');
+  if (pn) { pn.remove(); return; }
+  const me = Store.student(SID), st = Store.stats(P);
+  pn = document.createElement('div'); pn.id = 'mePanel'; pn.className = 'pop-panel'; pn.setAttribute('role', 'dialog');
+  pn.innerHTML = `<h4>👤 ${esc(me?.name || 'Học sinh')}</h4><p class="tiny">Lớp ${esc(me?.className || '')} · ⭐ ${st.stars} sao · 🔥 chuỗi ${st.streak} ngày · ${esc(st.level)}</p>
+    <a class="btn sm full" href="#/thanh-tich">🏅 Thành tích & Luyện lại câu sai</a>
+    <form id="loginForm" class="login-f"><label>Đăng nhập bằng thẻ (do thầy cô cấp)</label>
+      <div class="row nowrap"><input class="inp" id="lgCode" placeholder="Mã lớp, VD: 7A1-PT" autocomplete="off" required><input class="inp" id="lgPin" placeholder="Mã PIN" maxlength="6" autocomplete="off" required></div>
+      <button class="btn primary sm full">Vào học</button><p class="tiny" id="lgMsg" role="status"></p></form>`;
+  document.body.append(pn);
+  $('#loginForm').onsubmit = (e) => {
+    e.preventDefault();
+    const s = Store.loginWith($('#lgCode').value, $('#lgPin').value);
+    if (!s) { $('#lgMsg').textContent = 'Mã lớp hoặc mã PIN chưa đúng, bạn kiểm tra lại thẻ nhé.'; return; }
+    pn.remove(); loadP(); header(); route(); toast(`Chào ${s.name}! Tiến độ của bạn đã được mở.`);
+  };
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!pn.isConnected) return document.removeEventListener('click', off); if (!pn.contains(e.target) && !e.target.closest('#btnMe')) { pn.remove(); document.removeEventListener('click', off); } }));
 }
 function moleculeLogo() {
   return `<svg viewBox="0 0 40 40"><line x1="12" y1="26" x2="20" y2="13" stroke="#fff" stroke-width="3"/><line x1="28" y1="26" x2="20" y2="13" stroke="#fff" stroke-width="3"/><circle cx="20" cy="13" r="7" fill="#FF8A5B"/><circle cx="11" cy="27" r="5" fill="#fff"/><circle cx="29" cy="27" r="5" fill="#fff"/></svg>`;
@@ -142,6 +187,8 @@ function viewHome() {
     <div><span class="n">3</span><b>Hỏi</b><p>Chưa hiểu? Hỏi Puppy. Điều còn thắc mắc thì ghi vào <a href="#/so-tay">Sổ chuẩn bị</a> mang lên lớp.</p></div>
   </section>
 
+  ${gameStrip()}
+
   <div class="sec-h"><h2>${esc(C.site.topic)}</h2><span class="muted">Hoàn thành ${totalPct}%</span></div>
   <section class="cards">
     ${C.lessons.map((l) => `
@@ -168,6 +215,94 @@ function viewHome() {
   setPuppyContext({ lessonId: null });
 }
 
+// ---------- Thành tích (sao · cấp độ · chuỗi ngày · huy hiệu) ----------
+function starBar(st) {
+  const span = st.levelTo != null ? st.levelTo - st.levelFrom : 1;
+  const pct = st.levelTo != null ? Math.round(((st.stars - st.levelFrom) / span) * 100) : 100;
+  return `<div class="starbar"><div class="sb-top"><b>⭐ ${st.stars} sao</b><span>${esc(st.level)}</span></div>
+    <div class="sb-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến tới cấp tiếp theo"><i style="width:${pct}%"></i></div>
+    <small>${st.levelTo != null ? `Còn ${st.levelTo - st.stars} sao nữa để lên “${esc(st.nextName)}”` : 'Bạn đã đạt cấp cao nhất!'}</small></div>`;
+}
+function gameStrip() {
+  const st = Store.stats(P);
+  const me = Store.student(SID);
+  const asg = me ? Store.assignments(me.classId) : [];
+  const now = Store.today();
+  return `<section class="game-strip card">
+    ${starBar(st)}
+    <div class="gs-streak"><b>🔥 ${st.streak}</b><span>ngày liên tiếp</span></div>
+    <div class="gs-badges">${st.badges.slice(0, 4).map((b) => `<span class="badge ${b.got ? 'got' : ''}" title="${esc(b.name)} – ${esc(b.how)}">${b.icon}<small>${esc(b.name)}</small></span>`).join('')}</div>
+    <div class="gs-acts"><a class="btn sm ${st.wrong.length ? 'primary' : ''}" href="#/thanh-tich">🔁 Luyện lại ${st.wrong.length} câu sai</a><a class="btn sm ghost" href="#/thanh-tich">Xem tất cả huy hiệu →</a></div>
+  </section>
+  ${asg.length ? `<section class="asg-list">${asg.map((a) => { const l = C.lessons.find((x) => x.id === a.lessonId); if (!l) return ''; const pct = lessonPct(l); const late = a.due < now && pct < 100; return `
+    <a class="asg card ${late ? 'late' : ''}" href="#/bai/${l.id}" style="--lc:${l.color}"><span class="asg-ic">📌</span><div><b>Thầy cô giao: ${esc(l.code)} – ${esc(l.title)}</b><small>Hạn: ${fmtDate(a.due)}${a.note ? ' · ' + esc(a.note) : ''}</small></div><span class="ring sm" style="--p:${pct}"><i>${pct}%</i></span></a>`; }).join('')}</section>` : ''}`;
+}
+const fmtDate = (d) => { const [y, m, dd] = String(d).split('-'); return `${dd}/${m}/${y}`; };
+
+// ---------- THÀNH TÍCH & LUYỆN LẠI CÂU SAI ----------
+function viewAchievements() {
+  const st = Store.stats(P);
+  const bd = st.breakdown;
+  main.innerHTML = `
+  <div class="sec-h"><h1>🏅 Thành tích của mình</h1></div>
+  <section class="ach-top">
+    <div class="card">${starBar(st)}
+      <p class="tiny">Cách tính sao: xem bước học +1 · kiểm tra nhanh đúng +2 · mỗi câu đúng phần Thử sức +2 · ghi thắc mắc +1 · sửa đúng câu từng sai +3 · mỗi ngày trong chuỗi +1</p>
+      <div class="sb-break">${[['Bước đã xem', bd.seen], ['KT nhanh đúng', bd.checksOk], ['Câu Thử sức đúng', bd.quizPts], ['Thắc mắc đã ghi', bd.notes], ['Câu đã sửa', bd.fixed], ['Ngày trong chuỗi', bd.streak]].map(([t, v]) => `<div><b>${v}</b><small>${t}</small></div>`).join('')}</div></div>
+    <div class="card streak-card"><b>🔥 ${st.streak}</b><span>ngày học liên tiếp</span>${streakDots(P.$.days)}</div>
+  </section>
+  <h2>Huy hiệu</h2>
+  <section class="badge-grid">${st.badges.map((b) => `<div class="badge-card ${b.got ? 'got' : ''}"><span class="bi">${b.icon}</span><b>${esc(b.name)}</b><small>${b.got ? 'Đã đạt ✓' : esc(b.how)}</small></div>`).join('')}</section>
+  <div class="sec-h" id="luyen-lai"><h2>🔁 Luyện lại câu làm sai</h2><span class="muted">${st.wrong.length ? `${st.wrong.length} câu đang chờ bạn sửa` : ''}</span></div>
+  <div id="practice">${st.wrong.length ? '' : `<div class="card empty">${puppySVG({ size: 90, cls: 'happy' })}<p>Tuyệt! Không còn câu nào làm sai. Câu nào bạn trả lời sai ở 3 bài sẽ tự động vào đây để luyện lại.</p></div>`}</div>`;
+  const box = $('#practice');
+  st.wrong.sort((a, b) => (b.wrong - a.wrong)).forEach((w, i) => {
+    const it = Store.itemByKey(w.key); if (!it) return;
+    const key = 'retry:' + w.key;
+    box.insertAdjacentHTML('beforeend', `<div class="retry" style="--lc:${it.lesson.color}"><p class="tiny"><span class="code">${esc(it.lesson.code)}</span> ${esc(Store.stepTitle(it.lesson.id, it.stepId))} · đã sai ${w.wrong} lần</p>${checkBox(it.q, key, i + 1)}</div>`);
+    wireCheck(box, it.q, key, (ok) => {
+      Store.recordAttempt(P, { key: w.key, lessonId: it.lesson.id, stepId: it.stepId, ok });
+      if (ok && it.stepId !== 'quiz') lp(it.lesson.id).checks[it.stepId] = true;
+      saveP('attempt');
+      if (ok) { toast('+3 ⭐ Sửa được câu sai rồi! Giỏi lắm!'); setTimeout(() => { if (location.hash.startsWith('#/thanh-tich')) viewAchievements(); }, 1400); }
+    });
+  });
+  setPuppyContext({ lessonId: null });
+}
+function streakDots(days) {
+  const set = new Set(days), out = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = Store.today(d); out.push(`<i class="${set.has(k) ? 'on' : ''}" title="${fmtDate(k)}"></i>`); }
+  return `<div class="streak-dots" aria-label="14 ngày gần nhất">${out.join('')}</div><small class="tiny">14 ngày gần nhất</small>`;
+}
+
+// ---------- Ghi thắc mắc vào Sổ chuẩn bị (đồng bộ sang Giáo viên) ----------
+function noteForm(lessonId, stepId, compact = false) {
+  const l = C.lessons.find((x) => x.id === lessonId);
+  const steps = [['chung', 'Câu hỏi chung'], ['warm', 'Khởi động'], ...l.slides.map((s, i) => [s.id, `Bước ${i + 1}: ${s.title}`]), ['quiz', 'Thử sức']];
+  return `<form class="note-f ${compact ? 'compact' : ''}" data-l="${lessonId}">
+    ${compact ? `<input type="hidden" name="step" value="${stepId}">` : `<select name="step" aria-label="Thắc mắc thuộc bước nào">${steps.map(([v, t]) => `<option value="${v}" ${v === stepId ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`}
+    <input name="text" class="inp" maxlength="300" placeholder="${compact ? 'Mình còn thắc mắc ở bước này là…' : 'Điều mình còn thắc mắc là…'}" required aria-label="Nội dung thắc mắc">
+    <button class="btn sm primary">Ghi vào sổ</button></form>`;
+}
+function noteList(lessonId) {
+  const notes = P.$.notes.filter((n) => n.lessonId === lessonId);
+  if (!notes.length) return '<p class="tiny">Chưa có thắc mắc nào.</p>';
+  return `<ul class="notes">${notes.map((n) => `<li class="${n.status === 'answered' ? 'done' : ''}"><span class="n-step">${esc(Store.stepTitle(lessonId, n.stepId))}</span><span class="n-text">${esc(n.text)}</span>
+    ${n.reply ? `<span class="n-reply">💬 Thầy cô: ${esc(n.reply)}</span>` : n.status === 'answered' ? '<span class="n-reply">✓ Thầy cô đã đánh dấu đã giải đáp</span>' : '<span class="n-wait">⏳ Đã gửi tới thầy cô</span>'}
+    ${n.status !== 'answered' && !n.reply ? `<button class="n-del" data-del="${n.id}" aria-label="Xóa thắc mắc này">✕</button>` : ''}</li>`).join('')}</ul>`;
+}
+function wireNotes(root, after) {
+  $$('form.note-f', root).forEach((f) => (f.onsubmit = (e) => {
+    e.preventDefault();
+    const text = f.text.value.trim(); if (!text) return;
+    Store.addNote(P, { lessonId: f.dataset.l, stepId: f.step.value, text });
+    saveP('notes'); f.text.value = '';
+    toast('Đã ghi vào Sổ chuẩn bị – thầy cô sẽ thấy câu hỏi này.');
+    after?.();
+  }));
+  $$('[data-del]', root).forEach((b) => (b.onclick = () => { P.$.notes = P.$.notes.filter((n) => n.id !== b.dataset.del); saveP('notes'); after?.(); }));
+}
+
 // ---------- TRANG BÀI HỌC ----------
 function viewLesson(id, step = 0) {
   const l = C.lessons.find((x) => x.id === id);
@@ -188,7 +323,7 @@ function viewLesson(id, step = 0) {
         ${railItem(0, 'Khởi động', p.seen.includes('warm'))}
         ${l.slides.map((s, i) => railItem(i + 1, tr(s, 'title'), p.seen.includes(s.id))).join('')}
         ${railItem(n + 1, 'Thử sức', p.quiz != null)}
-        ${railItem(n + 2, 'Tổng kết & sổ tay', !!(p.understood || p.questions))}
+        ${railItem(n + 2, 'Tổng kết & sổ tay', !!(p.understood || P.$.notes.some((x) => x.lessonId === l.id)))}
       </nav>
       <div class="lesson-switch">${C.lessons.map((x) => `<a href="#/bai/${x.id}" class="${x.id === l.id ? 'on' : ''}" style="--lc:${x.color}">${esc(x.code)}</a>`).join('')}</div>
     </aside>
@@ -231,13 +366,21 @@ function viewLesson(id, step = 0) {
           <div class="body">${fmt(s.body)}</div>
         </div>
         ${s.check ? checkBox(s.check, `${l.id}:${s.id}`) : ''}
+        <details class="step-note" ${P.$.notes.some((x) => x.stepId === s.id) ? 'open' : ''}><summary>📒 Ghi thắc mắc về bước này vào Sổ chuẩn bị</summary>
+          <div id="stepNotes">${noteForm(l.id, s.id, true)}${stepNoteList(l.id, s.id)}</div></details>
       </div>${nav()}`;
     const vis = $('#vis', stage);
     vis.innerHTML = renderVisual(s.visual, vis);
     if (!vis.innerHTML) vis.remove();
     const script = (L() === 'en' ? s.script?.en : s.script?.vi) || s.script?.vi || s.body;
     $('#play', stage).onclick = (e) => togglePlay(e.currentTarget, script);
-    if (s.check) wireCheck(stage, s.check, `${l.id}:${s.id}`, (ok) => { p.checks[s.id] = ok || p.checks[s.id] || false; saveP(); });
+    if (s.check) wireCheck(stage, s.check, `${l.id}:${s.id}`, (ok) => {
+      p.checks[s.id] = ok || p.checks[s.id] || false;
+      Store.recordAttempt(P, { key: `${l.id}:${s.id}`, lessonId: l.id, stepId: s.id, ok });
+      saveP('attempt');
+    });
+    const redrawStepNotes = () => { $('#stepNotes').innerHTML = noteForm(l.id, s.id, true) + stepNoteList(l.id, s.id); wireNotes($('#stepNotes'), redrawStepNotes); };
+    wireNotes($('#stepNotes'), redrawStepNotes);
     setPuppyContext({ lessonId: l.id, title: l.title, slide: s, item: s.check });
     if (sessionStorage.getItem('autoplay') === '1') setTimeout(() => $('#play', stage)?.click(), 400);
   } else if (step === n + 1) {
@@ -253,12 +396,13 @@ function viewLesson(id, step = 0) {
         const pick = $('input:checked', box);
         const ok = pick && +pick.value === q.answer;
         if (ok) score++;
+        if (pick) Store.recordAttempt(P, { key: `${l.id}:q${i}`, lessonId: l.id, stepId: 'quiz', ok });
         box.classList.add(ok ? 'right' : 'wrong'); box.classList.add('revealed');
         $('.fb', box).innerHTML = (ok ? '✅ Chính xác! ' : pick ? '❌ Chưa đúng. ' : '⚪ Bạn chưa chọn. ') + (q.explain ? fmt(q.explain, true) : '');
         $$('input', box).forEach((x) => (x.disabled = true));
         $$('label', box)[q.answer]?.classList.add('correct');
       });
-      p.quiz = Math.max(p.quiz ?? 0, score); saveP();
+      p.quiz = Math.max(p.quiz ?? 0, score); saveP('quiz');
       const msg = score === l.quiz.length ? 'Tuyệt vời! Bạn đã sẵn sàng lên lớp!' : score >= l.quiz.length / 2 ? 'Khá lắm! Xem lại những câu sai và ghi thắc mắc vào sổ nhé.' : 'Không sao cả! Xem lại các bước và hỏi Puppy những chỗ chưa rõ nhé.';
       $('#result').innerHTML = `<div class="result">${puppySVG({ size: 90, cls: score === l.quiz.length ? 'happy' : '' })}<div><b>${score}/${l.quiz.length} câu đúng</b><p>${msg}</p></div></div>`;
       $('#submit').disabled = true;
@@ -271,11 +415,13 @@ function viewLesson(id, step = 0) {
         <div class="card"><h4>📌 Ý chính cần nhớ</h4><ul>${l.slides.map((s) => `<li><b>${esc(tr(s, 'title'))}</b></li>`).join('')}</ul><p class="muted">Kết quả thử sức: ${p.quiz != null ? `<b>${p.quiz}/${l.quiz.length}</b>` : 'chưa làm'}</p></div>
         <div class="card"><h4>✍️ Sổ chuẩn bị bài</h4>
           <label>Điều mình đã hiểu</label><textarea id="und" rows="3" placeholder="Ví dụ: Đơn chất được tạo nên từ một nguyên tố…">${esc(p.understood)}</textarea>
-          <label>Điều mình còn thắc mắc (sẽ hỏi thầy cô trên lớp)</label><textarea id="qs" rows="3" placeholder="Ví dụ: Vì sao khí hiếm lại có 8 electron ở lớp ngoài cùng?">${esc(p.questions)}</textarea>
-          <p class="tiny" id="saved"></p></div>
+          <p class="tiny" id="saved"></p>
+          <label>Điều mình còn thắc mắc (tự động gửi tới thầy cô)</label><div id="sumNotes"></div></div>
       </div></div>${nav()}`;
-    const save = () => { p.understood = $('#und').value; p.questions = $('#qs').value; saveP(); $('#saved').textContent = 'Đã lưu trên máy của bạn ✓'; };
-    $('#und').oninput = $('#qs').oninput = save;
+    const save = () => { p.understood = $('#und').value; saveP('understood'); $('#saved').textContent = 'Đã lưu ✓'; };
+    $('#und').oninput = save;
+    const redraw = () => { $('#sumNotes').innerHTML = noteForm(l.id, 'chung') + noteList(l.id); wireNotes($('#sumNotes'), redraw); };
+    redraw();
     setPuppyContext({ lessonId: l.id, title: l.title });
   }
   $$('.rail nav a').forEach((a) => a.addEventListener('click', () => Voice.stop()));
@@ -371,40 +517,65 @@ function viewLab() {
 const roman = (n) => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][n] || n;
 
 // ---------- SỔ CHUẨN BỊ ----------
+function stepNoteList(lid, sid) {
+  const ns = P.$.notes.filter((n) => n.lessonId === lid && n.stepId === sid);
+  return ns.length ? `<ul class="notes">${ns.map((n) => `<li class="${n.status === 'answered' ? 'done' : ''}"><span class="n-text">${esc(n.text)}</span>${n.reply ? `<span class="n-reply">💬 Thầy cô: ${esc(n.reply)}</span>` : n.status === 'answered' ? '<span class="n-reply">✓ Đã giải đáp</span>' : '<span class="n-wait">⏳ Đã gửi tới thầy cô</span>'}</li>`).join('')}</ul>` : '';
+}
 function viewNotebook() {
+  const replies = P.$.notes.filter((n) => n.reply || n.status === 'answered').length;
   main.innerHTML = `
   <div class="sec-h"><h1>📒 Sổ chuẩn bị bài</h1><div class="row"><button class="btn" id="print">🖨 In phiếu</button><button class="btn" id="copy">📋 Sao chép</button></div></div>
-  <p class="lead">Mọi ghi chép lưu ngay trên máy của bạn. Mang những câu hỏi này lên lớp để hỏi thầy cô nhé!</p>
+  <p class="lead">Thắc mắc bạn ghi ở đây được <b>gửi tới thầy cô</b> để thầy cô giảng kỹ trên lớp.${replies ? ` Có <b>${replies}</b> câu đã được thầy cô giải đáp.` : ''}</p>
   <div class="notebook">${C.lessons.map((l) => { const p = lp(l.id); return `
     <div class="card nb" style="--lc:${l.color}"><div class="nb-h"><span class="code">${esc(l.code)}</span><h3>${esc(l.title)}</h3><span class="ring sm" style="--p:${lessonPct(l)}"><i>${lessonPct(l)}%</i></span></div>
       <p class="tiny">Đã xem ${p.seen.filter((x) => x !== 'warm').length}/${l.slides.length} bước · Kiểm tra nhanh đúng ${Object.values(p.checks).filter(Boolean).length} · Thử sức: ${p.quiz != null ? p.quiz + '/' + l.quiz.length : 'chưa làm'}</p>
       <label>Điều mình đã hiểu</label><textarea data-l="${l.id}" data-f="understood" rows="3">${esc(p.understood)}</textarea>
-      <label>Điều mình còn thắc mắc</label><textarea data-l="${l.id}" data-f="questions" rows="3">${esc(p.questions)}</textarea>
+      <label>Điều mình còn thắc mắc</label><div class="nb-notes" data-l="${l.id}">${noteForm(l.id, 'chung')}${noteList(l.id)}</div>
       <a class="btn sm" href="#/bai/${l.id}">Mở bài →</a></div>`; }).join('')}</div>`;
-  $$('textarea[data-l]').forEach((t) => (t.oninput = () => { lp(t.dataset.l)[t.dataset.f] = t.value; saveP(); }));
-  $('#print').onclick = () => window.print();
+  $$('textarea[data-l]').forEach((t) => (t.oninput = () => { lp(t.dataset.l)[t.dataset.f] = t.value; saveP('understood'); }));
+  $$('.nb-notes').forEach((box) => { const redraw = () => { box.innerHTML = noteForm(box.dataset.l, 'chung') + noteList(box.dataset.l); wireNotes(box, redraw); }; wireNotes(box, redraw); });
+  $('#print').onclick = () => { try { window.print(); } catch {} };
   $('#copy').onclick = () => {
-    const txt = C.lessons.map((l) => { const p = lp(l.id); return `${l.code}: ${l.title}\n- Đã hiểu: ${p.understood || '…'}\n- Thắc mắc: ${p.questions || '…'}\n- Thử sức: ${p.quiz ?? '-'}/${l.quiz.length}`; }).join('\n\n');
-    navigator.clipboard.writeText(txt).then(() => ($('#copy').textContent = '✓ Đã sao chép'));
+    const txt = C.lessons.map((l) => { const p = lp(l.id); const qs = P.$.notes.filter((n) => n.lessonId === l.id).map((n) => `  • [${Store.stepTitle(l.id, n.stepId)}] ${n.text}${n.reply ? ` → Thầy cô: ${n.reply}` : ''}`).join('\n'); return `${l.code}: ${l.title}\n- Đã hiểu: ${p.understood || '…'}\n- Thắc mắc:\n${qs || '  …'}\n- Thử sức: ${p.quiz ?? '-'}/${l.quiz.length}`; }).join('\n\n');
+    navigator.clipboard?.writeText(txt).then(() => ($('#copy').textContent = '✓ Đã sao chép'), () => {});
   };
   setPuppyContext({ lessonId: null });
 }
 
 // ---------- điều hướng ----------
+let lastRole = null;
 function route() {
   Voice.stop();
   const [, page, a, b] = location.hash.split('/');
-  $$('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.nav === (page || 'home')));
+  const r = role();
+  loadP(); // luôn đọc dữ liệu mới nhất (giáo viên có thể vừa phản hồi, phụ huynh vừa bật chế độ…)
+  if (r !== lastRole) { lastRole = r; header(); }
+  $$('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.nav === (r === 'hs' ? page || 'home' : a || (r === 'gv' ? 'lop' : 'bao-cao'))));
   labDraw = null;
-  updateBTHFab(page);
-  if (page === 'bai') viewLesson(a, b);
+  updateBTHFab(r === 'hs' ? page : null);
+  document.getElementById('pup-dock')?.toggleAttribute('hidden', r !== 'hs');
+  if (r === 'gv') viewTeacher(main, { C, tab: a || 'lop', arg: b });
+  else if (r === 'ph') viewParent(main, { C, tab: a || 'bao-cao' });
+  else if (page === 'bai') viewLesson(a, b);
   else if (page === 'xuong') viewLab();
   else if (page === 'bang-tuan-hoan') viewPeriodic(main, a);
   else if (page === 'so-tay') viewNotebook();
+  else if (page === 'thanh-tich') viewAchievements();
   else viewHome();
   if (!b) window.scrollTo({ top: 0 });
-  $('#voicePanel')?.remove();
+  $('#voicePanel')?.remove(); $('#mePanel')?.remove();
 }
+// Đồng bộ: thay đổi ở vai trò khác (cùng tab) hoặc ở tab trình duyệt khác → cập nhật ngay
+document.addEventListener('store', () => { updateMe(); });
+addEventListener('storage', (e) => {
+  if (!e.key?.startsWith('goc-phan-tu.')) return;
+  if (e.key === 'goc-phan-tu.school' || e.key.startsWith('goc-phan-tu.progress')) {
+    loadP(); updateMe();
+    const r = role(), page = location.hash.split('/')[1];
+    // không vẽ lại trang bài học đang làm để khỏi mất lựa chọn; các trang tổng hợp thì cập nhật ngay
+    if (r !== 'hs' || ['', undefined, 'so-tay', 'thanh-tich'].includes(page)) route();
+  }
+});
 
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea') || e.target.closest('#bth-drawer, #pup-chat, #voicePanel') || document.getElementById('bth-drawer')) return;
@@ -424,11 +595,13 @@ document.addEventListener('keydown', (e) => {
   }
   CONFIG = { ai: false, tts: false, ...CONFIG };
   Voice.setServerTTS(CONFIG.tts);
+  Store.init(C);
+  loadP();
+  Store.watchVisibility((e) => { if (role() === 'hs') toast(`🎯 Giờ học tập trung: bạn vừa rời trang ${e.seconds} giây – đã ghi vào nhật ký cho bố mẹ. Quay lại học tiếp nào!`); });
   ELS = { ...asElements(), ...C.elements };
   setElements(ELS);
   document.title = C.site.title + ' – ' + C.site.topic;
-  header();
-  mountPuppy(C, CONFIG);
+  mountPuppy(C, CONFIG, { addNote: (lessonId, stepId, text) => { Store.addNote(P, { lessonId, stepId, text }); saveP('notes'); } });
   mountBTH();
   addEventListener('hashchange', route);
   route();

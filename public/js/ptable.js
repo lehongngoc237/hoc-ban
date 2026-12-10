@@ -95,7 +95,7 @@ export function viewPeriodic(main, start = 'H') {
       <div class="studio-l">
         <p class="kicker">Phiên âm tiếng Anh (IUPAC)</p>
         <div class="say-box"><div><h2 id="ptName"></h2><span class="ipa" id="ptIpa"></span><p class="tiny">Cách đọc gợi ý: <b id="ptViP"></b></p></div>
-          <div class="wave" id="ptWave" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+          <div class="sndwave" id="ptWave" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
         <div class="row"><button class="btn primary sm" id="ptSay1">🔊 Phát âm chuẩn (1×)</button><button class="btn sm" id="ptSaySlow">🐢 Đọc chậm (0.6×)</button><button class="btn sm" id="ptSpell">🔤 Đánh vần kí hiệu</button></div>
         <div class="fact"><b>💡 Ứng dụng & ghi nhớ:</b> <span id="ptFact"></span></div>
         <div class="pd-facts" id="ptFacts"></div>

@@ -146,3 +146,34 @@ Màu và phông chữ được đổi theo giao diện Góc Phân Tử. Tailwind
   - nút "Thêm vào Xưởng phân tử" thêm nguyên tố ngay mà không rời trang.
 - Khay Xưởng và các đáp án học sinh đang chọn được lưu trên máy, nên mở bảng tra cứu hay sang trang khác cũng không mất.
 - Tệp liên quan: `public/js/ptable-data.js` (dữ liệu, sửa được), `ptable.js`, `ptable-games.js`, `room-scene.js`, `bond-sim.js`, `lab-tray.js`, `modal.js`, `chime.js`.
+
+## 9. Ba vai trò: Học sinh · Giáo viên · Phụ huynh
+
+Góc trên bên phải có bộ chuyển vai trò **🎒 Học sinh | 🍎 Giáo viên | 🏠 Phụ huynh**. Mỗi vai trò nhớ trang đang mở, nên chuyển qua lại không mất chỗ.
+Cả ba vai trò dùng chung một kho dữ liệu (`public/js/store.js`). Khi học sinh làm bài hoặc ghi thắc mắc, trang Giáo viên và Phụ huynh cập nhật ngay, kể cả khi mở ở tab trình duyệt khác.
+
+**Học sinh**
+- **Sao tích lũy và cấp độ**, từ "Hạt nguyên tử" tới "Ngôi sao Chủ đề 2". Cách tính sao được ghi rõ trên trang Thành tích.
+- **Chuỗi ngày học** (🔥) và **huy hiệu**: hoàn thành từng bài, hoàn thành cả chủ đề, chuỗi 3 ngày, Thợ sửa lỗi, Người hay hỏi.
+- **Luyện lại câu làm sai** (`#/thanh-tich`): tự gom mọi câu đang sai ở cả 3 bài. Làm đúng thì câu tự rời danh sách và được +3 sao.
+- **Sổ chuẩn bị**: mỗi thắc mắc gắn với một Bài và một Bước, rồi tự gửi tới giáo viên. Phản hồi của thầy cô hiện ngay dưới câu hỏi.
+  - Ghi được ở cuối mỗi bước học, ở trang Tổng kết, ở trang Sổ chuẩn bị, hoặc bằng nút trong khung chat Puppy.
+- **Đăng nhập bằng thẻ**: bấm tên ở góc trên, nhập mã lớp và mã PIN.
+- Trang chủ hiện **bài thầy cô giao** kèm hạn nộp.
+
+**Giáo viên** (`#/gv/...`)
+- **Lớp học**: lớp mẫu 7A1 có 6 học sinh với dữ liệu mẫu. Xem chỉ số của cả lớp; thêm hoặc xóa học sinh, cấp lại PIN; tạo lớp mới từ danh sách tên.
+- **Thẻ đăng nhập**: thẻ dạng lưới gồm họ tên, mã lớp, mã PIN 6 kí tự; bấm **In thẻ**.
+- **Giao bài & tiến độ**: chọn Bài 5, 6 hoặc 7 và hạn nộp. Bảng tiến độ từng em có % hoàn thành, điểm thử sức, số câu còn sai, thắc mắc mở và trạng thái (kể cả quá hạn).
+- **Sổ chuẩn bị cả lớp**:
+  - gom mọi thắc mắc theo Bài và Bước, có thanh tỉ lệ học sinh còn thắc mắc và tỉ lệ học sinh đang làm sai ở bước đó;
+  - mục **"Phần nhiều học sinh chưa hiểu nhất"** xếp hạng các bước nên giảng kỹ trên lớp;
+  - mỗi câu có nút **✓ Đã giải đáp** và ô **phản hồi nhanh**.
+- **Tin nhắn phụ huynh**: đọc và trả lời.
+
+**Phụ huynh** (`#/ph/...`)
+- **Báo cáo**: % hoàn thành Chủ đề 2, sao, chuỗi ngày, huy hiệu, điểm từng bài, phần kiến thức cần ôn thêm, thắc mắc của con và phản hồi của thầy cô, bài được giao.
+- **Giờ học tập trung**: dùng Page Visibility API (`document.visibilitychange`). Khi chế độ đang bật, mỗi lần chuyển sang tab hoặc ứng dụng khác rồi quay lại sẽ được ghi vào nhật ký (giờ rời, giờ quay lại, thời gian rời, trang đang học). Góc phụ huynh hiện cảnh báo đỏ; học sinh được Puppy nhắc khi quay lại.
+- **Nhắn giáo viên**: có sẵn vài câu mẫu để chọn nhanh.
+
+**Lưu ý về dữ liệu:** bản này lưu trong `localStorage` của trình duyệt, đủ để chạy thử 3 vai trò trên cùng một máy. Muốn dùng thật cho cả lớp trên nhiều máy, hãy thay các hàm `read`/`write` trong `store.js` bằng lời gọi API máy chủ cùng cơ sở dữ liệu; giao diện không cần đổi.
