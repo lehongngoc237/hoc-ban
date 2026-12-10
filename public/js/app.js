@@ -4,11 +4,15 @@ import * as Voice from './voice.js';
 import { renderVisual, setElements, moleculeSVG, massOf } from './visuals.js';
 import { mountPuppy, puppySay, setPuppyContext, openChat } from './puppy.js';
 import { puppySVG } from './puppy-art.js';
+import { asElements, BY as PTBY, CATS } from './ptable-data.js';
+import { viewPeriodic, mountBTH, updateBTHFab } from './ptable.js';
+import { getTray, addToTray, removeFromTray, clearTray, trayKeys } from './lab-tray.js';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const main = $('#main');
 let C = null; // nội dung
+let ELS = {}; // nguyên tố: 20 nguyên tố đầu + nguyên tố giáo viên khai báo (Fe, Cu, Zn…)
 let CONFIG = { ai: false, tts: false };
 
 // ---------- tiến độ (lưu trên máy HS) ----------
@@ -41,10 +45,11 @@ function header() {
   $('#top').innerHTML = `
     <a class="brand" href="#/"><span class="logo">${moleculeLogo()}</span><span><b>${esc(C.site.title)}</b><small>${esc(C.site.topic)}</small></span></a>
     <nav class="nav">
-      <a href="#/" data-nav="home">Trang chủ</a>
-      <a href="#/bai/${C.lessons[0].id}" data-nav="bai">Bài học</a>
-      <a href="#/xuong" data-nav="xuong">Xưởng phân tử</a>
-      <a href="#/so-tay" data-nav="so-tay">Sổ chuẩn bị</a>
+      <a href="#/" data-nav="home"><span class="full">Trang chủ</span><span class="short">Trang chủ</span></a>
+      <a href="#/bai/${C.lessons[0].id}" data-nav="bai"><span class="full">Bài học</span><span class="short">Bài học</span></a>
+      <a href="#/xuong" data-nav="xuong"><span class="full">Xưởng phân tử</span><span class="short">Xưởng</span></a>
+      <a href="#/bang-tuan-hoan" data-nav="bang-tuan-hoan"><span class="full">Bảng tuần hoàn</span><span class="short">BTH</span></a>
+      <a href="#/so-tay" data-nav="so-tay"><span class="full">Sổ chuẩn bị</span><span class="short">Sổ tay</span></a>
     </nav>
     <div class="tools">
       <button class="tool" id="btnVoice" aria-haspopup="dialog" title="Ngôn ngữ, giọng, tốc độ, phụ đề"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tool-lb" id="voiceLabel"></span></button>
@@ -148,9 +153,15 @@ function viewHome() {
       </a>`).join('')}
   </section>
 
-  <section class="card lab-teaser">
-    <div><h3>🧪 Xưởng phân tử</h3><p>Tự ghép nguyên tử thành phân tử, xem khối lượng phân tử và kiểm tra quy tắc hóa trị.</p><a class="btn" href="#/xuong">Vào xưởng →</a></div>
-    <svg viewBox="0 0 320 120">${moleculeSVG('H2O', 60, 60)}${moleculeSVG('CO2', 170, 60, 0.9)}${moleculeSVG('CH4', 275, 60, 0.75)}</svg>
+  <section class="teasers">
+    <div class="card lab-teaser">
+      <div><h3>🧪 Xưởng phân tử</h3><p>Tự ghép nguyên tử thành phân tử, xem khối lượng phân tử và kiểm tra quy tắc hóa trị.</p><a class="btn" href="#/xuong">Vào xưởng →</a></div>
+      <svg viewBox="0 0 320 120">${moleculeSVG('H2O', 60, 60)}${moleculeSVG('CO2', 170, 60, 0.9)}${moleculeSVG('CH4', 275, 60, 0.75)}</svg>
+    </div>
+    <div class="card lab-teaser pt-teaser">
+      <div><h3>🔢 Bảng tuần hoàn</h3><p>20 nguyên tố đầu: khối lượng nguyên tử, electron lớp ngoài cùng, mô hình vỏ electron, phát âm IUPAC và trò chơi.</p><a class="btn" href="#/bang-tuan-hoan">Mở bảng →</a></div>
+      <div class="mini-tiles" aria-hidden="true">${['H', 'C', 'N', 'O', 'Na', 'Cl'].map((s) => `<span class="mt" style="--cb:${CATS[PTBY[s].cat].bg};--ci:${CATS[PTBY[s].cat].ink}"><small>${PTBY[s].z}</small>${s}</span>`).join('')}</div>
+    </div>
   </section>`;
   $('#heroAsk').onclick = () => openChat();
   $('#heroListen').onclick = () => Voice.speak(tr(C.site, 'welcome'));
@@ -286,9 +297,14 @@ function checkBox(q, key, num, quizMode = false) {
     <div class="hint-ladder">${(q.hints || []).length ? `<button class="btn sm ghost" data-hint>💡 Xem gợi ý 1/${q.hints.length}</button>` : ''}<button class="btn sm ghost" data-ask>🐶 Hỏi Puppy về câu này</button>${quizMode ? '' : '<button class="btn sm" data-check>Kiểm tra</button>'}</div>
     <ol class="hints"></ol><p class="fb"></p></div>`;
 }
+const AKEY = 'goc-phan-tu.answers';
+const answers = (() => { try { return JSON.parse(sessionStorage.getItem(AKEY) || '{}'); } catch { return {}; } })();
 function wireCheck(root, q, key, onResult, quizMode = false) {
   const box = $(`[data-key="${key}"]`, root);
   let h = 0;
+  // giữ lựa chọn của HS (kể cả khi mở bảng tra cứu, sang Xưởng rồi quay lại)
+  if (answers[key] != null) { const r = $(`input[value="${answers[key]}"]`, box); if (r) r.checked = true; }
+  $$('input[type=radio]', box).forEach((r) => r.addEventListener('change', () => { answers[key] = r.value; try { sessionStorage.setItem(AKEY, JSON.stringify(answers)); } catch {} }));
   $('[data-hint]', box)?.addEventListener('click', (e) => {
     if (h >= q.hints.length) return;
     $('.hints', box).insertAdjacentHTML('beforeend', `<li>${fmt(q.hints[h], true)}</li>`);
@@ -309,42 +325,46 @@ function wireCheck(root, q, key, onResult, quizMode = false) {
 }
 
 // ---------- XƯỞNG PHÂN TỬ ----------
+let labDraw = null; // khay thay đổi (kể cả từ bảng trượt tra cứu) → vẽ lại xưởng nếu đang mở
+document.addEventListener('labtray', () => labDraw?.());
 function viewLab() {
-  const els = Object.keys(C.elements).filter((s) => !['He', 'Ne', 'Ar'].includes(s));
-  const tray = {};
+  const els = Object.keys(ELS).filter((s) => ELS[s].valence.some((v) => v > 0)).sort((a, b) => ELS[a].z - ELS[b].z);
+  const tray = getTray();
   main.innerHTML = `
   <div class="sec-h"><h1>🧪 Xưởng phân tử</h1></div>
-  <p class="lead">Bấm vào nguyên tố để thêm nguyên tử vào khay. Xưởng sẽ cho bạn biết công thức, khối lượng phân tử, đây là đơn chất hay hợp chất – và phân tử 2 nguyên tố có <b>cân bằng hóa trị</b> không.</p>
+  <p class="lead">Bấm vào nguyên tố để thêm nguyên tử vào khay (hoặc thêm từ nút <b>Tra cứu BTH</b> khi đang học). Xưởng sẽ cho bạn biết công thức, khối lượng phân tử, đây là đơn chất hay hợp chất – và phân tử 2 nguyên tố có <b>cân bằng hóa trị</b> không.</p>
   <div class="lab">
-    <div class="card"><h4>Bảng nguyên tố</h4><div class="ptable">${els.map((s) => `<button data-s="${s}" style="--c:${C.elements[s].color}" title="${esc(C.elements[s].name)}"><b>${s}</b><small>${String(C.elements[s].mass).replace('.', ',')}</small></button>`).join('')}</div>
+    <div class="card"><h4>Bảng nguyên tố</h4><div class="ptable">${els.map((s) => `<button data-s="${s}" style="--c:${ELS[s].color}" title="${esc(ELS[s].name)}"><b>${s}</b><small>${String(ELS[s].mass).replace('.', ',')}</small></button>`).join('')}</div>
       <div class="row"><button class="btn sm" id="clear">Xóa khay</button></div></div>
     <div class="card lab-out" id="labOut"></div>
   </div>`;
   const draw = () => {
-    const keys = Object.keys(tray).filter((k) => tray[k] > 0);
+    const keys = trayKeys();
     const out = $('#labOut');
+    if (!out) return;
     if (!keys.length) { out.innerHTML = `<div class="empty">${puppySVG({ size: 100, cls: 'think' })}<p>Khay đang trống. Thử ghép phân tử nước: 2 × H và 1 × O!</p></div>`; return; }
     const f = keys.map((k) => k + (tray[k] > 1 ? tray[k] : '')).join('');
     const M = massOf(f);
     let val = '';
     if (keys.length === 2) {
-      const [A, B] = keys; const a = C.elements[A].valence, b = C.elements[B].valence;
+      const [A, B] = keys; const a = ELS[A].valence, b = ELS[B].valence;
       const ok = a.some((va) => b.some((vb) => tray[A] * va === tray[B] * vb));
       val = `<div class="valcheck ${ok ? 'ok' : ''}">${ok ? '⚖️ Có cách chọn hóa trị để x × a = y × b – phân tử này <b>hợp lý</b>!' : '⚖️ Chưa cân bằng hóa trị. Thử thay đổi số nguyên tử xem!'}<br><span class="tiny">Hóa trị thường gặp: ${A}: ${a.map(roman).join(', ')} · ${B}: ${b.map(roman).join(', ')}</span></div>`;
     }
     out.innerHTML = `
-      <div class="tray">${keys.map((k) => `<span class="tchip" style="--c:${C.elements[k].color}">${k} × ${tray[k]} <button data-m="${k}" aria-label="bớt">−</button></span>`).join('')}</div>
+      <div class="tray">${keys.map((k) => `<span class="tchip" style="--c:${ELS[k].color}">${k} × ${tray[k]} <button data-m="${k}" aria-label="bớt">−</button></span>`).join('')}</div>
       <div class="formula">${fmt(f, true)}</div>
       <div class="facts"><div><small>Khối lượng phân tử</small><b>${String(Math.round(M * 10) / 10).replace('.', ',')} amu</b></div>
       <div><small>Loại chất</small><b>${keys.length === 1 ? 'Đơn chất' : 'Hợp chất'}</b></div>
       <div><small>Số nguyên tử</small><b>${keys.reduce((t, k) => t + tray[k], 0)}</b></div></div>
-      <p class="muted">= ${keys.map((k) => `${tray[k] > 1 ? tray[k] + ' × ' : ''}${String(C.elements[k].mass).replace('.', ',')}`).join(' + ')}</p>${val}
+      <p class="muted">= ${keys.map((k) => `${tray[k] > 1 ? tray[k] + ' × ' : ''}${String(ELS[k].mass).replace('.', ',')}`).join(' + ')}</p>${val}
       <button class="btn sm ghost" id="labAsk">🐶 Hỏi Puppy về phân tử này</button>`;
-    $$('[data-m]', out).forEach((b) => (b.onclick = () => { tray[b.dataset.m]--; draw(); }));
+    $$('[data-m]', out).forEach((b) => (b.onclick = () => removeFromTray(b.dataset.m)));
     $('#labAsk').onclick = () => openChat({ prompt: `Puppy ơi, mình vừa ghép được ${f}. Phân tử này có thật không và mình nên kiểm tra điều gì?` });
   };
-  $$('.ptable button').forEach((b) => (b.onclick = () => { tray[b.dataset.s] = Math.min(12, (tray[b.dataset.s] || 0) + 1); draw(); }));
-  $('#clear').onclick = () => { for (const k in tray) delete tray[k]; draw(); };
+  $$('.ptable button').forEach((b) => (b.onclick = () => addToTray(b.dataset.s)));
+  $('#clear').onclick = () => clearTray();
+  labDraw = draw;
   draw();
   setPuppyContext({ lessonId: 'bai7', title: 'Xưởng phân tử' });
 }
@@ -375,8 +395,11 @@ function route() {
   Voice.stop();
   const [, page, a, b] = location.hash.split('/');
   $$('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.nav === (page || 'home')));
+  labDraw = null;
+  updateBTHFab(page);
   if (page === 'bai') viewLesson(a, b);
   else if (page === 'xuong') viewLab();
+  else if (page === 'bang-tuan-hoan') viewPeriodic(main, a);
   else if (page === 'so-tay') viewNotebook();
   else viewHome();
   if (!b) window.scrollTo({ top: 0 });
@@ -384,7 +407,7 @@ function route() {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.matches('input, textarea')) return;
+  if (e.target.matches('input, textarea') || e.target.closest('#bth-drawer, #pup-chat, #voicePanel') || document.getElementById('bth-drawer')) return;
   const [, page, id, step] = location.hash.split('/');
   if (page !== 'bai') return;
   if (e.key === 'ArrowRight') location.hash = `#/bai/${id}/${(+step || 0) + 1}`;
@@ -401,10 +424,12 @@ document.addEventListener('keydown', (e) => {
   }
   CONFIG = { ai: false, tts: false, ...CONFIG };
   Voice.setServerTTS(CONFIG.tts);
-  setElements(C.elements);
+  ELS = { ...asElements(), ...C.elements };
+  setElements(ELS);
   document.title = C.site.title + ' – ' + C.site.topic;
   header();
   mountPuppy(C, CONFIG);
+  mountBTH();
   addEventListener('hashchange', route);
   route();
 })();

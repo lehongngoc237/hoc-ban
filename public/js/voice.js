@@ -58,6 +58,7 @@ export function voiceReport() {
 
 // ---------- phát ----------
 let token = 0;
+let curRate = 1; // tốc độ của lần đọc hiện tại (mặc định = cài đặt của HS)
 let current = null; // { audio }
 const sleep = (ms, t) => new Promise((r) => setTimeout(r, ms)).then(() => t === token);
 
@@ -81,7 +82,7 @@ async function playBrowser(sentences, t, lang) {
   const { voice, genderMatch } = pickVoice(lang);
   let basePitch = settings.gender === 'nam' ? 0.92 : 1.06;
   if (!genderMatch) basePitch = settings.gender === 'nam' ? 0.72 : 1.25; // giả lập khi máy thiếu giọng
-  const baseRate = settings.rate * (lang === 'vi' ? 0.96 : 0.95);
+  const baseRate = curRate * (lang === 'vi' ? 0.96 : 0.95);
   for (let si = 0; si < sentences.length; si++) {
     const s = sentences[si];
     emit('sentence', { index: si, total: sentences.length, sentence: s });
@@ -91,7 +92,7 @@ async function playBrowser(sentences, t, lang) {
       emit('chunk', { sentence: si, chunk: ci });
       await speakChunk(c.say, voice, baseRate * c.rate, basePitch * c.pitch, lang);
       if (t !== token) return false;
-      if (!(await sleep(c.pauseAfter / settings.rate, t))) return false;
+      if (!(await sleep(c.pauseAfter / curRate, t))) return false;
     }
   }
   return true;
@@ -99,11 +100,11 @@ async function playBrowser(sentences, t, lang) {
 
 const audioCache = new Map();
 function fetchSentenceAudio(raw, lang) {
-  const key = [raw, lang, settings.gender, settings.rate].join('|');
+  const key = [raw, lang, settings.gender, curRate].join('|');
   if (!audioCache.has(key)) {
     audioCache.set(key, fetch('/api/tts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: raw, lang, gender: settings.gender, rate: settings.rate }),
+      body: JSON.stringify({ text: raw, lang, gender: settings.gender, rate: curRate }),
     }).then((r) => { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); }).then((b) => URL.createObjectURL(b)));
   }
   return audioCache.get(key);
@@ -129,9 +130,10 @@ async function playServer(script, sentences, t, lang) {
   return true;
 }
 
-export async function speak(script, { lang = settings.lang } = {}) {
+export async function speak(script, { lang = settings.lang, rate } = {}) {
   stop();
   const t = ++token;
+  curRate = rate ? settings.rate * rate : settings.rate;
   const sentences = plan(script, lang);
   emit('start', { sentences });
   let done = false;

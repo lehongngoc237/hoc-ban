@@ -125,3 +125,24 @@ public/js/visuals.js   hình minh họa động
 ```
 
 Tiến độ, điểm thử sức và sổ ghi chép được lưu ngay trên máy học sinh (localStorage), nên không cần tài khoản.
+
+## 8. Bảng tuần hoàn 20 nguyên tố (tích hợp từ công cụ của giáo viên)
+
+Mã gốc lấy từ trang Google Sites "Bảng tuần hoàn 20 nguyên tố hóa học". Mã được chuyển thành các mô-đun của trang, không dùng iframe trỏ ra ngoài.
+Màu và phông chữ được đổi theo giao diện Góc Phân Tử. Tailwind, Font Awesome và Tone.js trong bản gốc không còn cần nữa.
+
+- **Trang `#/bang-tuan-hoan`** (mục "Bảng tuần hoàn" trên thanh điều hướng) gồm:
+  - ô nguyên tố lớn có chú thích (số hiệu, kí hiệu, tên, khối lượng nguyên tử);
+  - phát âm IUPAC bằng giọng Puppy: chuẩn, chậm 0.6× và đánh vần kí hiệu; kèm phiên âm IPA và cách đọc gợi ý tiếng Việt;
+  - mẹo ghi nhớ và mô hình Bohr có các lớp electron quay;
+  - lọc theo 5 nhóm màu, tìm kiếm, tô màu theo số e lớp ngoài cùng hoặc xu hướng liên kết;
+  - nút "Đọc 1 → 20", câu thơ thuộc thứ tự, bảng tra phiên âm nhanh;
+  - **Góc trò chơi**: Đố phát âm, Thẻ ghi nhớ, Căn phòng khám phá 14 đồ vật;
+  - **Mô phỏng liên kết** kéo-thả: H₂, H₂O, NH₃, CH₄, NaCl, MgO, LiF;
+  - **Chia sẻ**: sao chép liên kết và tóm tắt.
+- **Nút nổi "Tra cứu BTH"** nằm ngay trên Puppy, chỉ hiện trong Bài 5, 6, 7 và Xưởng phân tử. Nút mở bảng trượt từ cạnh phải:
+  - tra nhanh Kí hiệu, Tên IUPAC, KLNT (amu), số e lớp ngoài cùng, hóa trị thường gặp;
+  - gợi ý nguyên tố thường tạo liên kết ion hay cộng hóa trị, và gợi ý theo cặp với nguyên tố đang có trong khay Xưởng;
+  - nút "Thêm vào Xưởng phân tử" thêm nguyên tố ngay mà không rời trang.
+- Khay Xưởng và các đáp án học sinh đang chọn được lưu trên máy, nên mở bảng tra cứu hay sang trang khác cũng không mất.
+- Tệp liên quan: `public/js/ptable-data.js` (dữ liệu, sửa được), `ptable.js`, `ptable-games.js`, `room-scene.js`, `bond-sim.js`, `lab-tray.js`, `modal.js`, `chime.js`.
