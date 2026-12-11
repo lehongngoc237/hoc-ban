@@ -26,7 +26,8 @@ export const student = (id) => allStudents().find((s) => s.id === id);
 export const currentId = () => school()?.current || 's1';
 export function setCurrent(id) { const s = school(); s.current = id; saveSchool(s, 'login'); }
 export function loginWith(code, pin) {
-  const c = classes().find((x) => x.code.toUpperCase() === code.trim().toUpperCase());
+  const k = code.trim().toUpperCase();
+  const c = classes().find((x) => x.code.toUpperCase() === k || x.name.toUpperCase() === k); // nhận cả "7A1" lẫn "7A1-PT"
   const st = c?.students.find((x) => x.pin === pin.trim().toUpperCase());
   if (st) setCurrent(st.id);
   return st || null;

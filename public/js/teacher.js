@@ -113,14 +113,14 @@ function tabClass(box, cls) {
 // ---------- THẺ ĐĂNG NHẬP ----------
 function tabCards(box, cls) {
   box.innerHTML = `
-  <div class="card no-print"><p>Mỗi học sinh có <b>mã lớp</b> và <b>mã PIN 6 kí tự</b> – không cần email. Học sinh vào trang, chọn vai trò <b>Học sinh</b>, bấm vào tên ở góc trên rồi chọn <b>Đăng nhập bằng thẻ</b>.</p>
+  <div class="card no-print"><p>Mỗi học sinh có <b>mã lớp</b> và <b>mã PIN 6 kí tự</b> – không cần email. Học sinh mở trang, bấm <b>“Học sinh: đăng nhập bằng thẻ”</b> trên Nhãn vở, nhập <b>Mã lớp</b> (VD: ${esc(cls.name)}) và <b>mã PIN</b> làm mã thẻ.</p>
     <div class="row"><button class="btn primary" id="printCards">🖨 In thẻ (${cls.students.length} thẻ)</button><span class="tiny">Mẹo: in khổ A4, mỗi trang 8 thẻ, cắt theo đường viền.</span></div></div>
   <div class="cards-print">${cls.students.map((s) => `
     <div class="login-card"><div class="lc-h"><span class="logo-s">⚛︎</span><b>Góc Phân Tử</b><small>Thẻ đăng nhập</small></div>
       <div class="lc-name">${esc(s.name)}</div>
       <div class="lc-row"><span>Mã lớp</span><b>${esc(cls.code)}</b></div>
       <div class="lc-row"><span>Mã PIN</span><b class="pin-big">${s.pin}</b></div>
-      <p class="lc-f">Vào trang → Học sinh → bấm tên ở góc trên → Đăng nhập bằng thẻ</p></div>`).join('')}</div>`;
+      <p class="lc-f">Mở trang → “Học sinh: đăng nhập bằng thẻ” → nhập Mã lớp và Mã PIN (mã thẻ)</p></div>`).join('')}</div>`;
   $('#printCards').onclick = () => {
     document.body.classList.add('printing-cards');
     try { window.print(); } catch { toast('Trình duyệt này không cho in từ đây – hãy mở trang trong cửa sổ riêng.'); }

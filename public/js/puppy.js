@@ -1,6 +1,6 @@
 // puppy.js — trợ lý Puppy: góc màn hình + khung hỏi đáp gợi mở.
 // Có AI (máy chủ /api/puppy) thì dùng AI theo luật "chỉ gợi ý"; không có thì dùng bộ gợi ý ngoại tuyến.
-import { puppySVG } from './puppy-art.js';
+import './puppy-mascot.js'; // đăng kí thẻ <puppy-mascot>
 import { createHintEngine } from './hint-engine.js';
 import { fmt, esc } from './format.js';
 import * as Voice from './voice.js';
@@ -24,10 +24,20 @@ export function mountPuppy(content, config, hooks = {}) {
   C = content; CONFIG = config; HOOKS = hooks; offline = createHintEngine(C);
   const dock = document.createElement('div');
   dock.id = 'pup-dock';
-  dock.innerHTML = `<div class="pup-bubble" hidden></div><button class="pup-btn" aria-label="Mở khung hỏi Puppy">${puppySVG({ size: 92 })}</button>`;
+  dock.innerHTML = `<div class="pup-bubble" hidden></div><button class="pup-btn" aria-label="Mở khung hỏi Puppy"><puppy-mascot mood="happy" size="92"></puppy-mascot></button>`;
   document.body.append(dock);
   $('.pup-btn', dock).onclick = () => (chat.open ? closeChat() : openChat());
   if (innerWidth > 760) setTimeout(() => puppySay(Voice.settings.lang === 'en' ? 'Stuck? Click me to ask!' : 'Bí chỗ nào thì bấm vào Puppy nhé!', { speak: false }), 1500);
+}
+
+// Đổi biểu cảm của Puppy (nút trợ lý + khung chat): 'thinking' khi HS mở gợi ý, 'cheering' khi trả lời đúng.
+let moodTimer;
+let baseMood = 'happy';
+export function setPuppyMood(mood, ms = 0) {
+  const apply = (m) => document.querySelectorAll('#pup-dock puppy-mascot, #pup-chat header puppy-mascot').forEach((el) => { if (el.getAttribute('mood') !== m) el.setAttribute('mood', m); });
+  clearTimeout(moodTimer);
+  apply(mood);
+  if (ms) moodTimer = setTimeout(() => apply(chat.busy ? 'thinking' : baseMood), ms);
 }
 
 let bubbleTimer;
@@ -62,7 +72,7 @@ function render() {
   const last = chat.items[chat.items.length - 1];
   const chips = !chat.busy && last?.who === 'bot' ? (last.chips || []) : [];
   pn.innerHTML = `
-    <header>${puppySVG({ size: 46, cls: chat.busy ? 'think' : '' })}<div><b>${t.title}</b><small>${t.note}</small></div>
+    <header><puppy-mascot mood="${chat.busy ? 'thinking' : 'happy'}" size="46"></puppy-mascot><div><b>${t.title}</b><small>${t.note}</small></div>
       <button class="x" aria-label="Đóng">✕</button></header>
     <div class="msgs">${chat.items.map((m) => `<div class="msg ${m.who}">${m.who === 'bot' ? `<span>${fmt(m.t, true)}</span><button class="say" title="Đọc to" data-t="${esc(m.t)}">🔊</button>` : `<span>${esc(m.t)}</span>`}</div>`).join('')}
       ${chat.busy ? `<div class="msg bot wait"><span><i></i><i></i><i></i> ${t.think}</span></div>` : ''}</div>

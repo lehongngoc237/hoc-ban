@@ -2,8 +2,8 @@
 import { fmt, esc } from './format.js';
 import * as Voice from './voice.js';
 import { renderVisual, setElements, moleculeSVG, massOf } from './visuals.js';
-import { mountPuppy, puppySay, setPuppyContext, openChat } from './puppy.js';
-import { puppySVG } from './puppy-art.js';
+import { mountPuppy, puppySay, setPuppyContext, openChat, setPuppyMood } from './puppy.js';
+import { PuppyMascot } from './puppy-mascot.js';
 import { asElements, BY as PTBY, CATS } from './ptable-data.js';
 import { viewPeriodic, mountBTH, updateBTHFab } from './ptable.js';
 import { getTray, addToTray, removeFromTray, clearTray, trayKeys } from './lab-tray.js';
@@ -11,6 +11,8 @@ import * as Store from './store.js';
 import { viewTeacher } from './teacher.js';
 import { viewParent } from './parent.js';
 import { toast } from './ptable.js';
+import * as Auth from './auth.js';
+import { viewLogin } from './login.js';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -60,12 +62,18 @@ function header() {
         <button data-r="gv" role="tab" aria-selected="${r === 'gv'}" class="${r === 'gv' ? 'on' : ''}">🍎<span> Giáo viên</span></button>
         <button data-r="ph" role="tab" aria-selected="${r === 'ph'}" class="${r === 'ph' ? 'on' : ''}">🏠<span> Phụ huynh</span></button>
       </div>
-      ${r === 'hs' ? `<button class="tool me-chip" id="btnMe" title="Học sinh đang đăng nhập · sao · chuỗi ngày"></button>` : ''}
+      ${r === 'hs' ? `<button class="tool me-chip" id="btnMe" title="Sao · chuỗi ngày · thành tích của học sinh"></button>` : ''}
+      <div class="acct"><span class="acct-n" id="acctName"></span><button class="acct-out" id="btnLogout" title="Đăng xuất">Đăng xuất</button></div>
       <button class="tool" id="btnVoice" aria-haspopup="dialog" title="Ngôn ngữ, giọng, tốc độ, phụ đề"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tool-lb" id="voiceLabel"></span></button>
     </div>`;
   $('#btnVoice').onclick = toggleVoicePanel;
   $$('.roles button').forEach((b) => (b.onclick = () => switchRole(b.dataset.r)));
   if ($('#btnMe')) $('#btnMe').onclick = toggleMePanel;
+  const acc = Auth.account();
+  const ROLE_NAME = { hs: 'Học sinh', gv: 'Giáo viên', ph: 'Phụ huynh' };
+  $('#acctName').innerHTML = `<span aria-hidden="true">👤</span> <span class="acct-t">${esc(acc?.name || 'Khách')}</span>`;
+  $('#acctName').title = `${acc?.name || ''}${acc?.email ? ' · ' + acc.email : ''} · đăng nhập ${{ google: 'bằng Google', email: 'bằng email', card: 'bằng thẻ', demo: 'học thử' }[acc?.method] || ''} · vai trò ${ROLE_NAME[acc?.role] || ''}`;
+  $('#btnLogout').onclick = () => { Voice.stop(); Auth.signOut(); lastRole = null; location.hash = '#/dang-nhap'; };
   updateVoiceLabel(); updateMe();
 }
 // nhớ trang đang mở của từng vai trò để chuyển qua lại không mất chỗ
@@ -81,7 +89,8 @@ function updateMe() {
   const b = $('#btnMe'); if (!b || !P) return;
   const st = Store.stats(P), me = Store.student(SID);
   const f = Store.focus();
-  b.innerHTML = `<span class="me-n">👤 ${esc((me?.name || 'Học sinh').split(' ').slice(-2).join(' '))}</span><span class="me-s">⭐ ${st.stars}</span><span class="me-f">🔥 ${st.streak}</span>${f.on ? '<span class="me-focus" title="Phụ huynh đang bật Giờ học tập trung">🎯</span>' : ''}`;
+  b.title = `${me?.name || 'Học sinh'} · ${st.level} · bấm để xem thành tích`;
+  b.innerHTML = `<span class="me-s">⭐ ${st.stars}</span><span class="me-f">🔥 ${st.streak}</span>${f.on ? '<span class="me-focus" title="Phụ huynh đang bật Giờ học tập trung">🎯</span>' : ''}`;
 }
 function toggleMePanel() {
   let pn = $('#mePanel');
@@ -178,7 +187,7 @@ function viewHome() {
         <button class="btn lg" id="heroAsk">Hỏi Puppy</button>
       </div>
     </div>
-    <div class="hero-pup"><div class="bubble" id="heroBubble">${fmt(tr(C.site, 'welcome'), true)}</div>${puppySVG({ size: 230, cls: 'wave' })}<button class="btn sm" id="heroListen">🔊 Nghe Puppy chào</button></div>
+    <div class="hero-pup"><div class="bubble" id="heroBubble">${fmt(tr(C.site, 'welcome'), true)}</div>${PuppyMascot({ mood: 'happy', size: 230, waving: true })}<button class="btn sm" id="heroListen">🔊 Nghe Puppy chào</button></div>
   </section>
 
   <section class="steps3">
@@ -254,7 +263,7 @@ function viewAchievements() {
   <h2>Huy hiệu</h2>
   <section class="badge-grid">${st.badges.map((b) => `<div class="badge-card ${b.got ? 'got' : ''}"><span class="bi">${b.icon}</span><b>${esc(b.name)}</b><small>${b.got ? 'Đã đạt ✓' : esc(b.how)}</small></div>`).join('')}</section>
   <div class="sec-h" id="luyen-lai"><h2>🔁 Luyện lại câu làm sai</h2><span class="muted">${st.wrong.length ? `${st.wrong.length} câu đang chờ bạn sửa` : ''}</span></div>
-  <div id="practice">${st.wrong.length ? '' : `<div class="card empty">${puppySVG({ size: 90, cls: 'happy' })}<p>Tuyệt! Không còn câu nào làm sai. Câu nào bạn trả lời sai ở 3 bài sẽ tự động vào đây để luyện lại.</p></div>`}</div>`;
+  <div id="practice">${st.wrong.length ? '' : `<div class="card empty">${PuppyMascot({ mood: 'cheering', size: 90 })}<p>Tuyệt! Không còn câu nào làm sai. Câu nào bạn trả lời sai ở 3 bài sẽ tự động vào đây để luyện lại.</p></div>`}</div>`;
   const box = $('#practice');
   st.wrong.sort((a, b) => (b.wrong - a.wrong)).forEach((w, i) => {
     const it = Store.itemByKey(w.key); if (!it) return;
@@ -264,7 +273,7 @@ function viewAchievements() {
       Store.recordAttempt(P, { key: w.key, lessonId: it.lesson.id, stepId: it.stepId, ok });
       if (ok && it.stepId !== 'quiz') lp(it.lesson.id).checks[it.stepId] = true;
       saveP('attempt');
-      if (ok) { toast('+3 ⭐ Sửa được câu sai rồi! Giỏi lắm!'); setTimeout(() => { if (location.hash.startsWith('#/thanh-tich')) viewAchievements(); }, 1400); }
+      if (ok) { setPuppyMood('cheering', 3500); toast('+3 ⭐ Sửa được câu sai rồi! Giỏi lắm!'); setTimeout(() => { if (location.hash.startsWith('#/thanh-tich')) viewAchievements(); }, 1400); }
     });
   });
   setPuppyContext({ lessonId: null });
@@ -345,7 +354,7 @@ function viewLesson(id, step = 0) {
         <h1>${esc(tr(l, 'title'))}</h1>
         <div class="goals"><h4>🎯 Sau bài này, bạn sẽ:</h4><ul>${l.goals.map((g) => `<li>${fmt(g, true)}</li>`).join('')}</ul></div>
         <div class="warm-q">
-          ${puppySVG({ size: 110, cls: 'think' })}
+          ${PuppyMascot({ mood: 'thinking', size: 110 })}
           <div><p class="kicker">Puppy đố bạn</p><p class="big">${fmt(tr(l.warmup, 'question'), true)}</p>
           <details><summary>Cần gợi ý?</summary><p>${fmt(l.warmup.hint, true)}</p></details>
           <p class="muted">Chưa cần trả lời đúng – cứ đoán thử! Bạn sẽ tìm ra câu trả lời trong bài.</p>
@@ -404,8 +413,9 @@ function viewLesson(id, step = 0) {
       });
       p.quiz = Math.max(p.quiz ?? 0, score); saveP('quiz');
       const msg = score === l.quiz.length ? 'Tuyệt vời! Bạn đã sẵn sàng lên lớp!' : score >= l.quiz.length / 2 ? 'Khá lắm! Xem lại những câu sai và ghi thắc mắc vào sổ nhé.' : 'Không sao cả! Xem lại các bước và hỏi Puppy những chỗ chưa rõ nhé.';
-      $('#result').innerHTML = `<div class="result">${puppySVG({ size: 90, cls: score === l.quiz.length ? 'happy' : '' })}<div><b>${score}/${l.quiz.length} câu đúng</b><p>${msg}</p></div></div>`;
+      $('#result').innerHTML = `<div class="result">${PuppyMascot({ mood: score === l.quiz.length ? 'cheering' : 'happy', size: 90 })}<div><b>${score}/${l.quiz.length} câu đúng</b><p>${msg}</p></div></div>`;
       $('#submit').disabled = true;
+      setPuppyMood(score === l.quiz.length ? 'cheering' : score >= l.quiz.length / 2 ? 'happy' : 'thinking', 4000);
       puppySay(msg);
     };
     setPuppyContext({ lessonId: l.id, title: l.title, quizMode: true });
@@ -453,6 +463,7 @@ function wireCheck(root, q, key, onResult, quizMode = false) {
   $$('input[type=radio]', box).forEach((r) => r.addEventListener('change', () => { answers[key] = r.value; try { sessionStorage.setItem(AKEY, JSON.stringify(answers)); } catch {} }));
   $('[data-hint]', box)?.addEventListener('click', (e) => {
     if (h >= q.hints.length) return;
+    setPuppyMood('thinking', 5000);
     $('.hints', box).insertAdjacentHTML('beforeend', `<li>${fmt(q.hints[h], true)}</li>`);
     h++;
     e.currentTarget.textContent = h < q.hints.length ? `💡 Xem gợi ý ${h + 1}/${q.hints.length}` : '💡 Đã hết gợi ý';
@@ -465,7 +476,7 @@ function wireCheck(root, q, key, onResult, quizMode = false) {
     const ok = +pick.value === q.answer;
     box.classList.remove('right', 'wrong'); box.classList.add(ok ? 'right' : 'wrong');
     $('.fb', box).innerHTML = ok ? `✅ Chính xác! ${q.explain ? fmt(q.explain, true) : ''}` : '🤔 Chưa đúng rồi. Thử mở gợi ý hoặc hỏi Puppy, rồi chọn lại nhé!';
-    if (ok) puppySay(L() === 'en' ? 'Well done! Can you explain *why*?' : 'Giỏi quá! Bạn giải thích được *vì sao* không?');
+    if (ok) { setPuppyMood('cheering', 3500); puppySay(L() === 'en' ? 'Well done! Can you explain *why*?' : 'Giỏi quá! Bạn giải thích được *vì sao* không?'); }
     onResult?.(ok);
   });
 }
@@ -488,7 +499,7 @@ function viewLab() {
     const keys = trayKeys();
     const out = $('#labOut');
     if (!out) return;
-    if (!keys.length) { out.innerHTML = `<div class="empty">${puppySVG({ size: 100, cls: 'think' })}<p>Khay đang trống. Thử ghép phân tử nước: 2 × H và 1 × O!</p></div>`; return; }
+    if (!keys.length) { out.innerHTML = `<div class="empty">${PuppyMascot({ mood: 'thinking', size: 100 })}<p>Khay đang trống. Thử ghép phân tử nước: 2 × H và 1 × O!</p></div>`; return; }
     const f = keys.map((k) => k + (tray[k] > 1 ? tray[k] : '')).join('');
     const M = massOf(f);
     let val = '';
@@ -544,8 +555,34 @@ function viewNotebook() {
 
 // ---------- điều hướng ----------
 let lastRole = null;
+function showLogin() {
+  document.body.classList.add('login-mode');
+  document.body.dataset.role = 'login';
+  lastRole = null;
+  $('#top').innerHTML = '';
+  updateBTHFab(null);
+  document.getElementById('pup-dock')?.setAttribute('hidden', '');
+  document.getElementById('pup-chat')?.remove();
+  document.title = 'Đăng nhập – ' + C.site.title;
+  viewLogin(main, { onLogin: afterLogin });
+  window.scrollTo({ top: 0 });
+}
+const ROLE_START = { hs: '#/', gv: '#/gv/lop', ph: '#/ph/bao-cao' };
+function afterLogin(acc) {
+  if (acc.studentId) Store.setCurrent(acc.studentId);
+  document.body.classList.remove('login-mode');
+  document.title = C.site.title + ' – ' + C.site.topic;
+  lastRole = null;
+  const to = ROLE_START[acc.role] || '#/';
+  if (location.hash === to) route(); else location.hash = to;
+  const hello = { hs: `Chào ${acc.name}! Mở vở ra, cùng Puppy học tiếp nhé.`, gv: `Chào ${acc.name}! Bàn làm việc của thầy cô đã sẵn sàng.`, ph: `Chào ${acc.name}! Đây là báo cáo học tập của con.` };
+  setTimeout(() => toast(acc.note || hello[acc.role] || hello.hs), 250);
+}
 function route() {
   Voice.stop();
+  if (!Auth.account()) { showLogin(); return; }
+  if (document.body.classList.contains('login-mode')) { document.body.classList.remove('login-mode'); document.title = C.site.title + ' – ' + C.site.topic; }
+  if (location.hash.startsWith('#/dang-nhap')) { location.replace('#/'); return; }
   const [, page, a, b] = location.hash.split('/');
   const r = role();
   loadP(); // luôn đọc dữ liệu mới nhất (giáo viên có thể vừa phản hồi, phụ huynh vừa bật chế độ…)
@@ -569,6 +606,7 @@ function route() {
 document.addEventListener('store', () => { updateMe(); });
 addEventListener('storage', (e) => {
   if (!e.key?.startsWith('goc-phan-tu.')) return;
+  if (e.key === 'goc-phan-tu.account') { lastRole = null; route(); return; }
   if (e.key === 'goc-phan-tu.school' || e.key.startsWith('goc-phan-tu.progress')) {
     loadP(); updateMe();
     const r = role(), page = location.hash.split('/')[1];

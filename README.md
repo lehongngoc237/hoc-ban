@@ -119,7 +119,9 @@ public/editor.html     trang soạn học liệu
 public/js/app.js       điều hướng, trang chủ, bài học, xưởng phân tử, sổ chuẩn bị
 public/js/voice.js     chọn giọng, phát, phụ đề
 public/js/speech-text.js  lập ngữ điệu, đọc công thức, sinh SSML
-public/js/puppy*.js    hình Puppy (SVG) và khung hỏi đáp
+public/js/puppy-mascot.js  linh vật Puppy (SVG, 3 biểu cảm)
+public/js/puppy.js     nút trợ lý & khung hỏi đáp
+public/js/login.js     màn hình đăng nhập · public/js/auth.js tài khoản
 public/js/hint-engine.js  bộ gợi ý ngoại tuyến
 public/js/visuals.js   hình minh họa động
 ```
@@ -177,3 +179,40 @@ Cả ba vai trò dùng chung một kho dữ liệu (`public/js/store.js`). Khi h
 - **Nhắn giáo viên**: có sẵn vài câu mẫu để chọn nhanh.
 
 **Lưu ý về dữ liệu:** bản này lưu trong `localStorage` của trình duyệt, đủ để chạy thử 3 vai trò trên cùng một máy. Muốn dùng thật cho cả lớp trên nhiều máy, hãy thay các hàm `read`/`write` trong `store.js` bằng lời gọi API máy chủ cùng cơ sở dữ liệu; giao diện không cần đổi.
+
+## 10. Màn hình đăng nhập "Trang vở & Nhãn vở" và linh vật Puppy mới
+
+**Màn hình đăng nhập** (`public/js/login.js`, `public/js/auth.js`) là trang đầu tiên khi chưa đăng nhập.
+- **Nền:** trang vở kẻ ngang trắng ngà, có đường kẻ lề đỏ hồng.
+- **Cột trái:** logo phân tử, tên "Góc Phân Tử" với chữ "Tử" gạch chân lượn sóng vàng, tiêu đề "Chuẩn bị ở nhà, / tự tin trên lớp.", con dấu điểm 10, đoạn giới thiệu, Puppy vẫy chào và 3 thẻ tính năng.
+- **Cột phải:** thẻ "Nhãn vở" nghiêng −1,5°, viền nét đứt, có băng dính giấy vàng ở góc. Thẻ có 3 chế độ, chuyển mượt:
+  - **Mặc định:** Đăng nhập bằng Google, hoặc nhập email để nhận mã 6 số.
+  - **Nhập mã:** nhập mã 6 số, chọn vai trò Học sinh / Giáo viên / Phụ huynh.
+  - **Học sinh: đăng nhập bằng thẻ:** nhập Mã lớp và Mã thẻ (mã PIN thầy cô in ở mục "Thẻ đăng nhập").
+- Nút **?** mở hướng dẫn nhanh. Nút **⚡ Vào học thử nhanh (Lớp 7A1)** vào ngay bằng vở của học sinh mẫu.
+- Sau khi vào, thanh menu hiện **tên người dùng** và nút **Đăng xuất**.
+
+**Chế độ chạy thử:** nút Google và mã email **chưa nối với dịch vụ thật**, và màn hình có ghi rõ điều này.
+- Mọi email, mọi mã thẻ đều vào được.
+- Mã thẻ khớp với lớp (ví dụ lớp `7A1` cùng mã PIN của em) sẽ mở đúng vở của học sinh đó.
+
+Muốn dùng thật, cần:
+- tạo OAuth Client ID trên Google Cloud Console cho nút Google;
+- dịch vụ gửi email (SMTP hoặc API) cùng bảng lưu mã 6 số có hạn dùng cho đăng nhập bằng mã;
+- kiểm tra mã ở máy chủ, rồi thay các hàm `signIn` / `signOut` trong `auth.js` bằng lời gọi API.
+
+**Linh vật Puppy mới** (`public/js/puppy-mascot.js`) được vẽ lại theo ảnh cún mẫu.
+- **Ngoại hình:**
+  - mặt tròn, lông trắng xù ở má, mõm, ngực và thân;
+  - vệt trắng giữa trán chạy xuống sống mũi;
+  - mảng lông vàng nâu (#D9B382 → #C49660) quanh mắt, kéo ra đôi tai cụp;
+  - mắt đen long lanh, mũi đen như nút áo;
+  - khăn quàng xanh #2347C5 thắt nút.
+- **Cách dùng (cùng tham số):**
+  - Trong chuỗi HTML: `PuppyMascot({ mood: 'happy' | 'thinking' | 'cheering', size: 120, waving: false })`
+  - Thẻ HTML: `<puppy-mascot mood="thinking" size="96"></puppy-mascot>` (đổi thuộc tính `mood` là Puppy đổi biểu cảm ngay)
+- **Biểu cảm:**
+  - `happy`: cười thân thiện.
+  - `thinking`: nghiêng đầu, mắt liếc lên, lông mày nhướng, bong bóng "?". Tự bật khi học sinh mở gợi ý.
+  - `cheering`: tai dựng nhẹ, mắt cười cong, sao lấp lánh, đuôi vẫy nhanh. Tự bật khi trả lời đúng.
+- **Chuyển động:** nhấp nháy mắt, nhún nhẹ, đuôi vẫy, miệng mấp máy khi đọc, nhún và chớp mắt khi di chuột vào nút trợ lý. Tất cả tắt khi máy bật "giảm chuyển động".
