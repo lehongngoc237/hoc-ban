@@ -1,18 +1,21 @@
-# Góc Phân Tử: chuẩn bị bài ở nhà cùng Puppy
+# Học Bàn: chuẩn bị bài ở nhà cùng Puppy
+
+> **Học trước ở nhà – Lên lớp cùng Bàn.** *Học không khó – Có Puppy lo.*
+> (Tên cũ của dự án là "Góc Phân Tử". Thư mục và khóa lưu trữ `goc-phan-tu.*` vẫn giữ nguyên để không mất dữ liệu đã lưu.)
 
 Kho tư liệu tự học **trước khi lên lớp** cho chủ đề *Phân tử – Liên kết hóa học* (KHTN 7, bộ Kết nối tri thức: Bài 5, 6, 7).
 Trợ lý là **Puppy**, một chú cún trắng tai nâu đeo khăn xanh biển. Puppy **chỉ gợi ý** để học sinh tự nghĩ, không đưa đáp án.
 
 ## 1. Học được gì từ truongnha.com (và trang này khác ở đâu)
 
-| truongnha.com | Góc Phân Tử |
+| truongnha.com | Học Bàn |
 |---|---|
 | Ứng dụng một trang, viết bằng JS thuần, chia nhỏ mã, có máy chủ API riêng | Cũng là ứng dụng một trang bằng JS thuần, không cần bước build. Máy chủ Node nhỏ, chỉ dùng thư viện chuẩn và SDK Claude |
 | Màu xanh chàm `#203ABA`/`#2F4FD8`, phông Inter | Nền kem ấm, xanh biển `#1769C8` (màu khăn Puppy), cam san hô. Phông Lexend + Nunito |
 | Trình chiếu slide toàn màn hình, thanh công cụ có laser và bút vẽ | Bố cục "trang vở": cột các bước bên trái, bảng học ở giữa, hình động có thể bấm vào được |
 | Trợ lý "bạn đồng hành" (mặc định là mèo), gợi ý theo nấc "Xem gợi ý tiếp theo" | Puppy (cún) có chế độ AI và chế độ ngoại tuyến. Gợi ý theo bậc thang, có lưới an toàn chặn lộ đáp án |
 | Giọng đọc lấy từ máy chủ `/api/ai/tts`, popup "Ngôn ngữ, phụ đề, giọng, tốc độ" | Cũng có popup chọn Ngôn ngữ, Giọng nam/nữ, Tốc độ, Phụ đề. Thêm **bộ lập ngữ điệu kiểu giáo viên** |
-| Kho bài nhiều môn, có lớp học và đăng nhập | Chỉ một chủ đề, không cần đăng nhập. Có **Sổ chuẩn bị bài** và **Xưởng phân tử** riêng |
+| Kho bài nhiều môn, có lớp học và đăng nhập | Chỉ một chủ đề. Đăng nhập không cần mật khẩu, mở đầu bằng cảnh **hòm thư – lá thư** riêng. Có **Sổ chuẩn bị bài** và **Xưởng phân tử** riêng |
 
 ## 2. Chạy thử
 
@@ -121,17 +124,19 @@ public/js/voice.js     chọn giọng, phát, phụ đề
 public/js/speech-text.js  lập ngữ điệu, đọc công thức, sinh SSML
 public/js/puppy-mascot.js  linh vật Puppy (SVG, 3 biểu cảm)
 public/js/puppy.js     nút trợ lý & khung hỏi đáp
-public/js/login.js     màn hình đăng nhập · public/js/auth.js tài khoản
+public/js/login.js     màn mở đầu (nhà – hòm thư – lá thư) và đăng nhập · public/js/auth.js tài khoản
+public/img/intro/      ảnh của màn mở đầu và logo Học Bàn (cắt từ file thiết kế)
+public/fonts/          phông Lato 2.015 (giấy phép SIL OFL 1.1, xem OFL.txt)
 public/js/hint-engine.js  bộ gợi ý ngoại tuyến
 public/js/visuals.js   hình minh họa động
 ```
 
-Tiến độ, điểm thử sức và sổ ghi chép được lưu ngay trên máy học sinh (localStorage), nên không cần tài khoản.
+Tiến độ, điểm thử sức và sổ ghi chép được lưu ngay trên máy học sinh (localStorage), nên tài khoản chỉ dùng để biết vở nào là của ai, không cần mật khẩu.
 
 ## 8. Bảng tuần hoàn 20 nguyên tố (tích hợp từ công cụ của giáo viên)
 
 Mã gốc lấy từ trang Google Sites "Bảng tuần hoàn 20 nguyên tố hóa học". Mã được chuyển thành các mô-đun của trang, không dùng iframe trỏ ra ngoài.
-Màu và phông chữ được đổi theo giao diện Góc Phân Tử. Tailwind, Font Awesome và Tone.js trong bản gốc không còn cần nữa.
+Màu và phông chữ được đổi theo giao diện của trang. Tailwind, Font Awesome và Tone.js trong bản gốc không còn cần nữa.
 
 - **Trang `#/bang-tuan-hoan`** (mục "Bảng tuần hoàn" trên thanh điều hướng) gồm:
   - ô nguyên tố lớn có chú thích (số hiệu, kí hiệu, tên, khối lượng nguyên tử);
@@ -180,17 +185,48 @@ Cả ba vai trò dùng chung một kho dữ liệu (`public/js/store.js`). Khi h
 
 **Lưu ý về dữ liệu:** bản này lưu trong `localStorage` của trình duyệt, đủ để chạy thử 3 vai trò trên cùng một máy. Muốn dùng thật cho cả lớp trên nhiều máy, hãy thay các hàm `read`/`write` trong `store.js` bằng lời gọi API máy chủ cùng cơ sở dữ liệu; giao diện không cần đổi.
 
-## 10. Màn hình đăng nhập "Trang vở & Nhãn vở" và linh vật Puppy mới
+## 10. Màn mở đầu "Học Bàn": Puppy, hòm thư và lá thư đăng nhập
 
-**Màn hình đăng nhập** (`public/js/login.js`, `public/js/auth.js`) là trang đầu tiên khi chưa đăng nhập.
-- **Nền:** trang vở kẻ ngang trắng ngà, có đường kẻ lề đỏ hồng.
-- **Cột trái:** logo phân tử, tên "Góc Phân Tử" với chữ "Tử" gạch chân lượn sóng vàng, tiêu đề "Chuẩn bị ở nhà, / tự tin trên lớp.", con dấu điểm 10, đoạn giới thiệu, Puppy vẫy chào và 3 thẻ tính năng.
-- **Cột phải:** thẻ "Nhãn vở" nghiêng −1,5°, viền nét đứt, có băng dính giấy vàng ở góc. Thẻ có 3 chế độ, chuyển mượt:
-  - **Mặc định:** Đăng nhập bằng Google, hoặc nhập email để nhận mã 6 số.
-  - **Nhập mã:** nhập mã 6 số, chọn vai trò Học sinh / Giáo viên / Phụ huynh.
-  - **Học sinh: đăng nhập bằng thẻ:** nhập Mã lớp và Mã thẻ (mã PIN thầy cô in ở mục "Thẻ đăng nhập").
-- Nút **?** mở hướng dẫn nhanh. Nút **⚡ Vào học thử nhanh (Lớp 7A1)** vào ngay bằng vở của học sinh mẫu.
-- Sau khi vào, thanh menu hiện **tên người dùng** và nút **Đăng xuất**.
+Màn mở đầu (`public/js/login.js`, CSS ở khối "MÀN MỞ ĐẦU HỌC BÀN" trong `public/css/style.css`) dựng theo file thiết kế *Hướng dẫn.pdf* (2 trang).
+
+**Tên và logo**
+- Tên trang: **HỌC BÀN**, khẩu hiệu "HỌC TRƯỚC Ở NHÀ – LÊN LỚP CÙNG BÀN", hai chữ "HỌC" và "BÀN" có gạch lượn sóng vàng như trang 2 của file.
+- Logo: ô vuông xanh `#2347C5` với hình ngôi nhà đội mũ tốt nghiệp (`public/img/intro/logo.png`), dùng cả ở thanh menu, favicon, thẻ in đăng nhập và trang soạn học liệu.
+- Màu chính: xanh `#2347C5`, vàng nắng `#F2B226`, nền trắng ngà kẻ dòng. Phông chữ **Lato** (đậm 900 cho tiêu đề), giống file thiết kế.
+
+**Cảnh mở đầu (khoảng 7 giây)**
+1. **Trước cửa nhà:** Puppy đứng trước ngôi nhà, vẫy đuôi, vẫy tay, nhún nhảy; bong bóng "Gâu! Có thư cho bạn!" hiện lên.
+2. **Hòm thư mở:** cờ vàng hạ xuống, nắp hòm thư bật xuống theo phối cảnh 3D.
+3. **Lá thư bay ra:** phong bì xanh navy trượt mượt từ hòm thư ra giữa trang và lớn dần. Ngôi nhà mờ đi, Puppy thứ hai xuất hiện ở cột phải.
+4. **Thư mở:** nắp phong bì lật lên, tờ thư viền sọc thư hàng không trượt lên khỏi túi rồi mở gấp, nội dung hiện dần từng dòng.
+5. **Trang đăng nhập (giống trang 2 của file):** tờ thư là ô đăng nhập; bên phải là "Chuẩn bị ở nhà, / tự tin trên lớp.", dòng mô tả học liệu, câu vàng "Học không khó – Có Puppy lo", 3 thẻ tính năng và Puppy vẫy chào.
+
+Thêm cho tiện:
+- **Bấm vào hòm thư** để mở ngay, không phải chờ.
+- Nút **"Bỏ qua ›"** ở góc trên, và nút **"↺ Xem lại cảnh mở thư"** ở dưới.
+- Cảnh chỉ chạy **một lần mỗi phiên**. Đăng xuất rồi quay lại thì lá thư đã mở sẵn.
+- Máy bật "giảm chuyển động" thì vào thẳng trang đăng nhập.
+- Trên điện thoại, cột chữ lên trên, lá thư xuống dưới, không bị tràn ngang.
+
+**Ô đăng nhập trong lá thư** có 3 chế độ, chuyển mượt:
+- **Mặc định:** Đăng nhập bằng Google, hoặc nhập email để nhận mã 6 số.
+- **Nhập mã:** nhập mã 6 số, chọn vai trò Học sinh / Giáo viên / Phụ huynh.
+- **Học sinh: đăng nhập bằng thẻ:** nhập Mã lớp và Mã thẻ (mã PIN thầy cô in ở mục "Thẻ đăng nhập").
+
+Nút **Hướng dẫn ?** mở hướng dẫn nhanh. Nút **⚡ Vào học thử nhanh (Lớp 7A1)** vào ngay bằng vở của học sinh mẫu. Sau khi vào, thanh menu hiện **tên người dùng** và nút **Đăng xuất**.
+
+**Hình ảnh lấy từ chính file thiết kế** (thư mục `public/img/intro/`):
+- `house.webp`: ngôi nhà.
+- `mailbox-body.webp`, `mailbox-door.webp`, `mailbox-flag.webp`: hòm thư được tách thành 3 lớp (thân, nắp, cờ) để nắp và cờ chuyển động được. Chỗ cờ che trên thân hòm được tô lại bằng màu thân hòm.
+- `envelope.webp`, `letter-paper.jpg`: phong bì và giấy thư.
+- `btn-google.webp`, `btn-blue.webp`, `help-circle.png`: nền các nút.
+- `logo.png`, `favicon.png`: logo.
+
+Puppy là linh vật SVG của trang (mục dưới), không phải ảnh trong file, nên cử động được.
+
+**Phông Lato:** bản Lato 2.015 có đủ dấu tiếng Việt (bản trên Google Fonts thiếu). Tệp được dùng nguyên bản, không chỉnh sửa, theo giấy phép SIL Open Font License 1.1 (`public/fonts/OFL.txt`).
+
+**Lưu ý:** file thiết kế ghi "Số chuẩn bị". Trang dùng **"Sổ chuẩn bị"** cho khớp với tên mục trong trang.
 
 **Chế độ chạy thử:** nút Google và mã email **chưa nối với dịch vụ thật**, và màn hình có ghi rõ điều này.
 - Mọi email, mọi mã thẻ đều vào được.

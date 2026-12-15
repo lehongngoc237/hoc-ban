@@ -1,4 +1,4 @@
-// app.js — Góc Phân Tử: điều hướng, trang chủ, bài học, xưởng phân tử, sổ chuẩn bị, thanh giọng nói.
+// app.js — Học Bàn: điều hướng, trang chủ, bài học, xưởng phân tử, sổ chuẩn bị, thanh giọng nói.
 import { fmt, esc } from './format.js';
 import * as Voice from './voice.js';
 import { renderVisual, setElements, moleculeSVG, massOf } from './visuals.js';
@@ -54,7 +54,7 @@ function header() {
   const r = role();
   document.body.dataset.role = r;
   $('#top').innerHTML = `
-    <a class="brand" href="${ROLE_HOME[r]}"><span class="logo">${moleculeLogo()}</span><span><b>${esc(C.site.title)}</b><small>${r === 'gv' ? 'Bàn làm việc của giáo viên' : r === 'ph' ? 'Góc phụ huynh' : esc(C.site.topic)}</small></span></a>
+    <a class="brand" href="${ROLE_HOME[r]}"><img class="logo" src="img/intro/logo.png" alt="" width="44" height="44"><span><b>${esc(C.site.title)}</b><small>${r === 'gv' ? 'Bàn làm việc của giáo viên' : r === 'ph' ? 'Góc phụ huynh' : esc(C.site.topic)}</small></span></a>
     <nav class="nav">${NAVS[r]().map(([h, k, full, short]) => `<a href="${h}" data-nav="${k}"><span class="full">${full}</span><span class="short">${short}</span></a>`).join('')}</nav>
     <div class="tools">
       <div class="roles seg" role="tablist" aria-label="Chuyển vai trò">
@@ -110,9 +110,6 @@ function toggleMePanel() {
     pn.remove(); loadP(); header(); route(); toast(`Chào ${s.name}! Tiến độ của bạn đã được mở.`);
   };
   setTimeout(() => document.addEventListener('click', function off(e) { if (!pn.isConnected) return document.removeEventListener('click', off); if (!pn.contains(e.target) && !e.target.closest('#btnMe')) { pn.remove(); document.removeEventListener('click', off); } }));
-}
-function moleculeLogo() {
-  return `<svg viewBox="0 0 40 40"><line x1="12" y1="26" x2="20" y2="13" stroke="#fff" stroke-width="3"/><line x1="28" y1="26" x2="20" y2="13" stroke="#fff" stroke-width="3"/><circle cx="20" cy="13" r="7" fill="#FF8A5B"/><circle cx="11" cy="27" r="5" fill="#fff"/><circle cx="29" cy="27" r="5" fill="#fff"/></svg>`;
 }
 function updateVoiceLabel() {
   const s = Voice.settings;

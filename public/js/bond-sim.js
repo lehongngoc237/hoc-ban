@@ -1,5 +1,5 @@
 // bond-sim.js — Mô phỏng liên kết hóa học kéo-thả (chuyển từ mã nguồn Bảng tuần hoàn 20 nguyên tố của giáo viên).
-// Dữ liệu mẫu giữ nguyên; phần vẽ đổi sang màu Góc Phân Tử, thêm điều khiển bàn phím và đọc bằng giọng Puppy.
+// Dữ liệu mẫu giữ nguyên; phần vẽ đổi sang màu Học Bàn, thêm điều khiển bàn phím và đọc bằng giọng Puppy.
 
 export const BOND_EXAMPLES = {
             covalent: [

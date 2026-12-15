@@ -116,7 +116,7 @@ function tabCards(box, cls) {
   <div class="card no-print"><p>Mỗi học sinh có <b>mã lớp</b> và <b>mã PIN 6 kí tự</b> – không cần email. Học sinh mở trang, bấm <b>“Học sinh: đăng nhập bằng thẻ”</b> trên Nhãn vở, nhập <b>Mã lớp</b> (VD: ${esc(cls.name)}) và <b>mã PIN</b> làm mã thẻ.</p>
     <div class="row"><button class="btn primary" id="printCards">🖨 In thẻ (${cls.students.length} thẻ)</button><span class="tiny">Mẹo: in khổ A4, mỗi trang 8 thẻ, cắt theo đường viền.</span></div></div>
   <div class="cards-print">${cls.students.map((s) => `
-    <div class="login-card"><div class="lc-h"><span class="logo-s">⚛︎</span><b>Góc Phân Tử</b><small>Thẻ đăng nhập</small></div>
+    <div class="login-card"><div class="lc-h"><img class="logo-s" src="img/intro/logo.png" alt=""><b>Học Bàn</b><small>Thẻ đăng nhập</small></div>
       <div class="lc-name">${esc(s.name)}</div>
       <div class="lc-row"><span>Mã lớp</span><b>${esc(cls.code)}</b></div>
       <div class="lc-row"><span>Mã PIN</span><b class="pin-big">${s.pin}</b></div>

@@ -1,4 +1,4 @@
-// server.js — máy chủ Góc Phân Tử (Node 18+). Chạy: npm start
+// server.js — máy chủ Học Bàn (Node 18+). Chạy: npm start
 //  GET  /api/config          → trang biết có AI / giọng máy chủ không
 //  GET  /api/content         → học liệu (data/content.json)
 //  PUT  /api/content         → giáo viên lưu học liệu (cần ADMIN_PASSWORD)
@@ -235,6 +235,6 @@ http.createServer(async (req, res) => {
     send(res, e.code >= 400 && e.code < 600 ? e.code : 500, { error: e.message || 'Lỗi máy chủ' });
   }
 }).listen(PORT, () => {
-  console.log(`🐶 Góc Phân Tử đang chạy: http://localhost:${PORT}`);
+  console.log(`🐶 Học Bàn đang chạy: http://localhost:${PORT}`);
   console.log(`   Puppy AI: ${anthropic ? 'BẬT (' + MODEL + ')' : 'tắt – dùng gợi ý ngoại tuyến'} · Giọng máy chủ: ${AZ ? 'BẬT (Azure)' : 'tắt – dùng giọng trình duyệt'} · Sửa học liệu online: ${ENV.ADMIN_PASSWORD ? 'BẬT' : 'tắt'}`);
 });

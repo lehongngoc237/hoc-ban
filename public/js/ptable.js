@@ -1,4 +1,4 @@
-// ptable.js — Bảng tuần hoàn 20 nguyên tố (chuyển từ mã nguồn của giáo viên, đồng bộ giao diện Góc Phân Tử)
+// ptable.js — Bảng tuần hoàn 20 nguyên tố (chuyển từ mã nguồn của giáo viên, đồng bộ giao diện Học Bàn)
 //  • Trang đầy đủ #/bang-tuan-hoan[/Kí hiệu]: ô nguyên tố có chú thích, phát âm IUPAC (1× / chậm / đánh vần),
 //    mô hình vỏ electron (Bohr), lọc theo nhóm màu, tìm kiếm, đọc 1 → 20, mẹo thuộc thứ tự, bảng tra phiên âm,
 //    Góc trò chơi, Mô phỏng liên kết, Chia sẻ.

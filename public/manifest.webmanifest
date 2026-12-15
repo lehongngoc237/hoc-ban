@@ -1,1 +1,1 @@
-{"name":"Góc Phân Tử","short_name":"Góc Phân Tử","start_url":"./","display":"standalone","background_color":"#FFF9F1","theme_color":"#2347C5","lang":"vi","icons":[{"src":"img/favicon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name": "Học Bàn – Chuẩn bị bài cùng Puppy", "short_name": "Học Bàn", "start_url": "./", "display": "standalone", "background_color": "#FFFDF7", "theme_color": "#2347C5", "lang": "vi", "icons": [{"src": "img/intro/logo.png", "sizes": "129x129", "type": "image/png"}, {"src": "img/favicon.png", "sizes": "64x64", "type": "image/png"}]}
