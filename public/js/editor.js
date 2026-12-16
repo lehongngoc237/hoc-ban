@@ -28,7 +28,7 @@ const F = {
   color: (label, p) => `<div class="fld"><label>${label}</label><input type="color" data-p="${p}" value="${esc(getPath(p) || '#1769C8')}"></div>`,
 };
 const HELP_BODY = `<div class="help">Định dạng: <code>**đậm**</code> · <code>*tô nhấn*</code> · dòng bắt đầu <code>- </code> là gạch đầu dòng · bảng: <code>| Cột 1 | Cột 2 |</code> · công thức gõ thường <code>H2O</code>, <code>Fe2O3</code> tự viết chỉ số dưới · ion: <code>Na^+</code>, <code>Cl^-</code></div>`;
-const HELP_SCRIPT = `<div class="help">🎙️ <b>Kịch bản giảng</b> (Puppy đọc): <code>*từ cần nhấn*</code> → đọc chậm, cao giọng · <code>||</code> → ngắt nghỉ dài như khi chờ HS suy nghĩ · câu kết thúc bằng <code>?</code> → lên giọng · <code>…</code> → kéo dài hồi hộp · <code>[[H2O|hát hai ô]]</code> → đọc theo ý thầy cô. Viết như đang nói chuyện với HS, câu ngắn.</div>`;
+const HELP_SCRIPT = `<div class="help">🎙️ <b>Kịch bản giảng</b> (Puppy đọc): <code>*ý chính*</code> → lấy nhịp trước ý chính, đọc chậm và rõ hơn (mỗi câu chỉ nên nhấn 1 ý) · <code>||</code> → chuyển ý, nghỉ hơi lâu hơn · câu kết thúc bằng <code>?</code> → chừa thời gian cho HS nghĩ · <code>…</code> → kéo dài hồi hộp · <code>[[H2O|hát hai ô]]</code> → đọc theo ý thầy cô. Viết như đang nói chuyện với HS, câu ngắn.</div>`;
 
 function questionEditor(p, title) {
   const q = getPath(p);

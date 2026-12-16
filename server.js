@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { plan, sentenceToSSML } from './public/js/speech-text.js';
+import { scriptToSSML } from './public/js/speech-text.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 // nạp .env đơn giản
@@ -162,9 +162,9 @@ async function tts(req, res) {
   const text = String(b.text || '').slice(0, 1200);
   if (!text.trim()) return send(res, 400, { error: 'Thiếu nội dung' });
   const voice = VOICES[lang][gender];
-  const sentences = plan(text, lang);
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${lang === 'vi' ? 'vi-VN' : 'en-US'}"><voice name="${voice}">` +
-    sentences.map((s) => sentenceToSSML(s, { voice, lang, rate: rate * (lang === 'vi' ? 0.95 : 0.94), style: STYLE[lang] }).replace(/^.*?<voice name="[^"]+">|<\/voice><\/speak>$/g, '')).join('') + '</voice></speak>';
+  // Một câu mỗi lần: cắt sạch khoảng lặng đầu/cuối để trình duyệt ghép các câu khít, đều nhịp;
+  // ý chính đọc chậm hơn một chút, không đổi cao độ (giữ đúng thanh điệu tiếng Việt, giọng mềm).
+  const ssml = scriptToSSML(text, { voice, lang, rate: rate * (lang === 'vi' ? 0.94 : 0.93), style: STYLE[lang] });
   const hash = crypto.createHash('sha1').update(ssml).digest('hex');
   const cacheDir = path.join(DATA, 'tts-cache');
   const file = path.join(cacheDir, hash + '.mp3');

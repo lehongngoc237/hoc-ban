@@ -77,7 +77,7 @@ const SEAL = `<svg viewBox="0 0 40 40" aria-hidden="true">
 // Khối logo dùng chung cho màn mở đầu
 export const brandHTML = (cls = '') => `
   <div class="hb-brand ${cls}">
-    <img class="hb-logo" src="${IMG}logo.png" alt="" width="76" height="76">
+    <img class="hb-logo" src="img/logo.svg" alt="" width="76" height="76">
     <div><b class="hb-name">HỌC BÀN</b>
       <small class="hb-slogan"><span class="wv">HỌC${WAVE}</span> TRƯỚC Ở NHÀ - LÊN LỚP CÙNG <span class="wv">BÀN${WAVE}</span></small></div>
   </div>`;
@@ -175,7 +175,7 @@ export function viewLogin(main, { onLogin }) {
                   <div class="fold-face front" id="foldFront"><i class="shade"></i></div>
                   <div class="fold-face back" id="foldBack">
                     <div class="fb-in">
-                      <span class="fb-stamp"><img src="${IMG}logo.png" alt="" width="64" height="64"><small>KHTN 7</small></span>
+                      <span class="fb-stamp"><img src="img/logo.svg" alt="" width="64" height="64"><small>KHTN 7</small></span>
                       <span class="fb-mark"><b>HỌC BÀN</b><small>THƯ MỜI</small></span>
                       <p class="fb-to"><small>Gửi:</small> Bạn nhỏ chăm học</p>
                       <p class="fb-from"><small>Từ:</small> Puppy 🐾 · Nhà Học Bàn</p>

@@ -54,7 +54,7 @@ function header() {
   const r = role();
   document.body.dataset.role = r;
   $('#top').innerHTML = `
-    <a class="brand" href="${ROLE_HOME[r]}"><img class="logo" src="img/intro/logo.png" alt="" width="44" height="44"><span><b>${esc(C.site.title)}</b><small>${r === 'gv' ? 'Bàn làm việc của giáo viên' : r === 'ph' ? 'Góc phụ huynh' : esc(C.site.topic)}</small></span></a>
+    <a class="brand" href="${ROLE_HOME[r]}"><img class="logo" src="img/logo.svg" alt="" width="44" height="44"><span><b>${esc(C.site.title)}</b><small>${r === 'gv' ? 'Bàn làm việc của giáo viên' : r === 'ph' ? 'Góc phụ huynh' : esc(C.site.topic)}</small></span></a>
     <nav class="nav">${NAVS[r]().map(([h, k, full, short]) => `<a href="${h}" data-nav="${k}"><span class="full">${full}</span><span class="short">${short}</span></a>`).join('')}</nav>
     <div class="tools">
       <div class="roles seg" role="tablist" aria-label="Chuyển vai trò">
@@ -162,9 +162,13 @@ Voice.on((type, d) => {
   if (type === 'start') bar.dataset.on = '1';
   if (type === 'sentence') {
     bar.hidden = !Voice.settings.subs;
-    bar.innerHTML = d.sentence.chunks?.length ? d.sentence.chunks.map((c, i) => `<span data-c="${i}" class="${c.emph ? 'em' : ''}">${fmt(c.shown, true)}</span>`).join(' ') : fmt(d.sentence.text, true);
+    bar.classList.remove('karaoke');
+    bar.innerHTML = d.sentence.chunks?.length
+      ? d.sentence.chunks.map((c, i) => `${i && !/^[,.;:!?…)]/.test(c.shown) ? ' ' : ''}<span data-c="${i}" class="${c.emph ? 'em' : ''}">${fmt(c.shown, true)}</span>`).join('')
+      : fmt(d.sentence.text, true);
   }
-  if (type === 'chunk') $$('#subs span').forEach((s) => s.classList.toggle('now', +s.dataset.c === d.chunk));
+  // tô phụ đề theo lời (khi trình duyệt báo được vị trí đang đọc); ý chính luôn in đậm
+  if (type === 'chunk') { bar.classList.add('karaoke'); $$('#subs span').forEach((s) => s.classList.toggle('now', +s.dataset.c <= d.chunk)); }
   if (type === 'end') { bar.hidden = true; $$('.btn-play').forEach((b) => b.classList.remove('playing')); $$('.btn-play .lb').forEach((x) => (x.textContent = 'Puppy giảng')); }
   if (type === 'mouth') $$('.puppy').forEach((p) => p.classList.toggle('talk', d));
 });

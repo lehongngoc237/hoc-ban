@@ -61,31 +61,40 @@ Muốn xem trước khi lưu thì bấm **Xem trước**. Mọi học liệu n�
 ### Cách viết kịch bản để Puppy giảng có hồn
 | Viết | Puppy sẽ |
 |---|---|
-| `*từ khóa*` | đọc chậm lại, cao giọng nhẹ, ngắt hơi trước và sau từ đó |
-| `\|\|` | dừng lâu, như cô giáo chờ học sinh suy nghĩ |
-| câu kết thúc bằng `?` | lên giọng ở cuối câu và dừng lâu hơn |
+| `*ý chính*` | lấy một nhịp hơi ngắn ngay trước ý chính, đọc câu đó chậm và rõ hơn một chút; phụ đề in đậm màu vàng |
+| `\|\|` | chuyển ý: nghỉ hơi lâu hơn giữa hai câu một chút |
+| câu kết thúc bằng `?` | máy đọc tự lên giọng; Puppy chừa thêm khoảng 0,3 giây cho học sinh nghĩ |
 | câu kết thúc bằng `!` | đọc tươi và nhanh hơn một chút |
 | `bằng…` | kéo dài, tạo chút hồi hộp |
 | `[[H2O\|hát hai ô]]` | hiện chữ H₂O nhưng đọc theo cách thầy cô ghi |
 
-Công thức như `H2O`, `Fe2O3`, `Na^+` được tự đọc thành "hát hai ô", "ép e hai ô ba", "en a cộng".
-Các dấu `×`, `=` và `→` được đọc thành "nhân", "bằng" và "suy ra".
+Mẹo: mỗi câu chỉ nên có **một** ý chính được nhấn. Nhấn quá nhiều thì không còn gì nổi bật. Câu nên ngắn, như đang nói chuyện với học sinh.
 
-## 4. Giọng Puppy: tự nhiên, có nhấn nhá
+Puppy tự đọc đúng:
+- Công thức: `H2O`, `H₂O`, `Fe2O3`, `Na^+`, `Na⁺` → "hát hai ô", "ép e hai ô ba", "en a cộng".
+- Tên IUPAC trong câu tiếng Việt: oxygen → "óc xi dần", sodium chloride → "xâu đi ầm cờ lo rai", carbon dioxide → "ca bần đai óc xai"… (giống cách đọc gợi ý ở trang Bảng tuần hoàn).
+- Kí hiệu và viết tắt: `×` "nhân", `=` "bằng", `→` "suy ra", `%` "phần trăm", `°C` "độ xê", `amu` "a mu", `HS` "học sinh", `KHTN` "khoa học tự nhiên"; "Gợi ý 1/3" đọc là "Gợi ý 1".
+- Ngoặc đơn và gạch nối được đọc thành nhịp ngắt nhẹ. Emoji không bị đọc ra thành chữ.
 
-Mỗi câu được tách thành nhiều cụm, và mỗi cụm có tốc độ, cao độ và khoảng nghỉ riêng (xem `public/js/speech-text.js`):
-- đầu câu đọc chậm rãi; câu kể thì hạ giọng ở cuối; câu hỏi thì lên giọng;
-- từ được nhấn đọc chậm và cao hơn;
-- dừng sau dấu phẩy, sau câu và sau mỗi đoạn;
-- thêm một chút dao động nhỏ để giọng không đều đều như máy.
+## 4. Giọng Puppy: liền mạch, mềm, nhấn ý chính như giáo viên
+
+Cách đọc được thiết kế theo nghiên cứu về giọng giảng và ngữ âm tiếng Việt (xem `public/js/speech-text.js`):
+1. **Mỗi câu đọc một lượt, không cắt vụn.** Trình duyệt cần 0,2–0,6 giây để "khởi động" mỗi lượt đọc (nhất là trên iPhone). Bản cũ cắt một câu thành 4–5 mẩu nên giọng bị ngắt quãng lâu. Bản mới để máy đọc tự xử lí dấu phẩy và ngữ điệu trong câu, nên liền mạch. Câu rất ngắn ("Đúng rồi!") được đọc liền với câu sau. Câu quá dài được chia ở dấu phẩy gần giữa (Chrome cắt lời đọc dài quá khoảng 15 giây).
+2. **Ngắt nghỉ ngắn, đúng ranh giới nghĩa.** Nghỉ ở cuối câu, khi chuyển ý (`||`) và sau câu hỏi (chờ học sinh nghĩ). Không nghỉ lắt nhắt giữa cụm từ.
+3. **Nhấn ý chính bằng nhịp và độ dài, không đẩy cao độ.** Tiếng Việt có thanh điệu: nâng/hạ cao độ nhân tạo làm méo thanh và làm giọng gắt. Puppy dừng một nhịp ngắn trước ý chính (như "…gọi là, *phân tử*") và đọc câu chứa ý chính chậm hơn khoảng 5%.
+4. **Giọng mềm:** tốc độ nền chậm hơn nói chuyện một chút (0,93), giữ cao độ tự nhiên của giọng, bỏ rung ngẫu nhiên.
+5. **Chọn giọng tốt nhất trên máy:** ưu tiên giọng thần kinh (Edge "Online (Natural)") và giọng "Nâng cao/Enhanced" (iPhone, Mac); không bao giờ chọn các giọng "đồ chơi" của Apple (robot, hát, thì thầm).
+6. **Phụ đề theo lời:** ý chính in đậm màu vàng; trên trình duyệt báo được vị trí đang đọc, phụ đề sáng dần theo lời.
 
 Có hai bộ máy đọc, nằm trong `public/js/voice.js`:
 1. **Giọng thần kinh trên máy chủ (khuyên dùng, tự nhiên nhất).** Điền `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` vào `.env`. Azure có gói miễn phí 0,5 triệu ký tự mỗi tháng.
    - Các giọng: `vi-VN-HoaiMyNeural` (nữ), `vi-VN-NamMinhNeural` (nam), `en-US-JennyNeural` và `en-US-GuyNeural` (dùng phong cách *friendly*).
-   - Ngữ điệu ở trên được chuyển thành SSML (`<prosody>`, `<break>`). Âm thanh được lưu đệm trong `data/tts-cache/`, nên mỗi câu chỉ tốn phí một lần.
+   - Mỗi câu được chuyển thành SSML: ý chính dùng `<prosody rate>` chậm hơn, không đổi cao độ. Khoảng lặng đầu/cuối được cắt sạch (`mstts:silence` Leading-exact/Tailing-exact = 0) để các câu ghép khít. Câu sau được tải trước trong lúc câu trước đang phát. Âm thanh được lưu đệm trong `data/tts-cache/`, nên mỗi câu chỉ tốn phí một lần.
+   - Muốn thật sự tự nhiên và mềm nhất cho tiếng Việt thì nên dùng giọng máy chủ này hoặc trình duyệt Microsoft Edge.
 2. **Giọng của trình duyệt (miễn phí, dùng khi không có khóa).** Puppy tự chọn giọng tốt nhất có trên máy.
    - Trên máy tính, **Microsoft Edge** có sẵn giọng Việt rất tự nhiên (HoaiMy, NamMinh). Chrome có giọng Google Tiếng Việt, nhưng chỉ có giọng nữ.
-   - Nếu máy thiếu giọng nam hoặc giọng nữ, Puppy chỉnh cao độ để nghe gần giống, và ghi rõ điều đó trong bảng giọng nói.
+   - iPhone/iPad: vào Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Việt, tải giọng **Linh (Nâng cao)** để giọng mềm và rõ hơn hẳn.
+   - Nếu máy thiếu giọng nam hoặc giọng nữ, Puppy chỉnh cao độ nhẹ để nghe gần giống, và ghi rõ điều đó trong bảng giọng nói.
 
 ## 5. Puppy hỏi gợi mở
 
@@ -191,7 +200,7 @@ Màn mở đầu (`public/js/login.js`, CSS ở khối "MÀN MỞ ĐẦU HỌC B
 
 **Tên và logo**
 - Tên trang: **HỌC BÀN**, khẩu hiệu "HỌC TRƯỚC Ở NHÀ – LÊN LỚP CÙNG BÀN", hai chữ "HỌC" và "BÀN" có gạch lượn sóng vàng như trang 2 của file.
-- Logo: ô vuông xanh `#2347C5` với hình ngôi nhà đội mũ tốt nghiệp (`public/img/intro/logo.png`), dùng cả ở thanh menu, favicon, thẻ in đăng nhập và trang soạn học liệu.
+- Logo: ô vuông xanh `#2347C5`; trong đó là ngôi nhà có quyển sách, mũi tên, rồi mũ tốt nghiệp trên bánh răng. Logo được vẽ lại bằng vector (`public/img/logo.svg`) theo file thiết kế, nên viền sắc nét, không nhoè. Logo dùng ở màn mở đầu, thanh menu, biểu tượng tab, thẻ in đăng nhập và trang soạn học liệu. Bản PNG `img/favicon.png` (64), `img/logo-180.png` (iPhone) và `img/logo-512.png` (cài như ứng dụng) được xuất từ chính file SVG.
 - Màu chính: xanh `#2347C5`, vàng nắng `#F2B226`, nền trắng ngà kẻ dòng. Phông chữ **Lato** (đậm 900 cho tiêu đề), giống file thiết kế.
 
 **Cảnh mở đầu (khoảng 7 giây)**
@@ -221,7 +230,6 @@ Nút **Hướng dẫn ?** mở hướng dẫn nhanh. Nút **⚡ Vào học thử
 **Hình ảnh lấy từ chính file thiết kế** (thư mục `public/img/intro/`):
 - `house.webp`: ngôi nhà.
 - `mailbox-body.webp`, `mailbox-door.webp`, `mailbox-flag.webp`: hòm thư được tách thành 3 lớp (thân, nắp, cờ) để nắp và cờ chuyển động được. Chỗ cờ che trên thân hòm được tô lại bằng màu thân hòm.
-- `logo.png`, `favicon.png`: logo.
 
 Phong bì, tem, lá thư và các nút được vẽ bằng SVG/CSS (không dùng ảnh scan), nên sắc nét ở mọi cỡ màn hình và trên màn hình Retina.
 
