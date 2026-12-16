@@ -14,11 +14,11 @@ const ISLANDS = [
     poly: [[5, 60], [9, 50], [14, 44], [19, 38], [24, 37], [28, 43], [33, 47], [37, 50], [40, 55], [43, 62], [45, 70], [46, 78], [41, 83], [33, 86], [24, 85], [17, 82], [11, 78], [6, 72], [4, 66]],
   },
   { // Bài 6 — đảo pha lê
-    coin: [50, 48.4], label: 'Đảo Pha lê', fog: { src: 'img/map/dao-bai6-khoa.webp', box: [30, 9.778, 40, 53.422] },
+    coin: [50, 48.4], tag: [50, 58.5], label: 'Đảo Pha lê', fog: { src: 'img/map/dao-bai6-khoa.webp', box: [30, 9.778, 40, 53.422] },
     poly: [[32, 42], [34, 33], [36, 25], [38, 20], [42, 21], [45, 21], [50, 14], [55, 13], [59, 20], [63, 26], [67, 32], [68, 40], [66, 47], [64, 53], [60, 57], [55, 60], [50, 60], [45, 57], [40, 54], [36, 51], [33, 47]],
   },
   { // Bài 7 — đảo cát có cân hóa trị
-    coin: [74.2, 77], label: 'Đảo Cân hóa trị', fog: { src: 'img/map/dao-bai7-khoa.webp', box: [53, 24.8, 44, 61.422] },
+    coin: [74.2, 77], tag: [74.2, 58], label: 'Đảo Cân hóa trị', fog: { src: 'img/map/dao-bai7-khoa.webp', box: [53, 24.8, 44, 61.422] },
     poly: [[56, 60], [58, 55], [63, 52], [67, 46], [72, 37], [76, 28], [82, 28], [86, 38], [90, 47], [93, 57], [95, 66], [93, 74], [90, 79], [84, 82], [76, 83], [68, 83], [61, 81], [56, 75], [55, 67]],
   },
 ];
@@ -74,7 +74,7 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
         const badge = s.done ? `<span class="b ok">${ICO.check}</span>` : s.unlocked ? `<span class="b pr" style="--p:${s.p}"><i>${s.p}%</i></span>` : `<span class="b lk">${ICO.lock}</span>`;
         const aria = `${s.l.code}: ${tr(s.l, 'title')}. ${s.done ? 'Đã hoàn thành' : s.unlocked ? `Đang mở, đã học ${s.p}%` : `Đang khóa – hoàn thành ${s.prev.code} để mở`}`;
         return `<button type="button" class="imap-coin ${st} ${fresh.includes(s) ? 'fresh' : ''}" data-i="${s.i}" style="left:${x}%;top:${y}%" aria-label="${esc(aria)}"><span class="halo"></span>${badge}</button>
-          ${!s.unlocked ? `<span class="imap-tag" style="left:${x}%;top:${y - 13.5}%">${ICO.lock}<span>Hoàn thành ${esc(s.prev.code)} để mở</span></span>` : ''}`; }).join('')}
+          ${!s.unlocked ? `<span class="imap-tag" style="left:${(ISLANDS[s.i].tag || [x])[0]}%;top:${(ISLANDS[s.i].tag || [x, y - 14])[1]}%">${ICO.lock}<span>Hoàn thành ${esc(s.prev.code)} để mở</span></span>` : ''}`; }).join('')}
       ${cur ? `<div class="imap-pup" style="left:${ISLANDS[cur.i].coin[0] - 9.6}%;top:${ISLANDS[cur.i].coin[1] - 17}%" aria-hidden="true">${PuppyMascot({ mood: 'happy', size: 90, waving: true })}<span class="say">Học ở đây nè!</span></div>` : ''}
       <div class="imap-card" id="imapCard" role="dialog" aria-live="polite" hidden></div>
     </div>
