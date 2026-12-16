@@ -242,6 +242,7 @@ export const BOND_EXAMPLES = {
 
         
 import { chime } from './chime.js';
+import * as Sound from './sound.js';
 
 // Màu đúng như bản gốc: hạt nhân đỏ, electron xanh, cặp e dùng chung trong viền xanh nhạt; ion: kim loại đỏ hồng, phi kim xanh
 const C = { nuc: '#ef4444', nucRing: '#fecaca', outer: '#334155', inner: '#64748b', eIn: '#2563eb', ePair: '#1d4ed8', eFree: '#3b82f6', pairBg: '#bae6fd', pairLine: '#0284c7',
@@ -299,7 +300,7 @@ export function mountBondSim(host, { IC = {} } = {}) {
     b.classList.toggle('ok', ok);
     b.textContent = ok ? st.stableTitle : 'Unstable (Chưa bền vững - Hãy kéo các nguyên tử lại gần nhau)';
   };
-  const done = (z) => { status(true); chime(z); };
+  const done = (z) => { status(true); chime(z); setTimeout(() => Sound.play('success'), 160); };
 
   // ---------- vẽ (giống hệt bản gốc) ----------
   const dot = (x, y, r, fill, extra = '') => `<circle cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${r}" fill="${fill}" ${extra}/>`;
@@ -385,6 +386,7 @@ export function mountBondSim(host, { IC = {} } = {}) {
     }
   };
   const transfer = () => {
+    Sound.play('whoosh');
     if (st.transferring) return;
     st.transferring = true;
     const { metal, nonmetal } = st;
@@ -411,6 +413,7 @@ export function mountBondSim(host, { IC = {} } = {}) {
       if (!best) return;
       e.preventDefault();
       drag = best; off = { x: p.x - best.x, y: p.y - best.y };
+      Sound.play('pick');
       st.atoms[0].slots.forEach((s) => { if (s.pairedWith === best.id) s.pairedWith = null; });
       status(false);
     } else {
@@ -418,6 +421,7 @@ export function mountBondSim(host, { IC = {} } = {}) {
       const m = Math.hypot(p.x - st.metal.x, p.y - st.metal.y), n = Math.hypot(p.x - st.nonmetal.x, p.y - st.nonmetal.y);
       drag = m <= 120 ? st.metal : n <= 120 ? st.nonmetal : null;
       if (!drag) return;
+      Sound.play('pick');
       e.preventDefault();
       off = { x: p.x - drag.x, y: p.y - drag.y };
     }

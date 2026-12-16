@@ -7,6 +7,7 @@
 // Mọi chuyển động chỉ dùng transform/opacity (chạy bằng GPU) để mượt cả trên điện thoại.
 // Bản chạy thử: nút Google và mã email chưa nối dịch vụ thật — mọi email / mã thẻ đều vào được,
 // mã thẻ khớp với lớp (do giáo viên cấp ở mục "Thẻ đăng nhập") sẽ mở đúng vở của học sinh đó.
+import * as Sound from './sound.js';
 import * as Store from './store.js';
 import * as Auth from './auth.js';
 import { PuppyMascot } from './puppy-mascot.js';
@@ -92,7 +93,7 @@ export function viewLogin(main, { onLogin }) {
   main.innerHTML = `
   <div class="hb-page" id="hbPage" data-stage="house">
     ${ENV_DEFS}
-    <header class="hb-top">${brandHTML()}<button type="button" class="hb-skip" id="hbSkip">Bỏ qua ›</button></header>
+    <header class="hb-top">${brandHTML()}<span class="hb-top-r"><button type="button" class="hb-skip" id="hbSkip">Bỏ qua ›</button><button type="button" class="hb-music" id="hbMusic" data-sfx="none" aria-pressed="false"><span class="ic" aria-hidden="true">♪</span><span class="t">Bật nhạc</span></button></span></header>
     <div class="hb-grid">
       <section class="hb-left" aria-label="Lá thư đăng nhập">
         <!-- CẢNH 1: ngôi nhà + Puppy + hòm thư -->
@@ -127,7 +128,7 @@ export function viewLogin(main, { onLogin }) {
                       <label class="lt-label" for="lgEmail">Email</label>
                       <div class="lt-control">${FI.mail}<input id="lgEmail" class="lt-input" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ten@gmail.com" required aria-describedby="emailErr"></div>
                       <p class="lt-err" id="emailErr" role="alert"></p>
-                      <button class="lt-primary" type="submit">Gửi mã 6 số</button>
+                      <button class="lt-primary" type="submit" data-sfx="none">Gửi mã 6 số</button>
                     </form>
                     <p class="lt-note">${FI.lock} Không cần mật khẩu – mã 6 số tới hộp thư sau vài giây.</p>
                     <button type="button" class="lt-alt" data-go="card">${FI.card}<span>Học sinh: đăng nhập bằng thẻ</span></button>
@@ -148,7 +149,7 @@ export function viewLogin(main, { onLogin }) {
                         <label><input type="radio" name="role" value="gv"><span>🍎 Giáo viên</span></label>
                         <label><input type="radio" name="role" value="ph"><span>🏠 Phụ huynh</span></label>
                       </fieldset>
-                      <button class="lt-primary" type="submit">Xác nhận &amp; mở vở</button>
+                      <button class="lt-primary" type="submit" data-sfx="none">Xác nhận &amp; mở vở</button>
                     </form>
                     <button type="button" class="lt-back" data-go="email">${FI.back}<span>Đổi email khác</span></button>
                   </div>
@@ -162,7 +163,7 @@ export function viewLogin(main, { onLogin }) {
                       <label class="lt-label" for="lgCard">Mã thẻ 6 ký tự</label>
                       <div class="lt-control">${FI.key}<input id="lgCard" class="lt-input mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="VD: HS-012" required aria-describedby="cardErr"></div>
                       <p class="lt-err" id="cardErr" role="alert"></p>
-                      <button class="lt-primary" type="submit">Mở vở học ngay</button>
+                      <button class="lt-primary" type="submit" data-sfx="none">Mở vở học ngay</button>
                     </form>
                     <button type="button" class="lt-back" data-go="email">${FI.back}<span>Quay lại đăng nhập bằng email</span></button>
                   </div>
@@ -286,6 +287,7 @@ export function viewLogin(main, { onLogin }) {
     page.classList.add('ready');
     await wait(me, 1100); if (!alive()) return;
     $('#hbBark').classList.add('on');                      // Puppy sủa báo có thư
+    Sound.play('pup');
     await wait(me, 1300); if (!alive()) return;
     await openMailbox(); if (!alive()) return;
     await flyEnvelope(); if (!alive()) return;
@@ -297,6 +299,7 @@ export function viewLogin(main, { onLogin }) {
   async function openMailbox() {
     $('#hbBark').classList.remove('on');
     page.dataset.stage = 'opening';
+    Sound.play('mailbox');
     const door = $('#mbDoor').animate([
       { transform: 'perspective(260px) rotateX(0deg)' },
       { transform: 'perspective(260px) rotateX(-128deg)', offset: 0.78 },
@@ -310,6 +313,7 @@ export function viewLogin(main, { onLogin }) {
   // 2) Phong bì (đang dán kín) trượt ra khỏi hòm thư rồi bay tới giữa trang (kĩ thuật FLIP)
   async function flyEnvelope() {
     page.dataset.stage = 'flying';
+    Sound.play('whoosh');
     const to = body.getBoundingClientRect();
     const door = $('#mbDoor').getBoundingClientRect(), box = $('#hbMailbox').getBoundingClientRect();
     const startW = Math.max(30, box.width * 0.62);
@@ -340,6 +344,7 @@ export function viewLogin(main, { onLogin }) {
     const keep = { fill: 'forwards' };
 
     // tem dán miệng phong bì bật ra
+    Sound.play('seal');
     $('#envSeal').animate([
       { transform: 'scale(1) rotate(0deg)', opacity: 1 },
       { transform: 'scale(1.16) rotate(-6deg)', opacity: 1, offset: 0.35 },
@@ -349,6 +354,7 @@ export function viewLogin(main, { onLogin }) {
 
     // nắp lật mở ra phía người xem rồi ra sau (đổi lớp đúng lúc nắp dựng đứng 90°)
     const F = 760, fEase = 'cubic-bezier(.5,0,.25,1)';
+    Sound.play('paper');
     flap.animate([
       { transform: 'perspective(1100px) rotateX(0deg)', zIndex: 6 },
       { transform: 'perspective(1100px) rotateX(90deg)', zIndex: 6, offset: 0.5 },
@@ -371,6 +377,8 @@ export function viewLogin(main, { onLogin }) {
 
     // mở nếp gấp: nửa trên quay quanh nếp gấp từ -180° lên 0° (vượt nhẹ +5° rồi về, như giấy bật lại)
     const U = 1050, uEase = 'cubic-bezier(.4,0,.2,1)';
+    Sound.play('paper');
+    setTimeout(() => { if (alive()) Sound.play('letter'); }, U * 0.8);
     const mid = 0.84 * (90 / 185);           // thời điểm nửa trên dựng đứng (−90°)
     const a = mid - 0.0005, b = mid + 0.0005;
     const R = (d) => `perspective(1400px) rotateX(${d}deg)`;
@@ -385,6 +393,29 @@ export function viewLogin(main, { onLogin }) {
 
   const skip = () => { if (playing) playing.cancelled = true; playing = null; finalState(); };
   $('#hbSkip').onclick = skip;
+  const musicBtn = $('#hbMusic');
+  const paintMusic = () => {
+    const on = Sound.prefs.music && Sound.unlocked() && Sound.playing();
+    musicBtn.setAttribute('aria-pressed', String(on));
+    musicBtn.classList.toggle('on', on);
+    musicBtn.classList.toggle('hint', Sound.prefs.music && !on);
+    $('.t', musicBtn).textContent = on ? 'Nhạc: Bật' : Sound.prefs.music ? 'Bật nhạc' : 'Nhạc: Tắt';
+    musicBtn.title = on ? 'Tắt nhạc chờ' : 'Bật nhạc chờ (nhạc không lời)';
+  };
+  let viaUnlock = false;
+  ['pointerdown', 'keydown'].forEach((ev) => musicBtn.addEventListener(ev, (e) => { viaUnlock = Sound.isUnlockEvent(e); }));
+  musicBtn.onclick = () => {
+    // cú chạm này vừa "mở khóa" âm thanh và nhạc chờ bắt đầu phát → giữ nguyên, không tắt
+    if (Sound.prefs.music && (viaUnlock || !Sound.unlocked())) { viaUnlock = false; setTimeout(paintMusic, 200); return; }
+    viaUnlock = false;
+    Sound.setPrefs({ music: !Sound.prefs.music });
+    if (Sound.prefs.music) Sound.play('toggleOn');
+    paintMusic();
+  };
+  paintMusic();
+  const offMusic = Sound.onChange(() => { if (!musicBtn.isConnected) offMusic(); else paintMusic(); });
+  // trình duyệt chỉ cho phát nhạc sau lần chạm/gõ đầu tiên → cập nhật nút ngay sau lần đó
+  ['pointerdown', 'keydown'].forEach((ev) => page.addEventListener(ev, () => setTimeout(paintMusic, 200), { once: true }));
   $('#hbMailbox').onclick = () => { if (playing && page.dataset.stage === 'house') { playing.rush = true; playing.wake?.(); } };
   $('#hbReplay').onclick = () => { skip(); requestAnimationFrame(() => playIntro()); };
 
@@ -395,10 +426,12 @@ export function viewLogin(main, { onLogin }) {
     if (focusSel) setTimeout(() => $(focusSel)?.focus({ preventScroll: true }), 60);
   };
   const setErr = (input, box, msg) => {
+    if (msg && !$(box).textContent) Sound.play('error');
     $(box).textContent = msg;
     $(input)?.setAttribute('aria-invalid', msg ? 'true' : 'false');
   };
   const finish = (acc, btn) => {
+    Sound.play('login');
     if (btn) { btn.disabled = true; btn.classList.add('busy'); }
     page.classList.add('leaving');
     setTimeout(() => onLogin(Auth.signIn(acc)), 420);
@@ -427,6 +460,7 @@ export function viewLogin(main, { onLogin }) {
     setErr('#lgEmail', '#emailErr', '');
     email = v;
     $('#sentTo').textContent = v;
+    Sound.play('confirm');
     show('code', '#lgCode6');
   };
   $('#lgCode6').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); setErr('#lgCode6', '#codeErr', ''); };

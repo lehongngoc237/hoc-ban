@@ -146,6 +146,7 @@ public/js/puppy.js     nút trợ lý & khung hỏi đáp
 public/js/login.js     màn mở đầu (nhà – hòm thư – lá thư) và đăng nhập · public/js/auth.js tài khoản
 public/js/island-map.js  bản đồ đảo học tập (mở khóa đảo theo tiến độ)
 public/js/island-ambient.js  bản đồ "sống": thuyền, khói, thác nước, chim, cá, lấp lánh
+public/js/sound.js     nhạc chờ, nhạc nền & âm phản hồi thao tác (không lời, tự tổng hợp bằng Web Audio)
 public/img/map/        ảnh bản đồ đảo, lớp mây mù cho đảo khóa, 2 ảnh thuyền, mặt nạ bảng tên
 public/img/intro/      ảnh của màn mở đầu và logo Học Bàn (cắt từ file thiết kế)
 public/fonts/          phông Lato 2.015 (giấy phép SIL OFL 1.1, xem OFL.txt)
@@ -337,3 +338,23 @@ Mục **Bài học** trên thanh menu, nút **"🗺️ Bắt đầu học trên 
 - Đảo đang khóa vẫn có hoạt động nhưng chỉ thấp thoáng sau mây mù; khi mở khóa thì hiện rõ.
 - Hiệu ứng chỉ dùng transform/opacity nên chạy trên GPU, và tự tạm dừng khi bản đồ khuất màn hình. Máy bật **"Giảm chuyển động"** thì bản đồ đứng yên (thuyền nằm ở chỗ cũ). Trên điện thoại bớt một số hiệu ứng phụ.
 - Muốn đổi đường đi của thuyền hay vị trí khói, thác: sửa các mảng `BOATS`, `SMOKE`, `FALLS`… ở đầu file. Tọa độ tính theo % ảnh bản đồ, giống `island-map.js`.
+
+## 12. Nhạc & âm thanh (đều là nhạc không lời)
+
+Toàn bộ âm thanh do trình duyệt **tự tổng hợp bằng Web Audio** (`public/js/sound.js`). Không có file nhạc nào phải tải, không vướng bản quyền và hoàn toàn **không có lời hát hay giọng nói**.
+
+| Ở đâu | Âm thanh |
+|---|---|
+| Trang đăng nhập | Nhạc chờ vui tươi **"Lá thư vui"**: giai điệu soạn sẵn ở Đô trưởng, 112 nhịp/phút, gồm kalimba/hộp nhạc, đàn gảy rải hợp âm, bass, chuông glockenspiel, nhịp lắc nhẹ. Màn mở thư cũng có tiếng: nắp hòm thư, phong bì bay "vút", tem bật, giấy sột soạt, chuông khi lá thư mở. |
+| Trong trang (cả 3 vai trò) | Nhạc nền nhẹ **"Góc học bài"**: Fa trưởng, 74 nhịp/phút, piano điện êm, nền hợp âm, bass mềm. Giai điệu kalimba tự biến tấu nên không lặp lại nhàm. Âm lượng mặc định nhỏ. |
+| Khi bấm & làm bài | Bấm nút: tiếng "tách" gỗ nhỏ. Sang trang: "vút". Chuyển bước bài học: lật giấy. Chọn đáp án: "ting". Mở / đóng: "póp". **Đúng**: chuỗi chuông đi lên. **Sai**: hai nốt êm đi xuống (không dùng còi chói tai). Gợi ý: "ding-dong". Nộp bài: điểm tuyệt đối thì kèn mừng, từ một nửa trở lên thì giai điệu vui, thấp hơn thì hợp âm động viên. Mở khóa đảo, lên cấp: kèn mừng. Đảo còn khóa / chưa chọn đáp án: "cốc cốc" gỗ trầm. Xưởng phân tử: "póp" khi thêm/bớt nguyên tử, chuông khi phân tử vừa cân bằng hóa trị. Mô phỏng liên kết, trò chơi BTH, đăng nhập thành công hay nhập lỗi đều có âm riêng. |
+
+**Điều khiển:**
+- Nút **♪** trên thanh công cụ mở bảng **Nhạc & âm thanh**: bật/tắt và chỉnh âm lượng riêng cho *nhạc nền* và *âm thanh khi bấm*, có nút nghe thử. Cài đặt được lưu trên máy (`hoc-ban.sound`).
+- Trang đăng nhập có nút **"Bật nhạc / Nhạc: Bật"** ở góc trên. Trên điện thoại đó là nút tròn ♪ ở góc dưới bên trái.
+- Trình duyệt chỉ cho phát tiếng **sau lần chạm/bấm/gõ phím đầu tiên**, nên nhạc chờ bắt đầu từ lúc đó. Nút nhạc nhấp nháy để mời bấm.
+- Khi **Puppy nói**, nhạc nền tự nhỏ còn khoảng 30%, nói xong thì to lại.
+- Ẩn tab thì tạm dừng hẳn. Không có nhạc và không thao tác trong 4 giây thì bộ âm thanh "ngủ" để đỡ tốn pin, bấm gì là thức dậy ngay.
+
+**Muốn sửa nhạc:** giai điệu nhạc chờ nằm ở `MEL_A`, `MEL_B` (mỗi ô là một móc đơn, `null` = ngân tiếp, `0` = nghỉ) và hợp âm ở `CH_A`, `CH_B`. Hợp âm của nhạc nền nằm ở `SITE_PROG`. Âm phản hồi khai báo trong `SFX`. Gắn âm riêng cho một nút bằng `data-sfx="tên"` (ví dụ `data-sfx="confirm"`), hoặc tắt bằng `data-sfx="none"`.
+

@@ -4,6 +4,7 @@
 //    mô hình vỏ electron (Bohr), lọc theo nhóm màu, tìm kiếm, đọc 1 → 20, mẹo thuộc thứ tự, bảng tra phiên âm,
 //    Góc trò chơi, Mô phỏng liên kết, Chia sẻ.
 //  • Nút nổi "Tra cứu BTH" + bảng trượt tra nhanh (trong Bài học & Xưởng phân tử) – không tải lại trang.
+import * as Sound from './sound.js';
 import { PT, BY, CATS, GROUPS, GROUP_NUM, valText, shells, outer, fmtMass, bondInfo, pairType, matches } from './ptable-data.js';
 import { addToTray, trayKeys } from './lab-tray.js';
 import { fmt, esc } from './format.js';
@@ -357,5 +358,6 @@ export function toast(text, link = null) {
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
   t.innerHTML = `<span>${esc(text)}</span>${link ? `<a href="${link.href}">${link.label}</a>` : ''}`;
   t.classList.add('in');
+  Sound.play('notify', { ifQuiet: true });
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('in'), 3200);
 }

@@ -5,6 +5,7 @@
 import { PT, CATS, fmtMass } from './ptable-data.js';
 import { ROOM_OBJECTS, ROOM_SVG } from './room-scene.js';
 import { chime } from './chime.js';
+import * as Sound from './sound.js';
 import * as Voice from './voice.js';
 
 const ss = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -55,6 +56,7 @@ export function mountGames(host, { pronounce, shellModel, IC }) {
       fb.innerHTML = ok ? `${IC.check}<span>Chính xác! ${target.en} (${target.s}) - ${target.viP}</span>` : `${IC.xmark}<span>Chưa đúng! Đáp án là ${target.en} (${target.s}).</span>`;
       body.querySelector('#qPts').textContent = score.pts; body.querySelector('#qStk').textContent = `${score.streak} 🔥`;
       if (ok) chime(target.z);
+      Sound.play(ok ? 'correct' : 'wrong');
     };
     body.querySelector('#qPlay').onclick = () => Voice.speak(`${target.en}.`, { lang: 'en', rate: 0.85 / 0.93, style: 'natural' });
     body.querySelector('#qNext').onclick = next;

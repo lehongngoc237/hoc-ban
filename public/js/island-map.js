@@ -6,7 +6,7 @@
 //  • Bản đồ "sống" (thuyền, khói, thác, chim, cá, lấp lánh): xem island-ambient.js.
 // Tọa độ tính theo % của ảnh bản đồ 2000 × 1125 (đo trên ảnh gốc), nên khớp ở mọi cỡ màn hình.
 import { PuppyMascot } from './puppy-mascot.js';
-import { chime } from './chime.js';
+import * as Sound from './sound.js';
 import { ambientBelow, ambientAbove, startAmbient } from './island-ambient.js';
 
 const H = 56.25; // chiều cao ảnh theo đơn vị % chiều rộng (1125 / 2000 × 100)
@@ -120,10 +120,10 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
     card.querySelector('.x').onclick = hide;
     if (card.parentNode !== stage) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     host.querySelectorAll('.imap-coin, .imap-hit .isl, .imap-legend .leg').forEach((el) => el.classList.toggle('is-sel', +el.dataset.i === i));
-    if (!s.unlocked) { const c = host.querySelector(`.imap-coin[data-i="${i}"]`); c?.classList.remove('shake'); void c?.offsetWidth; c?.classList.add('shake'); }
-    else chime(i * 3 + 6);
+    if (!s.unlocked) { const c = host.querySelector(`.imap-coin[data-i="${i}"]`); c?.classList.remove('shake'); void c?.offsetWidth; c?.classList.add('shake'); Sound.play('deny'); }
+    else Sound.play('island', { i });
   };
-  const hide = () => { card.hidden = true; openI = -1; host.querySelectorAll('.is-sel').forEach((el) => el.classList.remove('is-sel')); };
+  const hide = () => { if (!card.hidden) Sound.play('close'); card.hidden = true; openI = -1; host.querySelectorAll('.is-sel').forEach((el) => el.classList.remove('is-sel')); };
   host.querySelectorAll('.imap-coin, .imap-hit .isl, .imap-legend .leg').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); show(+el.dataset.i); }));
   // nhấp đúp vào đảo đang mở → vào học luôn
   host.querySelectorAll('.imap-hit .isl.open').forEach((el) => el.addEventListener('dblclick', () => { location.hash = `#/bai/${states[+el.dataset.i].l.id}`; }));
@@ -136,7 +136,7 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
   // hiệu ứng mở khóa (mây tan) cho đảo vừa mở
   if (fresh.length) {
     const s = fresh[0];
-    setTimeout(() => { chime(12); onToast(`🎉 Đã mở khóa ${s.l.code}: ${tr(s.l, 'title')}! Puppy đang chờ bạn ở ${ISLANDS[s.i].label}.`); }, 900);
+    setTimeout(() => { Sound.play('unlock'); onToast(`🎉 Đã mở khóa ${s.l.code}: ${tr(s.l, 'title')}! Puppy đang chờ bạn ở ${ISLANDS[s.i].label}.`); }, 900);
     setTimeout(() => host.querySelectorAll('.imap-fog.thaw').forEach((f) => f.remove()), 3200);
   }
   return { show, hide };

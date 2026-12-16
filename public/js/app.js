@@ -14,6 +14,7 @@ import { toast } from './ptable.js';
 import * as Auth from './auth.js';
 import { viewLogin } from './login.js';
 import { mountIslandMap, isUnlocked } from './island-map.js';
+import * as Sound from './sound.js';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -64,10 +65,13 @@ function header() {
         <button data-r="ph" role="tab" aria-selected="${r === 'ph'}" class="${r === 'ph' ? 'on' : ''}">🏠<span> Phụ huynh</span></button>
       </div>
       ${r === 'hs' ? `<button class="tool me-chip" id="btnMe" title="Sao · chuỗi ngày · thành tích của học sinh"></button>` : ''}
-      <div class="acct"><span class="acct-n" id="acctName"></span><button class="acct-out" id="btnLogout" title="Đăng xuất">Đăng xuất</button></div>
+      <div class="acct"><span class="acct-n" id="acctName"></span><button class="acct-out" id="btnLogout" title="Đăng xuất" aria-label="Đăng xuất"><span class="lo-t">Đăng xuất</span><svg class="lo-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <button class="tool snd-tool" id="btnSound" aria-haspopup="dialog" title="Nhạc nền & âm thanh (không lời)">${SND_ICON}</button>
       <button class="tool" id="btnVoice" aria-haspopup="dialog" title="Ngôn ngữ, giọng, tốc độ, phụ đề"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tool-lb" id="voiceLabel"></span></button>
     </div>`;
   $('#btnVoice').onclick = toggleVoicePanel;
+  $('#btnSound').onclick = toggleSoundPanel;
+  updateSoundBtn();
   $$('.roles button').forEach((b) => (b.onclick = () => switchRole(b.dataset.r)));
   if ($('#btnMe')) $('#btnMe').onclick = toggleMePanel;
   const acc = Auth.account();
@@ -86,9 +90,12 @@ function switchRole(r) {
   try { to = sessionStorage.getItem('goc-phan-tu.last.' + r) || to; } catch {}
   location.hash = to;
 }
+let lastLevel = null;
 function updateMe() {
   const b = $('#btnMe'); if (!b || !P) return;
   const st = Store.stats(P), me = Store.student(SID);
+  if (lastLevel && lastLevel.sid === SID && lastLevel.level !== st.level && st.stars > lastLevel.stars) setTimeout(() => Sound.play('fanfare'), 500);
+  lastLevel = { sid: SID, level: st.level, stars: st.stars };
   const f = Store.focus();
   b.title = `${me?.name || 'Học sinh'} · ${st.level} · bấm để xem thành tích`;
   b.innerHTML = `<span class="me-s">⭐ ${st.stars}</span><span class="me-f">🔥 ${st.streak}</span>${f.on ? '<span class="me-focus" title="Phụ huynh đang bật Giờ học tập trung">🎯</span>' : ''}`;
@@ -153,6 +160,47 @@ function toggleVoicePanel() {
     ? 'Woof! Hi, I am *Puppy*. Today we will explore *molecules* together. Ready?'
     : 'Gâu gâu! Chào bạn, mình là *Puppy* nè. Hôm nay mình cùng nhau khám phá *phân tử* nha. Bạn sẵn sàng chưa?');
   setTimeout(() => document.addEventListener('click', function off(e) { if (!pn.contains(e.target) && !e.target.closest('#btnVoice')) { pn.remove(); document.removeEventListener('click', off); } }));
+}
+
+// ---------- nhạc nền & âm thanh (đều không lời) ----------
+const SND_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6.2l10-2.2v11.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.6" cy="17.6" r="2.6"/><circle cx="16.6" cy="15.4" r="2.6"/><path class="slash" d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function updateSoundBtn() {
+  const b = $('#btnSound'); if (!b) return;
+  const p = Sound.prefs;
+  b.classList.toggle('off', !p.music && !p.sfx);
+  b.setAttribute('aria-label', `Nhạc nền: ${p.music ? 'bật' : 'tắt'} · Âm thanh thao tác: ${p.sfx ? 'bật' : 'tắt'}`);
+}
+Sound.onChange(updateSoundBtn);
+function toggleSoundPanel() {
+  let pn = $('#soundPanel');
+  if (pn) { pn.remove(); return; }
+  const p = Sound.prefs;
+  pn = document.createElement('div');
+  pn.id = 'soundPanel'; pn.className = 'pop-panel snd-panel'; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Nhạc nền và âm thanh');
+  const seg = (k, val) => `<div class="seg" data-k="${k}"><button data-v="true" data-sfx="none" class="${val ? 'on' : ''}">Bật</button><button data-v="false" data-sfx="none" class="${!val ? 'on' : ''}">Tắt</button></div>`;
+  pn.innerHTML = `
+    <h4>🎵 Nhạc & âm thanh</h4>
+    <label>Nhạc nền nhẹ (không lời)</label>
+    <div class="snd-row">${seg('music', p.music)}<input type="range" class="snd-vol" id="sndMusicVol" min="0" max="1" step="0.05" value="${p.musicVol}" aria-label="Âm lượng nhạc nền"></div>
+    <label>Âm thanh khi bấm & làm bài</label>
+    <div class="snd-row">${seg('sfx', p.sfx)}<input type="range" class="snd-vol" id="sndSfxVol" min="0" max="1" step="0.05" value="${p.sfxVol}" aria-label="Âm lượng âm thanh thao tác"></div>
+    <div class="snd-try"><button class="btn sm" data-try="correct" data-sfx="none">✅ Đúng</button><button class="btn sm" data-try="wrong" data-sfx="none">🤔 Sai</button><button class="btn sm" data-try="fanfare" data-sfx="none">🎉 Hoàn thành</button></div>
+    <p class="tiny">Tất cả đều là nhạc không lời do trình duyệt tự tạo, không cần tải thêm. Khi Puppy nói, nhạc nền tự nhỏ lại.</p>`;
+  document.body.append(pn);
+  $$('.seg', pn).forEach((g) => g.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v === 'true';
+    Sound.setPrefs({ [g.dataset.k]: v });
+    $$('button', g).forEach((x) => x.classList.toggle('on', x === b));
+    if (g.dataset.k === 'sfx' && v) Sound.play('toggleOn');
+  }));
+  $('#sndMusicVol').oninput = (e) => Sound.setPrefs({ musicVol: +e.target.value, ...(Sound.prefs.music ? {} : { music: true }) });
+  $('#sndMusicVol').onchange = () => { $$('.seg[data-k="music"] button', pn).forEach((x) => x.classList.toggle('on', (x.dataset.v === 'true') === Sound.prefs.music)); };
+  $('#sndSfxVol').oninput = (e) => Sound.setPrefs({ sfxVol: +e.target.value });
+  $('#sndSfxVol').onchange = () => Sound.play('select');
+  $$('[data-try]', pn).forEach((b) => (b.onclick = () => Sound.play(b.dataset.try)));
+  Sound.play('open');
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!pn.isConnected) return document.removeEventListener('click', off); if (!pn.contains(e.target) && !e.target.closest('#btnSound')) { pn.remove(); document.removeEventListener('click', off); } }));
 }
 
 // ---------- phụ đề ----------
@@ -447,6 +495,7 @@ function viewLesson(id, step = 0) {
       const msg = score === l.quiz.length ? 'Tuyệt vời! Bạn đã sẵn sàng lên lớp!' : score >= l.quiz.length / 2 ? 'Khá lắm! Xem lại những câu sai và ghi thắc mắc vào sổ nhé.' : 'Không sao cả! Xem lại các bước và hỏi Puppy những chỗ chưa rõ nhé.';
       $('#result').innerHTML = `<div class="result">${PuppyMascot({ mood: score === l.quiz.length ? 'cheering' : 'happy', size: 90 })}<div><b>${score}/${l.quiz.length} câu đúng</b><p>${msg}</p></div></div>`;
       $('#submit').disabled = true;
+      Sound.play(score === l.quiz.length ? 'fanfare' : score >= l.quiz.length / 2 ? 'success' : 'soft');
       const nextL = C.lessons[C.lessons.indexOf(l) + 1];
       if (lessonPct(l) >= 100) $('#result').insertAdjacentHTML('beforeend', `<div class="unlock-note"><span>🎉 Bạn đã hoàn thành đảo ${esc(l.code)}!${nextL ? ` Đảo <b>${esc(nextL.code)}</b> đã mở khóa.` : ' Bạn đã chinh phục cả chủ đề!'}</span><a class="btn sm primary" href="#/ban-do">🗺️ Ra bản đồ →</a></div>`);
       setPuppyMood(score === l.quiz.length ? 'cheering' : score >= l.quiz.length / 2 ? 'happy' : 'thinking', 4000);
@@ -510,8 +559,9 @@ function wireCheck(root, q, key, onResult, quizMode = false) {
   $('[data-ask]', box).onclick = () => openChat({ item: q, prompt: (L() === 'en' ? 'I need help with this question: ' : 'Puppy ơi, mình chưa biết làm câu này: ') + q.q });
   $('[data-check]', box)?.addEventListener('click', () => {
     const pick = $('input:checked', box);
-    if (!pick) { $('.fb', box).textContent = 'Bạn chọn một đáp án trước nhé!'; return; }
+    if (!pick) { $('.fb', box).textContent = 'Bạn chọn một đáp án trước nhé!'; Sound.play('deny'); return; }
     const ok = +pick.value === q.answer;
+    Sound.play(ok ? 'correct' : 'wrong');
     box.classList.remove('right', 'wrong'); box.classList.add(ok ? 'right' : 'wrong');
     $('.fb', box).innerHTML = ok ? `✅ Chính xác! ${q.explain ? fmt(q.explain, true) : ''}` : '🤔 Chưa đúng rồi. Thử mở gợi ý hoặc hỏi Puppy, rồi chọn lại nhé!';
     if (ok) { setPuppyMood('cheering', 3500); puppySay(L() === 'en' ? 'Well done! Can you explain *why*?' : 'Giỏi quá! Bạn giải thích được *vì sao* không?'); }
@@ -520,9 +570,11 @@ function wireCheck(root, q, key, onResult, quizMode = false) {
 }
 
 // ---------- XƯỞNG PHÂN TỬ ----------
-let labDraw = null; // khay thay đổi (kể cả từ bảng trượt tra cứu) → vẽ lại xưởng nếu đang mở
+let labDraw = null;
+let labOk = null; // phân tử 2 nguyên tố đang cân bằng hóa trị chưa (để kêu "đúng" đúng lúc vừa cân bằng) // khay thay đổi (kể cả từ bảng trượt tra cứu) → vẽ lại xưởng nếu đang mở
 document.addEventListener('labtray', () => labDraw?.());
 function viewLab() {
+  labOk = null;
   const els = Object.keys(ELS).filter((s) => ELS[s].valence.some((v) => v > 0)).sort((a, b) => ELS[a].z - ELS[b].z);
   const tray = getTray();
   main.innerHTML = `
@@ -537,6 +589,7 @@ function viewLab() {
     const keys = trayKeys();
     const out = $('#labOut');
     if (!out) return;
+    if (keys.length !== 2) labOk = false;
     if (!keys.length) { out.innerHTML = `<div class="empty">${PuppyMascot({ mood: 'thinking', size: 100 })}<p>Khay đang trống. Thử ghép phân tử nước: 2 × H và 1 × O!</p></div>`; return; }
     const f = keys.map((k) => k + (tray[k] > 1 ? tray[k] : '')).join('');
     const M = massOf(f);
@@ -544,6 +597,8 @@ function viewLab() {
     if (keys.length === 2) {
       const [A, B] = keys; const a = ELS[A].valence, b = ELS[B].valence;
       const ok = a.some((va) => b.some((vb) => tray[A] * va === tray[B] * vb));
+      if (ok && labOk === false) setTimeout(() => Sound.play('correct'), 120); // vừa ghép được phân tử cân bằng hóa trị
+      labOk = ok;
       val = `<div class="valcheck ${ok ? 'ok' : ''}">${ok ? '⚖️ Có cách chọn hóa trị để x × a = y × b – phân tử này <b>hợp lý</b>!' : '⚖️ Chưa cân bằng hóa trị. Thử thay đổi số nguyên tử xem!'}<br><span class="tiny">Hóa trị thường gặp: ${A}: ${a.map(roman).join(', ')} · ${B}: ${b.map(roman).join(', ')}</span></div>`;
     }
     out.innerHTML = `
@@ -554,11 +609,11 @@ function viewLab() {
       <div><small>Số nguyên tử</small><b>${keys.reduce((t, k) => t + tray[k], 0)}</b></div></div>
       <p class="muted">= ${keys.map((k) => `${tray[k] > 1 ? tray[k] + ' × ' : ''}${String(ELS[k].mass).replace('.', ',')}`).join(' + ')}</p>${val}
       <button class="btn sm ghost" id="labAsk">🐶 Hỏi Puppy về phân tử này</button>`;
-    $$('[data-m]', out).forEach((b) => (b.onclick = () => removeFromTray(b.dataset.m)));
+    $$('[data-m]', out).forEach((b) => (b.onclick = () => { Sound.play('popDown'); removeFromTray(b.dataset.m); }));
     $('#labAsk').onclick = () => openChat({ prompt: `Puppy ơi, mình vừa ghép được ${f}. Phân tử này có thật không và mình nên kiểm tra điều gì?` });
   };
-  $$('.ptable button').forEach((b) => (b.onclick = () => addToTray(b.dataset.s)));
-  $('#clear').onclick = () => clearTray();
+  $$('.ptable button').forEach((b) => (b.onclick = () => { Sound.play('pop', { step: (ELS[b.dataset.s]?.z || 1) % 8 }); addToTray(b.dataset.s); }));
+  $('#clear').onclick = () => { Sound.play('toggleOff'); clearTray(); };
   labDraw = draw;
   draw();
   setPuppyContext({ lessonId: 'bai7', title: 'Xưởng phân tử' });
@@ -602,6 +657,7 @@ function showLogin() {
   document.getElementById('pup-dock')?.setAttribute('hidden', '');
   document.getElementById('pup-chat')?.remove();
   document.title = 'Đăng nhập – ' + C.site.title;
+  Sound.scene('login');
   viewLogin(main, { onLogin: afterLogin });
   window.scrollTo({ top: 0 });
 }
@@ -625,6 +681,7 @@ function route() {
   const r = role();
   loadP(); // luôn đọc dữ liệu mới nhất (giáo viên có thể vừa phản hồi, phụ huynh vừa bật chế độ…)
   if (r !== lastRole) { lastRole = r; header(); }
+  Sound.scene('site');
   $$('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.nav === (r === 'hs' ? (page === 'bai' ? 'ban-do' : page || 'home') : a || (r === 'gv' ? 'lop' : 'bao-cao'))));
   labDraw = null;
   updateBTHFab(r === 'hs' ? page : null);
@@ -639,7 +696,7 @@ function route() {
   else if (page === 'thanh-tich') viewAchievements();
   else viewHome();
   if (!b) window.scrollTo({ top: 0 });
-  $('#voicePanel')?.remove(); $('#mePanel')?.remove();
+  $('#voicePanel')?.remove(); $('#mePanel')?.remove(); $('#soundPanel')?.remove();
 }
 // Đồng bộ: thay đổi ở vai trò khác (cùng tab) hoặc ở tab trình duyệt khác → cập nhật ngay
 document.addEventListener('store', () => { updateMe(); });
@@ -658,10 +715,14 @@ document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea') || e.target.closest('#bth-drawer, #pup-chat, #voicePanel') || document.getElementById('bth-drawer')) return;
   const [, page, id, step] = location.hash.split('/');
   if (page !== 'bai') return;
-  if (e.key === 'ArrowRight') location.hash = `#/bai/${id}/${(+step || 0) + 1}`;
-  if (e.key === 'ArrowLeft' && +step > 0) location.hash = `#/bai/${id}/${+step - 1}`;
+  if (e.key === 'ArrowRight') { Sound.play('flip'); location.hash = `#/bai/${id}/${(+step || 0) + 1}`; }
+  if (e.key === 'ArrowLeft' && +step > 0) { Sound.play('flip'); location.hash = `#/bai/${id}/${+step - 1}`; }
   if (e.key.toLowerCase() === 'a') $('#play')?.click();
 });
+
+Sound.install();
+// Puppy đang nói → nhạc nền nhỏ lại
+Voice.on((type) => { if (type === 'start') Sound.duck(true); else if (type === 'end') Sound.duck(false); });
 
 (async function init() {
   try {
