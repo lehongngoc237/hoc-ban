@@ -13,6 +13,7 @@ import { viewParent } from './parent.js';
 import { toast } from './ptable.js';
 import * as Auth from './auth.js';
 import { viewLogin } from './login.js';
+import { mountIslandMap, isUnlocked } from './island-map.js';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -45,7 +46,7 @@ async function loadContent() {
 
 // ---------- thanh trên ----------
 const NAVS = {
-  hs: () => [['#/', 'home', 'Trang chủ', 'Trang chủ'], [`#/bai/${C.lessons[0].id}`, 'bai', 'Bài học', 'Bài học'], ['#/xuong', 'xuong', 'Xưởng phân tử', 'Xưởng'], ['#/bang-tuan-hoan', 'bang-tuan-hoan', 'Bảng tuần hoàn', 'BTH'], ['#/so-tay', 'so-tay', 'Sổ chuẩn bị', 'Sổ tay']],
+  hs: () => [['#/', 'home', 'Trang chủ', 'Trang chủ'], ['#/ban-do', 'ban-do', 'Bài học', 'Bài học'], ['#/xuong', 'xuong', 'Xưởng phân tử', 'Xưởng'], ['#/bang-tuan-hoan', 'bang-tuan-hoan', 'Bảng tuần hoàn', 'BTH'], ['#/so-tay', 'so-tay', 'Sổ chuẩn bị', 'Sổ tay']],
   gv: () => [['#/gv/lop', 'lop', 'Lớp học', 'Lớp'], ['#/gv/giao', 'giao', 'Giao bài & tiến độ', 'Giao bài'], ['#/gv/so', 'so', 'Sổ chuẩn bị cả lớp', 'Sổ lớp'], ['#/gv/the', 'the', 'Thẻ đăng nhập', 'Thẻ'], ['#/gv/tin', 'tin', 'Tin nhắn PH', 'Tin nhắn']],
   ph: () => [['#/ph/bao-cao', 'bao-cao', 'Báo cáo học tập', 'Báo cáo'], ['#/ph/tap-trung', 'tap-trung', 'Giờ học tập trung', 'Tập trung'], ['#/ph/tin', 'tin', 'Nhắn giáo viên', 'Nhắn GV']],
 };
@@ -187,7 +188,7 @@ function viewHome() {
       <h1>Hôm nay mình <span class="hl">chuẩn bị bài</span> gì nhỉ?</h1>
       <p class="lead">Xem bài trước ở nhà theo 3 bước – <b>Xem</b>, <b>Thử</b>, <b>Hỏi</b> – để lên lớp tự tin phát biểu.</p>
       <div class="row">
-        <a class="btn primary lg" href="#/bai/${next.id}">${lessonPct(next) ? 'Học tiếp' : 'Bắt đầu'}: ${esc(next.code)} →</a>
+        <a class="btn primary lg" href="#/ban-do">🗺️ ${lessonPct(next) ? 'Học tiếp' : 'Bắt đầu học'} trên bản đồ →</a>
         <button class="btn lg" id="heroAsk">Hỏi Puppy</button>
       </div>
     </div>
@@ -203,15 +204,7 @@ function viewHome() {
   ${gameStrip()}
 
   <div class="sec-h"><h2>${esc(C.site.topic)}</h2><span class="muted">Hoàn thành ${totalPct}%</span></div>
-  <section class="cards">
-    ${C.lessons.map((l) => `
-      <a class="card lesson-card" href="#/bai/${l.id}" style="--lc:${l.color}">
-        <div class="lc-top"><span class="code">${esc(l.code)}</span><span class="ring" style="--p:${lessonPct(l)}"><i>${lessonPct(l)}%</i></span></div>
-        <h3>${esc(tr(l, 'title'))}</h3>
-        <ul>${l.goals.slice(0, 3).map((g) => `<li>${fmt(g, true)}</li>`).join('')}</ul>
-        <div class="lc-foot"><span>⏱ ~${l.minutes || 20} phút</span><span>${l.slides.length} bước · ${l.quiz.length} câu thử sức</span></div>
-      </a>`).join('')}
-  </section>
+  <section class="home-map" id="homeMap"></section>
 
   <section class="teasers">
     <div class="card lab-teaser">
@@ -225,7 +218,41 @@ function viewHome() {
   </section>`;
   $('#heroAsk').onclick = () => openChat();
   $('#heroListen').onclick = () => Voice.speak(tr(C.site, 'welcome'));
+  islandMap($('#homeMap'));
   setPuppyContext({ lessonId: null });
+}
+
+// ---------- BẢN ĐỒ ĐẢO HỌC TẬP (trang "Bài học") ----------
+// Đảo Bài 5 mở sẵn; đảo sau mở khi đảo trước hoàn thành 100%.
+function islandMap(host, big = false) {
+  mountIslandMap(host, { lessons: C.lessons, pct: lessonPct, studentKey: SID || 'khach', fmt, tr, onToast: (t) => toast(t), big });
+}
+function viewMap() {
+  const totalPct = Math.round(C.lessons.reduce((t, l) => t + lessonPct(l), 0) / C.lessons.length);
+  main.innerHTML = `<div class="map-page">
+    <div class="map-intro"><div><p class="kicker">Bản đồ học tập</p><h1>${esc(C.site.topic)}</h1>
+      <p>Bắt đầu từ đảo <b>${esc(C.lessons[0].code)}</b>. Hoàn thành một đảo (100%) để mây tan và mở khóa đảo tiếp theo!</p></div>
+      <span class="muted">Hoàn thành ${totalPct}%</span></div>
+    <div id="bigMap"></div></div>`;
+  islandMap($('#bigMap'), true);
+  setPuppyContext({ lessonId: null });
+}
+const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.7" fill="#fff"/></svg>';
+// Mở thẳng địa chỉ của một đảo còn khóa → báo khóa, chỉ đường về đảo trước
+function viewLockedLesson(l) {
+  const prev = C.lessons[C.lessons.indexOf(l) - 1];
+  const pp = lessonPct(prev);
+  main.innerHTML = `<div class="lock-page" style="--lc:${prev.color}">
+    <span class="lp-ic">${LOCK_SVG}</span>
+    <p class="kicker">${esc(l.code)} đang bị khóa</p>
+    <h1>${esc(tr(l, 'title'))}</h1>
+    <p>Đảo này còn bị mây mù che. Hoàn thành <b>${esc(prev.code)}: ${esc(tr(prev, 'title'))}</b> để mở khóa nhé!</p>
+    <div class="bar" role="progressbar" aria-valuenow="${pp}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pp}%"></i></div>
+    <p class="muted">${esc(prev.code)} hiện đạt ${pp}% · cần xem hết các bước, trả lời đúng các câu hỏi nhanh và nộp bài Thử sức.</p>
+    <div class="row center"><a class="btn primary" href="#/bai/${prev.id}">Học tiếp ${esc(prev.code)} →</a><a class="btn" href="#/ban-do">🗺️ Về bản đồ</a></div>
+  </div>`;
+  updateBTHFab(null);
+  setPuppyContext({ lessonId: prev.id, title: prev.title });
 }
 
 // ---------- Thành tích (sao · cấp độ · chuỗi ngày · huy hiệu) ----------
@@ -319,7 +346,8 @@ function wireNotes(root, after) {
 // ---------- TRANG BÀI HỌC ----------
 function viewLesson(id, step = 0) {
   const l = C.lessons.find((x) => x.id === id);
-  if (!l) return viewHome();
+  if (!l) return viewMap();
+  if (!isUnlocked(C.lessons, lessonPct, l.id)) return viewLockedLesson(l);
   const p = lp(l.id);
   const n = l.slides.length;
   // bước: 0 = khởi động, 1..n = slide, n+1 = thử sức, n+2 = tổng kết
@@ -329,7 +357,7 @@ function viewLesson(id, step = 0) {
   main.innerHTML = `
   <div class="lesson" style="--lc:${l.color}">
     <aside class="rail">
-      <a class="back" href="#/">← Trang chủ</a>
+      <a class="back" href="#/ban-do">← Bản đồ</a>
       <p class="code">${esc(l.code)}</p><h2>${esc(tr(l, 'title'))}</h2>
       <div class="bar"><i style="width:${lessonPct(l)}%"></i></div>
       <nav>
@@ -338,7 +366,7 @@ function viewLesson(id, step = 0) {
         ${railItem(n + 1, 'Thử sức', p.quiz != null)}
         ${railItem(n + 2, 'Tổng kết & sổ tay', !!(p.understood || P.$.notes.some((x) => x.lessonId === l.id)))}
       </nav>
-      <div class="lesson-switch">${C.lessons.map((x) => `<a href="#/bai/${x.id}" class="${x.id === l.id ? 'on' : ''}" style="--lc:${x.color}">${esc(x.code)}</a>`).join('')}</div>
+      <div class="lesson-switch">${C.lessons.map((x) => { const open = isUnlocked(C.lessons, lessonPct, x.id); return `<a href="#/bai/${x.id}" class="${x.id === l.id ? 'on' : ''} ${open ? '' : 'locked'}" style="--lc:${x.color}" ${open ? '' : 'title="Đang khóa"'}>${open ? '' : '🔒 '}${esc(x.code)}</a>`; }).join('')}</div>
     </aside>
     <section class="stage" id="stage"></section>
   </div>`;
@@ -419,12 +447,18 @@ function viewLesson(id, step = 0) {
       const msg = score === l.quiz.length ? 'Tuyệt vời! Bạn đã sẵn sàng lên lớp!' : score >= l.quiz.length / 2 ? 'Khá lắm! Xem lại những câu sai và ghi thắc mắc vào sổ nhé.' : 'Không sao cả! Xem lại các bước và hỏi Puppy những chỗ chưa rõ nhé.';
       $('#result').innerHTML = `<div class="result">${PuppyMascot({ mood: score === l.quiz.length ? 'cheering' : 'happy', size: 90 })}<div><b>${score}/${l.quiz.length} câu đúng</b><p>${msg}</p></div></div>`;
       $('#submit').disabled = true;
+      const nextL = C.lessons[C.lessons.indexOf(l) + 1];
+      if (lessonPct(l) >= 100) $('#result').insertAdjacentHTML('beforeend', `<div class="unlock-note"><span>🎉 Bạn đã hoàn thành đảo ${esc(l.code)}!${nextL ? ` Đảo <b>${esc(nextL.code)}</b> đã mở khóa.` : ' Bạn đã chinh phục cả chủ đề!'}</span><a class="btn sm primary" href="#/ban-do">🗺️ Ra bản đồ →</a></div>`);
       setPuppyMood(score === l.quiz.length ? 'cheering' : score >= l.quiz.length / 2 ? 'happy' : 'thinking', 4000);
       puppySay(msg);
     };
     setPuppyContext({ lessonId: l.id, title: l.title, quizMode: true });
   } else {
-    stage.innerHTML = `<div class="slide"><p class="kicker">Tổng kết</p><h1>Mình đã chuẩn bị xong ${esc(l.code)}!</h1>
+    const nextL = C.lessons[C.lessons.indexOf(l) + 1], pctL = lessonPct(l);
+    const island = pctL >= 100
+      ? `<div class="unlock-note"><span>🎉 Hoàn thành đảo ${esc(l.code)}!${nextL ? ` Đảo <b>${esc(nextL.code)}</b> đã mở khóa.` : ' Bạn đã chinh phục cả 3 đảo của chủ đề!'}</span><a class="btn sm primary" href="#/ban-do">🗺️ Ra bản đồ →</a></div>`
+      : nextL ? `<div class="unlock-note"><span>🔒 Đảo <b>${esc(nextL.code)}</b> sẽ mở khi đảo này đạt 100% (hiện ${pctL}%). Hãy xem hết các bước, trả lời đúng các câu hỏi nhanh và nộp bài Thử sức nhé.</span><a class="btn sm" href="#/ban-do">🗺️ Xem bản đồ</a></div>` : '';
+    stage.innerHTML = `<div class="slide"><p class="kicker">Tổng kết</p><h1>Mình đã chuẩn bị xong ${esc(l.code)}!</h1>${island}
       <div class="sum-grid">
         <div class="card"><h4>📌 Ý chính cần nhớ</h4><ul>${l.slides.map((s) => `<li><b>${esc(tr(s, 'title'))}</b></li>`).join('')}</ul><p class="muted">Kết quả thử sức: ${p.quiz != null ? `<b>${p.quiz}/${l.quiz.length}</b>` : 'chưa làm'}</p></div>
         <div class="card"><h4>✍️ Sổ chuẩn bị bài</h4>
@@ -591,13 +625,14 @@ function route() {
   const r = role();
   loadP(); // luôn đọc dữ liệu mới nhất (giáo viên có thể vừa phản hồi, phụ huynh vừa bật chế độ…)
   if (r !== lastRole) { lastRole = r; header(); }
-  $$('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.nav === (r === 'hs' ? page || 'home' : a || (r === 'gv' ? 'lop' : 'bao-cao'))));
+  $$('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.nav === (r === 'hs' ? (page === 'bai' ? 'ban-do' : page || 'home') : a || (r === 'gv' ? 'lop' : 'bao-cao'))));
   labDraw = null;
   updateBTHFab(r === 'hs' ? page : null);
   document.getElementById('pup-dock')?.toggleAttribute('hidden', r !== 'hs');
   if (r === 'gv') viewTeacher(main, { C, tab: a || 'lop', arg: b });
   else if (r === 'ph') viewParent(main, { C, tab: a || 'bao-cao' });
   else if (page === 'bai') viewLesson(a, b);
+  else if (page === 'ban-do') viewMap();
   else if (page === 'xuong') viewLab();
   else if (page === 'bang-tuan-hoan') viewPeriodic(main, a);
   else if (page === 'so-tay') viewNotebook();

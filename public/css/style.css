@@ -1136,3 +1136,86 @@ body.login-mode .wrap{max-width:none;padding:0}
 .brand .logo{width:44px;height:44px;flex:none;object-fit:contain}
 .brand b{font:900 19px/1.1 var(--f-lato);color:var(--hb-blue);text-transform:uppercase;letter-spacing:.02em}
 .logo-s{width:28px!important;height:28px!important;background:none!important;object-fit:contain}
+
+/* ================= BẢN ĐỒ ĐẢO HỌC TẬP (Chủ đề 2) ================= */
+.imap{display:flex;flex-direction:column;gap:12px}
+.imap-stage{position:relative;width:100%;aspect-ratio:2000/1125;border-radius:26px;overflow:hidden;background:#3aa6d8;box-shadow:0 22px 46px -20px rgba(16,40,90,.55),inset 0 0 0 1px rgba(255,255,255,.4);isolation:isolate}
+.imap-bg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.imap-fog{position:absolute;z-index:2;pointer-events:none;user-select:none}
+.imap-fog.thaw{animation:imapThaw 2.6s cubic-bezier(.4,0,.2,1) .5s forwards}
+@keyframes imapThaw{0%{opacity:1;transform:scale(1);filter:blur(0)}35%{opacity:.85;transform:scale(1.02)}100%{opacity:0;transform:scale(1.12);filter:blur(10px)}}
+.imap-hit{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+.imap-hit .isl{fill:rgba(255,248,214,0);stroke:rgba(255,224,120,0);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:fill .2s,stroke .2s}
+.imap-hit .isl.open:hover,.imap-hit .isl.open.is-sel{fill:rgba(255,248,214,.16);stroke:rgba(255,214,90,.95);stroke-dasharray:10 7;animation:imapDash 1.2s linear infinite}
+.imap-hit .isl.locked{cursor:not-allowed}
+.imap-hit .isl.locked:hover,.imap-hit .isl.locked.is-sel{fill:rgba(15,23,42,.12);stroke:rgba(255,255,255,.55);stroke-dasharray:6 6}
+@keyframes imapDash{to{stroke-dashoffset:-34}}
+.imap-coin{position:absolute;z-index:5;width:5.4%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.imap-coin:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.imap-coin .halo{position:absolute;inset:-14%;border-radius:50%;border:3px solid rgba(255,255,255,0);transition:.2s}
+.imap-coin:hover .halo,.imap-coin.is-sel .halo{border-color:rgba(255,255,255,.9)}
+.imap-coin.current .halo{border-color:#ffe36e;box-shadow:0 0 0 0 rgba(255,227,110,.75);animation:imapPulse 1.8s ease-out infinite}
+@keyframes imapPulse{0%{box-shadow:0 0 0 0 rgba(255,227,110,.75)}100%{box-shadow:0 0 0 18px rgba(255,227,110,0)}}
+.imap-coin .b{position:absolute;right:-38%;top:-34%;display:grid;place-items:center;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.3);font-family:var(--f-head)}
+.imap-coin .b svg{width:62%;height:62%}
+.imap-coin .b.ok{width:58%;height:58%;background:#16a34a;color:#fff;border:2px solid #fff}
+.imap-coin .b.lk{width:62%;height:62%;background:#1e293b;color:#fcd34d;border:2px solid #fff}
+.imap-coin .b.pr{--p:0;width:70%;height:70%;background:conic-gradient(#2347C5 calc(var(--p)*1%),#e2e8f0 0);padding:3px}
+.imap-coin .b.pr i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;font:800 clamp(8px,.85vw,11px) var(--f-head);font-style:normal;color:#1e293b}
+.imap-coin.locked.shake .b.lk{animation:imapShake .5s}
+@keyframes imapShake{20%,60%{transform:rotate(-14deg)}40%,80%{transform:rotate(14deg)}}
+.imap-coin.fresh .b{animation:imapPop .7s cubic-bezier(.3,1.6,.5,1) 1.6s both}
+@keyframes imapPop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.imap-tag{position:absolute;z-index:4;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:rgba(15,23,42,.82);color:#fff;border-radius:999px;padding:4px 11px 4px 8px;font:800 clamp(10px,1vw,13px) var(--f-body);box-shadow:0 4px 10px rgba(0,0,0,.25);pointer-events:none}
+.imap-tag svg{width:1.2em;height:1.2em;color:#fcd34d}
+.imap-pup{position:absolute;z-index:6;width:7.2%;pointer-events:none;animation:imapBob 2.4s ease-in-out infinite}
+.imap-pup .pm{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.imap-pup .say{position:absolute;left:62%;top:-6%;white-space:nowrap;background:#fff;color:#1e293b;border-radius:12px 12px 12px 3px;padding:3px 9px;font:800 clamp(9px,.95vw,13px) var(--f-body);box-shadow:0 4px 10px rgba(0,0,0,.2)}
+@keyframes imapBob{50%{transform:translateY(-6%)}}
+.imap-card{position:absolute;z-index:8;left:var(--x);width:min(340px,42%);transform:translateX(-50%);background:rgba(255,253,247,.98);color:var(--ink);border-radius:20px;border-top:6px solid var(--lc);padding:14px 16px 16px;box-shadow:0 22px 44px -12px rgba(15,23,42,.55);animation:imapCard .22s ease}
+.imap-card.up{bottom:calc(100% - var(--y) + 5.5%)}
+.imap-card.side{left:calc(var(--x) + 6%);top:var(--y);transform:translateY(-50%);animation:imapCardSide .22s ease}
+@keyframes imapCardSide{from{opacity:0;transform:translateY(-50%) translateX(-8px)}}
+.imap-card[hidden]{display:none}
+@keyframes imapCard{from{opacity:0;transform:translateX(-50%) translateY(8px)}}
+.imap-card .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border:0;border-radius:50%;background:var(--paper-2);cursor:pointer;color:var(--ink-2)}
+.imap-card .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:34px}
+.imap-card .code{font:800 13px var(--f-body);color:var(--lc);background:none;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.imap-card .lockic{width:30px;height:30px;border-radius:50%;background:#1e293b;color:#fcd34d;display:grid;place-items:center}.imap-card .lockic svg{width:18px}
+.imap-card h3{margin:6px 0 4px;font:800 19px/1.25 var(--f-head)}
+.imap-card ul{margin:4px 0;padding-left:18px;color:var(--ink-2);font-size:14px}
+.imap-card .meta{margin:6px 0 10px;font-size:13px;color:var(--ink-2)}
+.imap-card .btn{width:100%;justify-content:center}
+.imap-card .why{display:flex;gap:8px;align-items:flex-start;margin:4px 0 10px;padding:9px 11px;border-radius:12px;background:#f1f5f9;font-size:14px;color:#334155}
+.imap-card .why svg{width:18px;flex:none;color:#b45309;margin-top:1px}
+.imap-card.locked{border-top-color:#64748b}
+.imap-legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.imap-legend .leg{flex:1;min-width:210px;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:8px 12px;cursor:pointer;color:var(--ink);transition:.15s}
+.imap-legend .leg:hover,.imap-legend .leg.is-sel{border-color:var(--lc);box-shadow:0 6px 16px -8px rgba(30,40,70,.35)}
+.imap-legend .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:#fff;font:800 16px var(--f-head)}
+.imap-legend .n svg{width:18px;height:18px}
+.imap-legend .leg.locked .n{background:#1e293b;color:#fcd34d}
+.imap-legend .leg.done .n{background:#16a34a}
+.imap-legend .t{flex:1;min-width:0}.imap-legend .t b{display:block;font:800 14.5px var(--f-head)}
+.imap-legend .t small{display:block;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imap-legend .p{font:800 14px var(--f-head);color:var(--lc)}.imap-legend .leg.locked .p{color:#64748b;font-size:12.5px}
+.imap-legend .tot{font-size:14px;color:var(--ink-2)}
+.map-page .map-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:22px 0 14px}
+.map-page .map-intro h1{margin:0}
+.map-page .map-intro p{margin:4px 0 0;color:var(--ink-2)}
+.lock-page{max-width:640px;margin:40px auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lock-page .lp-ic{width:84px;height:84px;border-radius:50%;background:#1e293b;color:#fcd34d;display:grid;place-items:center;box-shadow:0 12px 26px -10px rgba(15,23,42,.6)}
+.lock-page .lp-ic svg{width:44px}
+.lock-page h1{margin:4px 0 0}
+.lock-page .bar{width:min(360px,100%);height:12px;border-radius:999px;background:#EFE7DA;overflow:hidden}.lock-page .bar i{display:block;height:100%;background:var(--lc)}
+.unlock-note{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(90deg,#FFF6D8,#E8F7EE);border:1.5px solid #F2D37A;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-weight:700}
+.lesson-switch a.locked{opacity:.55}
+@media (max-width: 760px){
+  .imap-stage{border-radius:18px}
+  .imap-card{position:relative;left:auto;top:auto;bottom:auto;width:auto;transform:none;margin-top:0;animation:none}
+  .imap-card.up,.imap-card.side{top:auto;bottom:auto;left:auto;transform:none}
+  .imap-tag{display:none}
+  .imap-pup .say{display:none}
+  .imap-coin{width:8%}
+  .imap-coin .b.pr i{font-size:7px}
+}

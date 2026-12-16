@@ -144,6 +144,8 @@ public/js/speech-text.js  lập ngữ điệu, đọc công thức, sinh SSML
 public/js/puppy-mascot.js  linh vật Puppy (SVG, 3 biểu cảm)
 public/js/puppy.js     nút trợ lý & khung hỏi đáp
 public/js/login.js     màn mở đầu (nhà – hòm thư – lá thư) và đăng nhập · public/js/auth.js tài khoản
+public/js/island-map.js  bản đồ đảo học tập (mở khóa đảo theo tiến độ)
+public/img/map/        ảnh bản đồ đảo + lớp mây mù cho đảo khóa
 public/img/intro/      ảnh của màn mở đầu và logo Học Bàn (cắt từ file thiết kế)
 public/fonts/          phông Lato 2.015 (giấy phép SIL OFL 1.1, xem OFL.txt)
 public/js/hint-engine.js  bộ gợi ý ngoại tuyến
@@ -301,3 +303,26 @@ Muốn dùng thật, cần:
   - `thinking`: nghiêng đầu, mắt liếc lên, lông mày nhướng, bong bóng "?". Tự bật khi học sinh mở gợi ý.
   - `cheering`: tai dựng nhẹ, mắt cười cong, sao lấp lánh, đuôi vẫy nhanh. Tự bật khi trả lời đúng.
 - **Chuyển động:** nhấp nháy mắt, nhún nhẹ, đuôi vẫy, miệng mấp máy khi đọc, nhún và chớp mắt khi di chuột vào nút trợ lý. Tất cả tắt khi máy bật "giảm chuyển động".
+
+## 11. Bản đồ đảo học tập (Chủ đề 2)
+
+Mục **Bài học** trên thanh menu, nút **"🗺️ Bắt đầu học trên bản đồ"** ở trang chủ, và khu "Chủ đề 2" ở trang chủ đều mở **bản đồ đảo** thay cho ba thẻ bài cũ. Ảnh bản đồ là của giáo viên (`public/img/map/ban-do.webp`, kèm bản 1200 px cho điện thoại).
+
+**Luật mở đảo:**
+- **Đảo Bài 5** (đảo Phòng thí nghiệm) mở sẵn.
+- **Đảo Bài 6** (đảo Pha lê) chỉ mở khi Bài 5 đạt **100%**. **Đảo Bài 7** (đảo Cân hóa trị) chỉ mở khi Bài 6 đạt 100%.
+- 100% nghĩa là đã xem hết các bước, trả lời đúng mọi câu hỏi nhanh và đã nộp bài Thử sức (cách tính `lessonPct` trong `store.js`).
+
+**Trên bản đồ:**
+- Đảo đang khóa bị **mây mù** phủ (ảnh `dao-bai6-khoa.webp`, `dao-bai7-khoa.webp`), có **ổ khóa** trên đồng xu số và nhãn "Hoàn thành Bài … để mở".
+- Đảo đang mở có vòng % tiến độ. Đảo đã xong có dấu ✓. **Puppy** đứng ở đảo đang học, kèm câu "Học ở đây nè!".
+- Bấm vào đảo, đồng xu số hoặc chip bên dưới bản đồ sẽ hiện **thẻ thông tin**: mục tiêu bài, thời gian, số bước, nút "Vào đảo học / Học tiếp / Ôn lại". Đảo khóa thì thẻ cho biết cần hoàn thành bài nào (kèm % hiện tại) và nút "Tới Bài …". Nhấp đúp vào đảo đang mở để vào học ngay.
+- Lần đầu ra bản đồ sau khi một đảo vừa mở: **mây tan dần**, ổ khóa bật ra, có tiếng "ting" và lời chúc "🎉 Đã mở khóa…". Hiệu ứng chỉ chạy một lần cho mỗi học sinh.
+- Điện thoại: thẻ thông tin hiện ngay dưới bản đồ.
+
+**Ở trong bài:**
+- Nút "← Bản đồ" thay cho "← Trang chủ". Các nút chuyển bài có 🔒 cho bài còn khóa.
+- Mở thẳng địa chỉ của bài còn khóa (ví dụ `#/bai/bai6`) sẽ hiện trang **"Bài 6 đang bị khóa"**, kèm thanh tiến độ của bài trước và nút "Học tiếp Bài 5" / "Về bản đồ".
+- Trang **Tổng kết** và kết quả **Thử sức** báo đảo tiếp theo đã mở, hoặc còn thiếu bao nhiêu %.
+
+**Vị trí các đảo:** đo theo % kích thước ảnh, gồm đường viền từng đảo và tọa độ đồng xu, khai báo ở đầu `public/js/island-map.js`. Nếu thay ảnh bản đồ khác thì chỉnh các tọa độ này.
