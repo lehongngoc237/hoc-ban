@@ -1,7 +1,7 @@
 # Học Bàn: chuẩn bị bài ở nhà cùng Puppy
 
 > **Học trước ở nhà – Lên lớp cùng Bàn.** *Học không khó – Có Puppy lo.*
-> (Tên cũ của dự án là "Góc Phân Tử". Thư mục và khóa lưu trữ `goc-phan-tu.*` vẫn giữ nguyên để không mất dữ liệu đã lưu.)
+> (Tên cũ của dự án là "Góc Phân Tử". Các khóa lưu trữ trên trình duyệt `goc-phan-tu.*` vẫn giữ nguyên để không mất dữ liệu đã lưu.)
 
 Kho tư liệu tự học **trước khi lên lớp** cho chủ đề *Phân tử – Liên kết hóa học* (KHTN 7, bộ Kết nối tri thức: Bài 5, 6, 7).
 Trợ lý là **Puppy**, một chú cún trắng tai nâu đeo khăn xanh biển. Puppy **chỉ gợi ý** để học sinh tự nghĩ, không đưa đáp án.
@@ -19,10 +19,14 @@ Trợ lý là **Puppy**, một chú cún trắng tai nâu đeo khăn xanh biển
 
 ## 2. Chạy thử
 
-Cần cài Node.js 18 trở lên.
+Cần cài Node.js 18 trở lên. Mã nguồn: https://github.com/lehongngoc237/hoc-ban
 
 ```bash
-cd puppy-phan-tu
+git clone https://github.com/lehongngoc237/hoc-ban.git
+```
+
+```bash
+cd hoc-ban
 ```
 
 ```bash
