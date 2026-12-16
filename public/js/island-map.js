@@ -3,9 +3,11 @@
 //  • Đảo đang khóa: phủ mây mù + ổ khóa; khi vừa mở khóa → mây tan, ổ khóa bật ra (một lần).
 //  • Bấm đảo (hoặc đồng xu số / chip bên dưới) → thẻ thông tin bài + nút "Vào đảo học".
 //  • Puppy đứng ở đảo đang học.
+//  • Bản đồ "sống" (thuyền, khói, thác, chim, cá, lấp lánh): xem island-ambient.js.
 // Tọa độ tính theo % của ảnh bản đồ 2000 × 1125 (đo trên ảnh gốc), nên khớp ở mọi cỡ màn hình.
 import { PuppyMascot } from './puppy-mascot.js';
 import { chime } from './chime.js';
+import { ambientBelow, ambientAbove, startAmbient } from './island-ambient.js';
 
 const H = 56.25; // chiều cao ảnh theo đơn vị % chiều rộng (1125 / 2000 × 100)
 const ISLANDS = [
@@ -63,9 +65,11 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
     <div class="imap-stage" id="imapStage">
       <img class="imap-bg" src="img/map/ban-do.webp" srcset="img/map/ban-do-1200.webp 1200w, img/map/ban-do.webp 2000w" sizes="(max-width: 760px) 100vw, 1180px"
         width="2000" height="1125" alt="Bản đồ Chủ đề 2: ba hòn đảo Bài 5, Bài 6, Bài 7 nối với nhau bằng đường mòn và cầu đá">
+      ${ambientBelow()}
       ${states.map((s) => { const isl = ISLANDS[s.i]; if (!isl.fog || (s.unlocked && !fresh.includes(s))) return '';
         const [x, y, w, h] = isl.fog.box;
         return `<img class="imap-fog ${fresh.includes(s) ? 'thaw' : ''}" data-i="${s.i}" src="${isl.fog.src}" alt="" aria-hidden="true" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">`; }).join('')}
+      ${ambientAbove()}
       <svg class="imap-hit" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">
         ${states.map((s) => `<polygon class="isl ${s.unlocked ? 'open' : 'locked'}" data-i="${s.i}" points="${pts(ISLANDS[s.i].poly)}"/>`).join('')}
       </svg>
@@ -125,6 +129,9 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
   host.querySelectorAll('.imap-hit .isl.open').forEach((el) => el.addEventListener('dblclick', () => { location.hash = `#/bai/${states[+el.dataset.i].l.id}`; }));
   host.querySelector('#imapStage').addEventListener('click', (e) => { if (!card.contains(e.target)) hide(); });
   host.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) { hide(); e.stopPropagation(); } });
+
+  // bản đồ "sống": thuyền, khói, thác nước, cá nhảy… (tự dừng khi khuất màn hình)
+  startAmbient(host.querySelector('#imapStage'));
 
   // hiệu ứng mở khóa (mây tan) cho đảo vừa mở
   if (fresh.length) {

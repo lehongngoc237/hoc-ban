@@ -145,7 +145,8 @@ public/js/puppy-mascot.js  linh vật Puppy (SVG, 3 biểu cảm)
 public/js/puppy.js     nút trợ lý & khung hỏi đáp
 public/js/login.js     màn mở đầu (nhà – hòm thư – lá thư) và đăng nhập · public/js/auth.js tài khoản
 public/js/island-map.js  bản đồ đảo học tập (mở khóa đảo theo tiến độ)
-public/img/map/        ảnh bản đồ đảo + lớp mây mù cho đảo khóa
+public/js/island-ambient.js  bản đồ "sống": thuyền, khói, thác nước, chim, cá, lấp lánh
+public/img/map/        ảnh bản đồ đảo, lớp mây mù cho đảo khóa, 2 ảnh thuyền, mặt nạ bảng tên
 public/img/intro/      ảnh của màn mở đầu và logo Học Bàn (cắt từ file thiết kế)
 public/fonts/          phông Lato 2.015 (giấy phép SIL OFL 1.1, xem OFL.txt)
 public/js/hint-engine.js  bộ gợi ý ngoại tuyến
@@ -326,3 +327,13 @@ Mục **Bài học** trên thanh menu, nút **"🗺️ Bắt đầu học trên 
 - Trang **Tổng kết** và kết quả **Thử sức** báo đảo tiếp theo đã mở, hoặc còn thiếu bao nhiêu %.
 
 **Vị trí các đảo:** đo theo % kích thước ảnh, gồm đường viền từng đảo và tọa độ đồng xu, khai báo ở đầu `public/js/island-map.js`. Nếu thay ảnh bản đồ khác thì chỉnh các tọa độ này.
+
+**Bản đồ sống** (`public/js/island-ambient.js`): để bản đồ trông sinh động, hút mắt học sinh hơn:
+- **3 con thuyền** đi chậm theo dòng nước: một thuyền vòng quanh vùng biển phía nam, một thuyền trong eo biển giữa Đảo 6 và Đảo 7, một thuyền nhỏ quanh hòn đảo dừa gần phòng thí nghiệm. Thuyền tự quay đầu ở khúc ngoặt, nhấp nhô theo sóng, có gợn sóng loang sau đuôi và nhỏ đi khi ở xa. Hai thuyền vẽ sẵn trong ảnh gốc đã được tách ra thành `thuyen-a.webp`, `thuyen-b.webp` và xóa khỏi nền.
+- **Khói** trắng bốc nhẹ và bay lệch theo gió từ bình cầu và ống đồng của phòng thí nghiệm (Đảo 5); khói tím từ bình trên tháp đồng hồ (Đảo 7).
+- **Thác nước** chảy (2 thác ở Đảo 5, 1 thác ở Đảo 7), vòi phun phân tử nước, bụi nước ở chân thác, vòng sóng lan trên hồ.
+- **Bọt khí** sủi trong bình và ống nghiệm; **electron** bay quanh mái vòm và nguyên tử, ion (+)(−) phát sáng ở Đảo 6.
+- Mặt biển **lấp lánh** và có gợn sóng nhỏ, **cá** thỉnh thoảng nhảy khỏi mặt nước, **hải âu** bay ngang trời, vệt sáng lướt qua bảng tên, mây mù trên đảo khóa khẽ "thở".
+- Đảo đang khóa vẫn có hoạt động nhưng chỉ thấp thoáng sau mây mù; khi mở khóa thì hiện rõ.
+- Hiệu ứng chỉ dùng transform/opacity nên chạy trên GPU, và tự tạm dừng khi bản đồ khuất màn hình. Máy bật **"Giảm chuyển động"** thì bản đồ đứng yên (thuyền nằm ở chỗ cũ). Trên điện thoại bớt một số hiệu ứng phụ.
+- Muốn đổi đường đi của thuyền hay vị trí khói, thác: sửa các mảng `BOATS`, `SMOKE`, `FALLS`… ở đầu file. Tọa độ tính theo % ảnh bản đồ, giống `island-map.js`.
