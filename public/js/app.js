@@ -113,7 +113,7 @@ function toggleMePanel() {
 }
 function updateVoiceLabel() {
   const s = Voice.settings;
-  $('#voiceLabel').textContent = `${s.lang === 'vi' ? 'VI' : 'EN'} · ${s.gender === 'nu' ? 'Nữ' : 'Nam'} · ${s.rate}×`;
+  $('#voiceLabel').textContent = `${s.lang === 'vi' ? 'VI' : 'EN'} · ${s.gender === 'nu' ? 'Nữ' : 'Nam'} · ${(Voice.STYLES[s.style] || Voice.STYLES.cute).label.split(' ')[0]} · ${s.rate}×`;
 }
 
 // ---------- bảng giọng nói ----------
@@ -130,6 +130,7 @@ function toggleVoicePanel() {
     <h4>Giọng của Puppy</h4>
     <label>Ngôn ngữ giảng</label>${seg('lang', [['vi', '🇻🇳 Tiếng Việt'], ['en', '🇬🇧 English']], s.lang)}
     <label>Giọng</label>${seg('gender', [['nu', 'Puppy nữ'], ['nam', 'Puppy nam']], s.gender)}
+    <label>Chất giọng</label>${seg('style', Object.entries(Voice.STYLES).map(([k, v]) => [k, v.label]), s.style || 'cute')}
     <label>Tốc độ</label>${seg('rate', [[0.8, '0.8×'], [0.9, '0.9×'], [1, '1×'], [1.1, '1.1×'], [1.25, '1.25×']], s.rate)}
     <label>Phụ đề</label>${seg('subs', [[true, 'Bật'], [false, 'Tắt']], s.subs)}
     ${CONFIG.tts ? `<label>Bộ máy giọng</label>${seg('engine', [['auto', 'Giọng tự nhiên (máy chủ)'], ['browser', 'Giọng của trình duyệt']], s.engine)}` : ''}
@@ -147,7 +148,9 @@ function toggleVoicePanel() {
     updateVoiceLabel(); rep();
     if (g.dataset.k === 'lang') route();
   }));
-  $('#btnTest').onclick = () => Voice.speak(L() === 'en' ? C.site.welcome_en || C.site.welcome : C.site.welcome);
+  $('#btnTest').onclick = () => Voice.speak(L() === 'en'
+    ? 'Woof! Hi, I am *Puppy*. Today we will explore *molecules* together. Ready?'
+    : 'Gâu gâu! Chào bạn, mình là *Puppy* nè. Hôm nay mình cùng nhau khám phá *phân tử* nha. Bạn sẵn sàng chưa?');
   setTimeout(() => document.addEventListener('click', function off(e) { if (!pn.contains(e.target) && !e.target.closest('#btnVoice')) { pn.remove(); document.removeEventListener('click', off); } }));
 }
 

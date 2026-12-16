@@ -164,7 +164,9 @@ async function tts(req, res) {
   const voice = VOICES[lang][gender];
   // Một câu mỗi lần: cắt sạch khoảng lặng đầu/cuối để trình duyệt ghép các câu khít, đều nhịp;
   // ý chính đọc chậm hơn một chút, không đổi cao độ (giữ đúng thanh điệu tiếng Việt, giọng mềm).
-  const ssml = scriptToSSML(text, { voice, lang, rate: rate * (lang === 'vi' ? 0.94 : 0.93), style: STYLE[lang] });
+  // Chất giọng Puppy: Đáng yêu (mặc định) · Nhẹ nhàng · Tự nhiên — cao độ nâng đều cả câu, tốc độ chậm hơn chút
+  const VS = { cute: { rate: 0.92, pitch: 1.08 }, soft: { rate: 0.88, pitch: 1.03 }, natural: { rate: 0.94, pitch: 1 } }[b.style] || { rate: 0.92, pitch: 1.08 };
+  const ssml = scriptToSSML(text, { voice, lang, rate: rate * VS.rate, pitch: VS.pitch, style: STYLE[lang] });
   const hash = crypto.createHash('sha1').update(ssml).digest('hex');
   const cacheDir = path.join(DATA, 'tts-cache');
   const file = path.join(cacheDir, hash + '.mp3');

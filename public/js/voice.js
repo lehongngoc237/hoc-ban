@@ -7,7 +7,7 @@
 //  - nghỉ ngắn, đều, đặt ở ranh giới nghĩa; sau câu hỏi chừa chút thời gian cho HS nghĩ;
 //  - nhấn ý chính bằng nhịp lấy hơi trước nó + đọc chậm hơn một chút, KHÔNG đẩy cao độ
 //    (tiếng Việt có thanh điệu: đổi cao độ làm méo thanh và làm giọng gắt);
-//  - giữ cao độ tự nhiên của giọng, không rung ngẫu nhiên.
+//  - cao độ đều cho cả câu theo "chất giọng" (Đáng yêu / Nhẹ nhàng / Tự nhiên), không rung ngẫu nhiên.
 import { plan } from './speech-text.js';
 
 const LS_KEY = 'goc-phan-tu.voice';
@@ -15,14 +15,23 @@ const FEMALE = /hoaimy|hoài\s*my|female|woman|\bnữ\b|samantha|jenny|aria|\bav
 const MALE = /namminh|nam\s*minh|\bmale\b|\bman\b|daniel|\bguy\b|davis|andrew|brian|christopher|\beric\b|roger|steffan|ryan|thomas|\balex\b|aaron|arthur|oliver|matthew|joey|justin|george|david|\bmark\b|james|english male/i;
 // giọng "đồ chơi" của Apple (robot, hát, thì thầm…) — không bao giờ chọn
 const NOVELTY = /bad news|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|bahh|albert|\bfred\b|junior|ralph|kathy|grandma|grandpa|rocko|shelley|sandy|\bflo\b|eddy|\breed\b/i;
-// tốc độ nền: chậm hơn nói chuyện một chút, như cô giáo giảng cho cả lớp nghe rõ
-const BASE_RATE = { vi: 0.93, en: 0.92 };
+// CHẤT GIỌNG của Puppy. Cao độ được nâng ĐỀU cho cả câu (giống một người có giọng cao hơn), nên
+// đường nét thanh điệu tiếng Việt giữ nguyên; chỉ nâng vừa phải vì nâng quá cao giọng Apple/Google bị méo.
+//   cute    — Đáng yêu: giọng trẻ, trong, tươi; nói chậm và êm (mặc định)
+//   soft    — Nhẹ nhàng: gần giọng thật, chậm và dịu hơn nữa
+//   natural — Tự nhiên: giữ nguyên giọng của máy
+export const STYLES = {
+  cute:    { label: '🐶 Đáng yêu', rate: 0.9,  pitch: { nu: 1.12, nam: 1.08, namFromNu: 0.96, nuFromNam: 1.3 }, server: { rate: 0.92, pitch: 1.08 } },
+  soft:    { label: '🌙 Nhẹ nhàng', rate: 0.86, pitch: { nu: 1.05, nam: 1.0,  namFromNu: 0.9,  nuFromNam: 1.22 }, server: { rate: 0.88, pitch: 1.03 } },
+  natural: { label: '🙂 Tự nhiên', rate: 0.93, pitch: { nu: 1,    nam: 1,    namFromNu: 0.86, nuFromNam: 1.14 }, server: { rate: 0.94, pitch: 1 } },
+};
+const styleOf = () => STYLES[settings.style] || STYLES.cute;
 
 const listeners = new Set();
 const emit = (type, data) => listeners.forEach((f) => f(type, data));
 
 export const settings = Object.assign(
-  { lang: 'vi', gender: 'nu', rate: 1, subs: true, engine: 'auto' },
+  { lang: 'vi', gender: 'nu', rate: 1, subs: true, engine: 'auto', style: 'cute' },
   JSON.parse(localStorage.getItem(LS_KEY) || '{}')
 );
 export function saveSettings(patch) {
@@ -65,7 +74,7 @@ export function voiceReport() {
   if (engineInUse() === 'server') return { ok: true, text: 'Giọng thần kinh (máy chủ) – tự nhiên nhất' };
   const { voice, genderMatch } = pickVoice();
   if (!voice) return { ok: false, text: settings.lang === 'vi' ? 'Máy chưa có giọng tiếng Việt. Hãy dùng Microsoft Edge hoặc Chrome.' : 'No English voice found on this device.' };
-  return { ok: genderMatch, text: voice.name + (genderMatch ? '' : ' · máy không có giọng ' + (settings.gender === 'nam' ? 'nam' : 'nữ') + ', Puppy chỉnh cao độ nhẹ để gần giống') };
+  return { ok: genderMatch, text: voice.name + ' · ' + styleOf().label.replace(/^\S+\s/, '') + (genderMatch ? '' : ' · máy không có giọng ' + (settings.gender === 'nam' ? 'nam' : 'nữ') + ', Puppy chỉnh cao độ nhẹ để gần giống') };
 }
 
 // ---------- phát ----------
@@ -98,9 +107,10 @@ function speakSentence(s, voice, rate, pitch, lang, onPos) {
 
 async function playBrowser(sentences, t, lang) {
   const { voice, genderMatch } = pickVoice(lang);
-  // Giữ cao độ tự nhiên của giọng cho mềm. Chỉ khi máy thiếu giọng nam/nữ mới chỉnh nhẹ để gần giống.
-  const pitch = genderMatch ? 1 : settings.gender === 'nam' ? 0.86 : 1.14;
-  const baseRate = curRate * BASE_RATE[lang];
+  // Cao độ cố định cho cả lượt đọc (theo chất giọng đã chọn) → không làm méo thanh điệu; không rung ngẫu nhiên.
+  const st = styleOf();
+  const pitch = genderMatch ? st.pitch[settings.gender] : settings.gender === 'nam' ? st.pitch.namFromNu : st.pitch.nuFromNam;
+  const baseRate = curRate * st.rate * (lang === 'en' ? 0.99 : 1);
   // Lượt đọc đầu tiên phải gọi NGAY trong lần bấm (iPhone chặn lời đọc không xuất phát từ thao tác của người dùng)
   for (let si = 0; si < sentences.length; si++) {
     const s = sentences[si];
@@ -119,11 +129,11 @@ async function playBrowser(sentences, t, lang) {
 // ---------- giọng máy chủ: tải trước câu kế tiếp, ghép khít theo khoảng nghỉ đã định ----------
 const audioCache = new Map();
 function fetchSentenceAudio(raw, lang) {
-  const key = [raw, lang, settings.gender, curRate].join('|');
+  const key = [raw, lang, settings.gender, settings.style, curRate].join('|');
   if (!audioCache.has(key)) {
     audioCache.set(key, fetch('/api/tts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: raw, lang, gender: settings.gender, rate: curRate }),
+      body: JSON.stringify({ text: raw, lang, gender: settings.gender, rate: curRate, style: settings.style }),
     }).then((r) => { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); }).then((b) => URL.createObjectURL(b))
       .catch((e) => { audioCache.delete(key); throw e; }));
   }

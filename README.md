@@ -82,7 +82,13 @@ Cách đọc được thiết kế theo nghiên cứu về giọng giảng và n
 1. **Mỗi câu đọc một lượt, không cắt vụn.** Trình duyệt cần 0,2–0,6 giây để "khởi động" mỗi lượt đọc (nhất là trên iPhone). Bản cũ cắt một câu thành 4–5 mẩu nên giọng bị ngắt quãng lâu. Bản mới để máy đọc tự xử lí dấu phẩy và ngữ điệu trong câu, nên liền mạch. Câu rất ngắn ("Đúng rồi!") được đọc liền với câu sau. Câu quá dài được chia ở dấu phẩy gần giữa (Chrome cắt lời đọc dài quá khoảng 15 giây).
 2. **Ngắt nghỉ ngắn, đúng ranh giới nghĩa.** Nghỉ ở cuối câu, khi chuyển ý (`||`) và sau câu hỏi (chờ học sinh nghĩ). Không nghỉ lắt nhắt giữa cụm từ.
 3. **Nhấn ý chính bằng nhịp và độ dài, không đẩy cao độ.** Tiếng Việt có thanh điệu: nâng/hạ cao độ nhân tạo làm méo thanh và làm giọng gắt. Puppy dừng một nhịp ngắn trước ý chính (như "…gọi là, *phân tử*") và đọc câu chứa ý chính chậm hơn khoảng 5%.
-4. **Giọng mềm:** tốc độ nền chậm hơn nói chuyện một chút (0,93), giữ cao độ tự nhiên của giọng, bỏ rung ngẫu nhiên.
+4. **Chất giọng** (bảng giọng › Chất giọng), cao độ nâng **đều cho cả câu** nên đường nét thanh điệu giữ nguyên:
+   - 🐶 **Đáng yêu** (mặc định): cao độ ×1,12, tốc độ 0,9. Giọng trẻ, trong, nói chậm và êm.
+   - 🌙 **Nhẹ nhàng**: cao độ ×1,05, tốc độ 0,86. Dịu và chậm hơn nữa.
+   - 🙂 **Tự nhiên**: giữ nguyên giọng của máy, tốc độ 0,93.
+
+   Không nâng cao hơn nữa vì giọng của Apple/Google sẽ méo. "Puppy nam" trên máy chỉ có giọng nữ (iPhone) được hạ nhẹ thành giọng trẻ con. Bỏ hẳn rung cao độ ngẫu nhiên.
+   Giới hạn: giọng trình duyệt chỉ đổi được cao độ và tốc độ, **không đổi được chất giọng gốc** (iPhone chỉ có giọng Linh). Muốn Puppy có giọng nhân vật thật sự đáng yêu như nhau trên mọi máy, cần tạo sẵn âm thanh bằng giọng AI (Google Chirp 3 HD, ElevenLabs hoặc Vbee) rồi phát file. Tổng lời giảng và gợi ý chỉ khoảng 18.000 kí tự.
 5. **Chọn giọng tốt nhất trên máy:** ưu tiên giọng thần kinh (Edge "Online (Natural)") và giọng "Nâng cao/Enhanced" (iPhone, Mac); không bao giờ chọn các giọng "đồ chơi" của Apple (robot, hát, thì thầm).
 6. **Phụ đề theo lời:** ý chính in đậm màu vàng; trên trình duyệt báo được vị trí đang đọc, phụ đề sáng dần theo lời.
 

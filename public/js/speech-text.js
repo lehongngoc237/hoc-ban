@@ -238,12 +238,13 @@ const pct = (x) => { const v = Math.round((x - 1) * 100); return `${v >= 0 ? '+'
 
 // Một câu: phần thường đọc ở tốc độ câu, ý chính chậm thêm ~10%. Không đổi cao độ
 // (giọng thần kinh chỉ đổi cao độ được ở mức cả câu, và đổi cao độ làm méo thanh điệu tiếng Việt).
-export function sentenceSSML(sen, rate = 1) {
+export function sentenceSSML(sen, rate = 1, pitch = 1) {
   let x = '', at = 0;
+  const p = pitch !== 1 ? ` pitch="${pct(pitch)}"` : ''; // cùng một cao độ cho cả câu (chất giọng), không đổi theo từ
   for (const c of sen.chunks) {
     if (c.from > at) x += esc(sen.say.slice(at, c.from));
     const r = rate * sen.rate * (c.emph ? 0.92 : 1);
-    x += `<prosody rate="${pct(r)}">${esc(sen.say.slice(c.from, c.to))}</prosody>`;
+    x += `<prosody rate="${pct(r)}"${p}>${esc(sen.say.slice(c.from, c.to))}</prosody>`;
     at = c.to;
   }
   if (at < sen.say.length) x += esc(sen.say.slice(at));
@@ -251,10 +252,10 @@ export function sentenceSSML(sen, rate = 1) {
 }
 
 // Cả văn bản (thường là một câu mỗi lần gọi): cắt khoảng lặng đầu/cuối để ghép các câu khít, đều nhịp
-export function scriptToSSML(text, { voice, lang = 'vi', rate = 1, style = '' }) {
+export function scriptToSSML(text, { voice, lang = 'vi', rate = 1, pitch = 1, style = '' }) {
   const sentences = plan(text, lang);
   const xmlLang = lang === 'vi' ? 'vi-VN' : 'en-US';
-  const body = sentences.map((s) => sentenceSSML(s, rate)).join(' ');
+  const body = sentences.map((s) => sentenceSSML(s, rate, pitch)).join(' ');
   const inner = style ? `<mstts:express-as style="${style}" styledegree="0.9">${body}</mstts:express-as>` : body;
   return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${xmlLang}"><voice name="${voice}">` +
     '<mstts:silence type="Leading-exact" value="0ms"/><mstts:silence type="Tailing-exact" value="0ms"/><mstts:silence type="Sentenceboundary-exact" value="320ms"/>' +
