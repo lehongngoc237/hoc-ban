@@ -1,12 +1,12 @@
 // modal.js — hộp thoại dùng chung (Trò chơi, Mô phỏng liên kết, Chia sẻ). Đóng bằng ✕, Esc hoặc bấm ra ngoài.
 import * as Voice from './voice.js';
-export function openModal({ title, sub = '', wide = false, build }) {
+export function openModal({ title, sub = '', wide = false, icon = '', iconCls = '', build }) {
   document.querySelector('.modal')?.remove();
   const prev = document.activeElement;
   const m = document.createElement('div');
   m.className = 'modal';
   m.innerHTML = `<div class="modal-box ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="mdT">
-    <header><div><h3 id="mdT">${title}</h3>${sub ? `<p class="tiny">${sub}</p>` : ''}</div><button class="x" aria-label="Đóng">✕</button></header>
+    <header>${icon ? `<span class="md-ic ${iconCls}">${icon}</span>` : ''}<div class="md-t"><h3 id="mdT">${title}</h3>${sub ? `<p class="tiny">${sub}</p>` : ''}</div><button class="x" aria-label="Đóng">✕</button></header>
     <div class="modal-body"></div></div>`;
   document.body.append(m);
   document.body.classList.add('modal-open');

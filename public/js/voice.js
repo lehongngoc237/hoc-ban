@@ -25,7 +25,8 @@ export const STYLES = {
   soft:    { label: '🌙 Nhẹ nhàng', rate: 0.86, pitch: { nu: 1.05, nam: 1.0,  namFromNu: 0.9,  nuFromNam: 1.22 }, server: { rate: 0.88, pitch: 1.03 } },
   natural: { label: '🙂 Tự nhiên', rate: 0.93, pitch: { nu: 1,    nam: 1,    namFromNu: 0.86, nuFromNam: 1.14 }, server: { rate: 0.94, pitch: 1 } },
 };
-const styleOf = () => STYLES[settings.style] || STYLES.cute;
+let curStyle = null; // chất giọng riêng cho một lần đọc (VD: phát âm tên IUPAC ở Bảng tuần hoàn dùng giọng tự nhiên)
+const styleOf = () => STYLES[curStyle || settings.style] || STYLES.cute;
 
 const listeners = new Set();
 const emit = (type, data) => listeners.forEach((f) => f(type, data));
@@ -129,11 +130,12 @@ async function playBrowser(sentences, t, lang) {
 // ---------- giọng máy chủ: tải trước câu kế tiếp, ghép khít theo khoảng nghỉ đã định ----------
 const audioCache = new Map();
 function fetchSentenceAudio(raw, lang) {
-  const key = [raw, lang, settings.gender, settings.style, curRate].join('|');
+  const style = curStyle || settings.style;
+  const key = [raw, lang, settings.gender, style, curRate].join('|');
   if (!audioCache.has(key)) {
     audioCache.set(key, fetch('/api/tts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: raw, lang, gender: settings.gender, rate: curRate, style: settings.style }),
+      body: JSON.stringify({ text: raw, lang, gender: settings.gender, rate: curRate, style }),
     }).then((r) => { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); }).then((b) => URL.createObjectURL(b))
       .catch((e) => { audioCache.delete(key); throw e; }));
   }
@@ -165,10 +167,11 @@ async function playServer(sentences, t, lang) {
   return true;
 }
 
-export async function speak(script, { lang = settings.lang, rate } = {}) {
+export async function speak(script, { lang = settings.lang, rate, style } = {}) {
   stop();
   const t = ++token;
   curRate = rate ? settings.rate * rate : settings.rate;
+  curStyle = STYLES[style] ? style : null;
   const sentences = plan(script, lang);
   if (!sentences.length) return true;
   emit('start', { sentences });

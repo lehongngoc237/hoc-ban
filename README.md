@@ -148,20 +148,46 @@ public/js/visuals.js   hình minh họa động
 
 Tiến độ, điểm thử sức và sổ ghi chép được lưu ngay trên máy học sinh (localStorage), nên tài khoản chỉ dùng để biết vở nào là của ai, không cần mật khẩu.
 
-## 8. Bảng tuần hoàn 20 nguyên tố (tích hợp từ công cụ của giáo viên)
+## 8. Bảng tuần hoàn 20 nguyên tố (dựng lại đúng công cụ của giáo viên)
 
-Mã gốc lấy từ trang Google Sites "Bảng tuần hoàn 20 nguyên tố hóa học". Mã được chuyển thành các mô-đun của trang, không dùng iframe trỏ ra ngoài.
-Màu và phông chữ được đổi theo giao diện của trang. Tailwind, Font Awesome và Tone.js trong bản gốc không còn cần nữa.
+Mã gốc lấy từ trang Google Sites "Bảng tuần hoàn 20 nguyên tố hóa học". Mã được chuyển thành các mô-đun của trang, không dùng iframe trỏ ra ngoài. Tailwind, Font Awesome và Tone.js trong bản gốc không còn cần nữa; các biểu tượng được vẽ lại bằng SVG.
 
-- **Trang `#/bang-tuan-hoan`** (mục "Bảng tuần hoàn" trên thanh điều hướng) gồm:
-  - ô nguyên tố lớn có chú thích (số hiệu, kí hiệu, tên, khối lượng nguyên tử);
-  - phát âm IUPAC bằng giọng Puppy: chuẩn, chậm 0.6× và đánh vần kí hiệu; kèm phiên âm IPA và cách đọc gợi ý tiếng Việt;
-  - mẹo ghi nhớ và mô hình Bohr có các lớp electron quay;
-  - lọc theo 5 nhóm màu, tìm kiếm, tô màu theo số e lớp ngoài cùng hoặc xu hướng liên kết;
-  - nút "Đọc 1 → 20", câu thơ thuộc thứ tự, bảng tra phiên âm nhanh;
-  - **Góc trò chơi**: Đố phát âm, Thẻ ghi nhớ, Căn phòng khám phá 14 đồ vật;
-  - **Mô phỏng liên kết** kéo-thả: H₂, H₂O, NH₃, CH₄, NaCl, MgO, LiF;
-  - **Chia sẻ**: sao chép liên kết và tóm tắt.
+**Giữ đúng bản gốc:**
+- **Dữ liệu:** `public/js/ptable-data.js` lấy nguyên văn 20 nguyên tố của bản gốc: tên IUPAC, tên cũ, khối lượng (`35.5`), phiên âm IPA, cách đọc gợi ý, hóa trị thường gặp (ví dụ N: "III, II, IV...", Cl: "I, III, V, VII"), câu "Ứng dụng & Ghi nhớ".
+- **Màu 5 nhóm như bản gốc:**
+  - Phi kim `#72d5ff`
+  - Kim loại kiềm `#ff8a93`
+  - Kim loại kiềm thổ `#f3a833`
+  - Nhóm B, Al, Si `#9be564`
+  - Khí hiếm `#c87df2`
+- **Bố cục, chữ, cách hoạt động:**
+  - Ô nguyên tố lớn có 4 chú thích chỉ đúng vào số hiệu, kí hiệu, tên, khối lượng.
+  - Khung "Phiên âm Tiếng Anh" có các nút Phát âm chuẩn (1x), Đọc chậm (0.6x), Đánh vần Ký hiệu.
+  - "Ứng dụng & Ghi nhớ" kèm lớp electron và hóa trị.
+  - Mô hình Bohr: hạt nhân đỏ, electron xanh, các lớp quay.
+  - Lọc màu, tìm kiếm, "Đọc 1 → 20".
+  - Lưới có tiêu đề nhóm và chu kỳ màu navy.
+  - Mẹo thuộc thứ tự tô ba màu; nút Nguyên tố trước/sau (không tự đọc, như bản gốc).
+  - Bảng tra cứu nhanh phiên âm 4 cột.
+- **Phát âm:** tên IUPAC được đọc bằng giọng tiếng Anh tự nhiên, không dùng chất giọng "Đáng yêu" của Puppy, với tốc độ như bản gốc (0,9 / chậm 0,55 / đánh vần 0,85).
+- **Góc Trò Chơi Hóa Học:**
+  - Đố vui nghe nhìn (Điểm số, Chuỗi đúng).
+  - Lật thẻ 3D: mặt trước màu nhóm, mặt sau phiên âm.
+  - Căn phòng kì diệu 14 đồ vật, hiện trọn căn phòng không bị cắt.
+- **Mô phỏng liên kết** kéo-thả H₂, H₂O, NH₃, CH₄, NaCl, MgO, LiF:
+  - Hạt nhân đỏ, cặp electron dùng chung, thông báo "Unstable…" / "Stable…".
+  - Giải thích và công thức phân tử.
+  - Sửa thêm một lỗi của bản gốc: dòng "Lực hút tĩnh điện…" từng đè lên nhãn ion, nay đặt dưới vòng elip.
+- **Chia sẻ:** liên kết tới nguyên tố và "Thẻ tóm tắt kiến thức" đúng mẫu bản gốc.
+
+**Hài hòa với Học Bàn:**
+- Toàn bộ công cụ nằm trong một khung navy, cùng màu phong bì ở màn mở đầu.
+- Nút chính màu xanh Học Bàn `#2347C5`, nút Trò chơi màu vàng Học Bàn `#F2B226`.
+- Phông chữ Lexend/Nunito của trang.
+
+**Thêm cho Học Bàn:**
+- Nút "Thêm vào Xưởng phân tử" và "Hỏi Puppy".
+- Tô màu theo số e lớp ngoài cùng hoặc xu hướng liên kết. Mặc định là màu nhóm của bản gốc.
 - **Nút nổi "Tra cứu BTH"** nằm ngay trên Puppy, chỉ hiện trong Bài 5, 6, 7 và Xưởng phân tử. Nút mở bảng trượt từ cạnh phải:
   - tra nhanh Kí hiệu, Tên IUPAC, KLNT (amu), số e lớp ngoài cùng, hóa trị thường gặp;
   - gợi ý nguyên tố thường tạo liên kết ion hay cộng hóa trị, và gợi ý theo cặp với nguyên tố đang có trong khay Xưởng;

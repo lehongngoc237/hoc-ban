@@ -242,34 +242,38 @@ export const BOND_EXAMPLES = {
 
         
 import { chime } from './chime.js';
-import * as Voice from './voice.js';
 
-const C = { nuc: '#0F4E9C', nucRing: '#BFE0FB', shell: '#8792A6', inner: '#6B7A92', e: '#1769C8', pair: '#FF8A5B', pairBg: '#FFEDE4', metal: '#E0663A', metalSoft: '#FFEDE4', non: '#1769C8', nonSoft: '#E4F0FD', ink: '#1D2433', ink2: '#55607A', sun: '#FFC93C' };
-const FORMULA_SPOKEN = { H2: 'H two', H2O: 'H two O', NH3: 'N H three', CH4: 'C H four', NaCl: 'sodium chloride', MgO: 'magnesium oxide', LiF: 'lithium fluoride' };
+// Màu đúng như bản gốc: hạt nhân đỏ, electron xanh, cặp e dùng chung trong viền xanh nhạt; ion: kim loại đỏ hồng, phi kim xanh
+const C = { nuc: '#ef4444', nucRing: '#fecaca', outer: '#334155', inner: '#64748b', eIn: '#2563eb', ePair: '#1d4ed8', eFree: '#3b82f6', pairBg: '#bae6fd', pairLine: '#0284c7',
+  metal: '#e11d48', metalE: '#f43f5e', non: '#0284c7', nonE: '#2563eb', got: '#e11d48', metalSoft: '#ffe4e6', metalInk: '#be123c', nonSoft: '#e0f2fe', nonInk: '#0369a1',
+  aura: '#fef08a', auraLine: '#f59e0b', auraInk: '#d97706', label: '#475569', label2: '#334155' };
+const GUIDE = {
+  covalent: 'Kéo (hoặc chạm vào) các nguyên tử xung quanh lại gần nguyên tử trung tâm để bắt cặp electron dùng chung.',
+  ionic: 'Kéo (hoặc chạm vào) nguyên tử kim loại và phi kim lại gần nhau để nhường - nhận electron tạo ion trái dấu.',
+};
 
-export function mountBondSim(host) {
+export function mountBondSim(host, { IC = {} } = {}) {
   let type = 'covalent', index = 2, st = null, drag = null, off = { x: 0, y: 0 }, downPos = null, moved = 0, timer = null;
-  host.innerHTML = `
-    <div class="bs-top"><div class="seg" id="bsType"><button data-t="covalent">Liên kết cộng hóa trị</button><button data-t="ionic">Liên kết ion</button></div>
-      <div class="row"><button class="btn sm" id="bsAuto">✨ Tự động ghép</button><button class="btn sm" id="bsReset">↻ Làm lại</button></div></div>
-    <p class="tiny" id="bsGuide"></p>
-    <div class="bs-mols" id="bsMols"></div>
-    <p class="bs-status" id="bsStatus" role="status"></p>
-    <div class="bs-stage"><svg id="bsSvg" viewBox="0 0 860 360" role="application" aria-label="Khung mô phỏng: kéo các nguyên tử lại gần nhau"></svg></div>
-    <div class="bs-explain"><div><b>Giải thích cơ chế liên kết</b><p id="bsExplain"></p></div><div class="bs-formula"><small>Công thức</small><b id="bsFormula"></b></div></div>`;
+  host.innerHTML = `<div class="bs">
+    <div class="bs-tabs" id="bsType"><button type="button" data-t="covalent"><span aria-hidden="true">🔗</span><span>Liên kết cộng hóa trị</span></button><button type="button" data-t="ionic"><span aria-hidden="true">🧲</span><span>Liên kết ion</span></button></div>
+    <div class="bs-guide"><span class="bs-badge" id="bsBadge"></span><span class="g" id="bsGuide"></span>
+      <div class="acts"><button type="button" class="b-blue" id="bsAuto"><span aria-hidden="true">🪄</span> Tự động ghép</button><button type="button" class="b-gray" id="bsReset"><span aria-hidden="true">↺</span> Làm lại</button></div></div>
+    <div class="bs-stage"><div class="bs-status-wrap"><span class="bs-status" id="bsStatus" role="status"></span></div>
+      <svg id="bsSvg" viewBox="0 0 860 360" role="application" aria-label="Khung mô phỏng: kéo các nguyên tử lại gần nhau"></svg>
+      <div class="bs-foot"><div class="bs-mols" id="bsMols"></div><span class="hint">${IC.hand || '👆'} Kéo thả hoặc chạm vào nguyên tử để tạo liên kết</span></div></div>
+    <div class="bs-explain"><div><b>${IC.info || 'ⓘ'} <span>Giải thích cơ chế liên kết:</span></b><p id="bsExplain"></p></div><div class="bs-formula"><small>Công thức phân tử</small><b id="bsFormula"></b></div></div></div>`;
   const $ = (q) => host.querySelector(q);
   const svg = $('#bsSvg');
 
   const setType = (t) => {
-    type = t; index = t === 'covalent' ? 2 : 0;
+    type = t; index = t === 'covalent' ? 2 : 0; // như bản gốc: mở đầu bằng NH₃ và NaCl
     host.querySelectorAll('#bsType button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
-    $('#bsGuide').textContent = t === 'covalent'
-      ? 'Kéo (hoặc chạm vào) các nguyên tử H xung quanh lại gần nguyên tử trung tâm để bắt cặp electron dùng chung.'
-      : 'Kéo (hoặc chạm vào) nguyên tử kim loại và phi kim lại gần nhau để quan sát nhường – nhận electron, tạo ion trái dấu.';
+    const badge = $('#bsBadge'); badge.textContent = t === 'covalent' ? 'Liên kết cộng hóa trị' : 'Liên kết ion'; badge.dataset.t = t;
+    $('#bsGuide').textContent = GUIDE[t];
     load(index);
   };
   const mols = () => {
-    $('#bsMols').innerHTML = BOND_EXAMPLES[type].map((m, i) => `<button class="${i === index ? 'on' : ''}" data-i="${i}">${m.label}</button>`).join('');
+    $('#bsMols').innerHTML = BOND_EXAMPLES[type].map((m, i) => `<button type="button" class="${i === index ? 'on' : ''}" data-i="${i}"><i></i><span>${m.label}</span></button>`).join('');
     host.querySelectorAll('#bsMols button').forEach((b) => (b.onclick = () => load(+b.dataset.i)));
   };
   const fitMobile = () => {
@@ -293,26 +297,26 @@ export function mountBondSim(host) {
   const status = (ok) => {
     const b = $('#bsStatus');
     b.classList.toggle('ok', ok);
-    b.textContent = ok ? `✅ ${st.stableTitle}` : 'Chưa bền vững – hãy kéo các nguyên tử lại gần nhau';
+    b.textContent = ok ? st.stableTitle : 'Unstable (Chưa bền vững - Hãy kéo các nguyên tử lại gần nhau)';
   };
-  const done = () => { status(true); chime(8); Voice.speak(`${FORMULA_SPOKEN[st.id] || st.id}.`, { lang: 'en' }); };
+  const done = (z) => { status(true); chime(z); };
 
-  // ---------- vẽ ----------
-  const dot = (x, y, r, fill, extra = '') => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" ${extra}/>`;
+  // ---------- vẽ (giống hệt bản gốc) ----------
+  const dot = (x, y, r, fill, extra = '') => `<circle cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${r}" fill="${fill}" ${extra}/>`;
   function drawCovalent() {
     let h = '';
     const center = st.atoms[0];
     st.atoms.forEach((a) => {
       h += `<g class="${a.fixed ? '' : 'bs-drag'}">`;
-      if (!a.fixed) h += `<circle cx="${a.x}" cy="${a.y}" r="${a.outerRadius + 28}" fill="#fff" fill-opacity=".001"/>`;
-      h += `<circle cx="${a.x}" cy="${a.y}" r="${a.outerRadius}" fill="#fff" fill-opacity=".55" stroke="${C.shell}" stroke-width="2" stroke-dasharray="5 4"/>`;
+      if (!a.fixed) h += `<circle cx="${a.x}" cy="${a.y}" r="${a.outerRadius + 28}" fill="#ffffff" fill-opacity="0.001"/>`;
+      h += `<circle cx="${a.x}" cy="${a.y}" r="${a.outerRadius}" fill="#ffffff" fill-opacity="0.05" stroke="${C.outer}" stroke-width="2"/>`;
       (a.innerShells || []).forEach((sh) => {
-        h += `<circle cx="${a.x}" cy="${a.y}" r="${sh.r}" fill="none" stroke="${C.shell}" stroke-width="1.4"/>`;
-        sh.angles.forEach((d) => { const r = (d * Math.PI) / 180; h += dot(a.x + sh.r * Math.cos(r), a.y + sh.r * Math.sin(r), 6.5, C.inner); });
+        h += `<circle cx="${a.x}" cy="${a.y}" r="${sh.r}" fill="none" stroke="${C.inner}" stroke-width="1.5"/>`;
+        sh.angles.forEach((d) => { const r = (d * Math.PI) / 180; h += dot(a.x + sh.r * Math.cos(r), a.y + sh.r * Math.sin(r), 6.5, C.eIn); });
       });
-      (a.lonePairs || []).forEach((d) => [d - 7, d + 7].forEach((dd) => { const r = (dd * Math.PI) / 180; h += dot(a.x + a.outerRadius * Math.cos(r), a.y + a.outerRadius * Math.sin(r), 7, C.e); }));
+      (a.lonePairs || []).forEach((d) => [d - 7, d + 7].forEach((dd) => { const r = (dd * Math.PI) / 180; h += dot(a.x + a.outerRadius * Math.cos(r), a.y + a.outerRadius * Math.sin(r), 7, C.ePair); }));
       const nr = a.z === 1 ? 20 : 23;
-      h += `<circle cx="${a.x}" cy="${a.y}" r="${nr}" fill="${C.nuc}" stroke="${C.nucRing}" stroke-width="3"/><text x="${a.x}" y="${a.y + 5}" text-anchor="middle" class="bs-nuc">+${a.z}</text><text x="${a.x}" y="${a.y - nr - 7}" text-anchor="middle" class="bs-sym">${a.symbol}</text></g>`;
+      h += `<circle cx="${a.x}" cy="${a.y}" r="${nr}" fill="${C.nuc}" stroke="${C.nucRing}" stroke-width="2"/><text x="${a.x}" y="${a.y + 5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">+${a.z}</text><text x="${a.x}" y="${a.y - nr - 6}" text-anchor="middle" fill="${C.label}" font-size="12" font-weight="800">${a.symbol}</text></g>`;
     });
     center.slots.forEach((slot) => {
       const rad = (slot.angle * Math.PI) / 180;
@@ -321,14 +325,14 @@ export function mountBondSim(host) {
         const mx = (center.x + p.x) / 2 + (center.outerRadius - p.outerRadius) * 0.35 * Math.cos(rad);
         const my = (center.y + p.y) / 2 + (center.outerRadius - p.outerRadius) * 0.35 * Math.sin(rad);
         const px = -Math.sin(rad) * 8, py = Math.cos(rad) * 8;
-        h += `<ellipse cx="${mx}" cy="${my}" rx="${Math.abs(px) + 11}" ry="${Math.abs(py) + 11}" fill="${C.pairBg}" stroke="${C.pair}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
-        h += dot(mx + px, my + py, 7, C.pair) + dot(mx - px, my - py, 7, C.pair);
-      } else h += dot(center.x + center.outerRadius * Math.cos(rad), center.y + center.outerRadius * Math.sin(rad), 7, C.e);
+        h += `<ellipse cx="${mx}" cy="${my}" rx="${Math.abs(px) + 10}" ry="${Math.abs(py) + 10}" fill="${C.pairBg}" fill-opacity="0.55" stroke="${C.pairLine}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+        h += dot(mx + px, my + py, 7, C.ePair) + dot(mx - px, my - py, 7, C.ePair);
+      } else h += dot(center.x + center.outerRadius * Math.cos(rad), center.y + center.outerRadius * Math.sin(rad), 7, C.eFree);
     });
     st.atoms.slice(1).forEach((a) => {
       if (center.slots.some((s) => s.pairedWith === a.id)) return;
       const ang = Math.atan2(center.y - a.y, center.x - a.x);
-      h += dot(a.x + a.outerRadius * Math.cos(ang), a.y + a.outerRadius * Math.sin(ang), 7, C.e);
+      h += dot(a.x + a.outerRadius * Math.cos(ang), a.y + a.outerRadius * Math.sin(ang), 7, C.eFree);
     });
     svg.innerHTML = h;
   }
@@ -337,29 +341,29 @@ export function mountBondSim(host) {
     const { metal, nonmetal, transferred } = st;
     if (transferred) {
       const mx = (metal.x + nonmetal.x) / 2, my = (metal.y + nonmetal.y) / 2;
-      h += `<ellipse cx="${mx}" cy="${my}" rx="195" ry="122" fill="${C.sun}" fill-opacity=".14" stroke="${C.sun}" stroke-width="2" stroke-dasharray="6 4"/><text x="${mx}" y="${my - 140}" text-anchor="middle" class="bs-note">⚡ Lực hút giữa 2 ion trái dấu (${metal.chargeLabel} và ${nonmetal.chargeLabel})</text>`;
+      h += `<ellipse cx="${mx}" cy="${my}" rx="195" ry="122" fill="${C.aura}" fill-opacity="0.2" stroke="${C.auraLine}" stroke-width="2" stroke-dasharray="6 4"/><text x="${mx}" y="${my + 142}" text-anchor="middle" fill="${C.auraInk}" font-size="12" font-weight="800">⚡ Lực hút tĩnh điện giữa 2 ion trái dấu (${metal.chargeLabel} và ${nonmetal.chargeLabel})</text>`;
     }
     const atom = (a, role) => {
       const sh = transferred ? a.shellsAfter : a.shellsBefore;
-      const col = role === 'metal' ? C.metal : C.non;
+      const ring = role === 'metal' ? C.metal : C.non;
       h += `<g class="bs-drag">`;
       sh.forEach((s, si) => {
-        h += `<circle cx="${a.x}" cy="${a.y}" r="${s.r}" fill="#fff" fill-opacity=".35" stroke="${col}" stroke-width="1.8" stroke-dasharray="${si === sh.length - 1 ? '0' : '4 4'}"/>`;
+        h += `<circle cx="${a.x}" cy="${a.y}" r="${s.r}" fill="#ffffff" fill-opacity="0.01" stroke="${ring}" stroke-width="1.8"/>`;
         for (let i = 0; i < s.count; i++) {
           const r = (2 * Math.PI * i) / s.count - Math.PI / 2;
-          const fresh = transferred && role === 'nonmetal' && si === sh.length - 1 && i >= s.count - (a.z === 8 ? 2 : 1);
-          h += dot(a.x + s.r * Math.cos(r), a.y + s.r * Math.sin(r), 6.5, fresh ? C.pair : si === sh.length - 1 ? col : C.inner, 'stroke="#fff" stroke-width="1"');
+          const got = transferred && role === 'nonmetal' && si === sh.length - 1 && i >= s.count - (a.z === 8 ? 2 : 1);
+          h += dot(a.x + s.r * Math.cos(r), a.y + s.r * Math.sin(r), 6.5, got ? C.got : role === 'metal' ? C.metalE : C.nonE, 'stroke="#ffffff" stroke-width="1"');
         }
       });
-      h += `<circle cx="${a.x}" cy="${a.y}" r="23" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${a.x}" y="${a.y + 5}" text-anchor="middle" class="bs-nuc">+${a.z}</text>`;
+      h += `<circle cx="${a.x}" cy="${a.y}" r="23" fill="${ring}" stroke="#ffffff" stroke-width="2"/><text x="${a.x}" y="${a.y + 5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">+${a.z}</text>`;
       const top = a.y - sh.at(-1).r - 14;
       h += transferred
-        ? `<rect x="${a.x - 30}" y="${top - 17}" width="60" height="25" rx="9" fill="${role === 'metal' ? C.metalSoft : C.nonSoft}" stroke="${col}" stroke-width="1.5"/><text x="${a.x}" y="${top + 1}" text-anchor="middle" class="bs-ion" fill="${col}">${a.chargeLabel}</text>`
-        : `<text x="${a.x}" y="${top}" text-anchor="middle" class="bs-sym">Nguyên tử ${a.symbol}</text>`;
+        ? `<rect x="${a.x - 28}" y="${top - 16}" width="56" height="24" rx="8" fill="${role === 'metal' ? C.metalSoft : C.nonSoft}" stroke="${role === 'metal' ? C.metalInk : C.nonInk}" stroke-width="1.5"/><text x="${a.x}" y="${top}" text-anchor="middle" fill="${role === 'metal' ? C.metalInk : C.nonInk}" font-size="14" font-weight="900">${a.chargeLabel}</text>`
+        : `<text x="${a.x}" y="${top}" text-anchor="middle" fill="${C.label2}" font-size="13" font-weight="800">Nguyên tử ${a.symbol}</text>`;
       h += `</g>`;
     };
     atom(metal, 'metal'); atom(nonmetal, 'nonmetal');
-    if (st.fly) h += `${dot(st.fly.x, st.fly.y, 9, C.pair, `stroke="${C.sun}" stroke-width="3"`)}<text x="${st.fly.x}" y="${st.fly.y - 15}" text-anchor="middle" class="bs-note">e⁻ nhường sang ${nonmetal.symbol}</text>`;
+    if (st.fly) h += `${dot(st.fly.x, st.fly.y, 9, C.metalE, `stroke="${C.aura}" stroke-width="3"`)}<text x="${st.fly.x}" y="${st.fly.y - 14}" text-anchor="middle" fill="${C.metal}" font-size="12" font-weight="900">e⁻ nhường sang ${nonmetal.symbol}</text>`;
     svg.innerHTML = h;
   }
   const draw = () => (type === 'covalent' ? drawCovalent() : drawIonic());
@@ -370,7 +374,7 @@ export function mountBondSim(host) {
     const c = st.atoms[0], r = (slot.angle * Math.PI) / 180;
     a.x = c.x + a.bondCenterDist * Math.cos(r); a.y = c.y + a.bondCenterDist * Math.sin(r);
     slot.pairedWith = a.id; chime(c.z);
-    if (c.slots.every((s) => s.pairedWith)) done(); else status(false);
+    if (c.slots.every((s) => s.pairedWith)) done(c.z); else status(false);
   };
   const snap = (a) => {
     const c = st.atoms[0];
@@ -394,7 +398,7 @@ export function mountBondSim(host) {
         clearInterval(timer);
         st.fly = null; st.transferred = true; st.transferring = false;
         metal.x = 348; metal.y = 180; nonmetal.x = 512; nonmetal.y = 180;
-        done(); draw();
+        done(metal.z); draw();
       }
     }, 25);
   };

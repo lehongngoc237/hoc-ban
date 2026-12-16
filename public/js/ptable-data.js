@@ -1,38 +1,58 @@
-// ptable-data.js — dữ liệu 20 nguyên tố đầu (chuyển từ "Bảng tuần hoàn 20 nguyên tố hóa học" của giáo viên)
-// + quy tắc gợi ý liên kết cho KHTN 7 (Kết nối tri thức).
-// en: tên IUPAC · ipa: phiên âm · viP: cách đọc gợi ý cho HS · vnOld: tên Việt hóa cũ · vi: tên tiếng Việt quen dùng
-// cat: 5 nhóm màu như bảng gốc · type: 'kl' kim loại · 'pk' phi kim · 'kh' khí hiếm (dùng cho gợi ý liên kết)
-// color: màu "quả cầu" nguyên tử trong Xưởng phân tử & hình minh họa (giữ như cũ)
+// ptable-data.js — dữ liệu 20 nguyên tố đầu, lấy NGUYÊN VĂN từ "Bảng tuần hoàn 20 nguyên tố hóa học" của giáo viên
+// (tên IUPAC, tên cũ, khối lượng, phiên âm, cách đọc gợi ý, hóa trị thường gặp, câu "Ứng dụng & Ghi nhớ", màu 5 nhóm).
+// Trường thêm cho Học Bàn: vi (tên tiếng Việt quen dùng, để tìm kiếm) · type: 'kl' kim loại · 'pk' phi kim · 'kh' khí hiếm
+// (dùng cho gợi ý liên kết) · val: hóa trị dạng số (dùng trong Xưởng phân tử) · color: màu "quả cầu" nguyên tử trong Xưởng.
 
+// Màu 5 nhóm đúng như bản gốc (tham khảo sơ đồ bài giảng Hóa học). Chữ trên ô màu luôn là slate-900.
 export const CATS = {
-  nonmetal:         { name: 'Phi kim',            hint: 'H, C, N, O, F, P, S, Cl', bg: '#BFE0FB', ink: '#0F4E9C' },
-  alkali:           { name: 'Kim loại kiềm',      hint: 'IA',                      bg: '#FFC9B8', ink: '#A33A12' },
-  'alkaline-earth': { name: 'Kim loại kiềm thổ',  hint: 'IIA',                     bg: '#FFE08A', ink: '#8A5A00' },
-  'metalloid-metal':{ name: 'Nhóm B, Al, Si',     hint: 'IIIA – IVA',              bg: '#BDEBD5', ink: '#0E6B4D' },
-  'noble-gas':      { name: 'Khí hiếm',           hint: 'VIIIA',                   bg: '#DDCDF7', ink: '#5B3AA0' },
+  alkali:           { name: 'Kim loại kiềm',     label: 'Kim loại kiềm (IA)',               bg: '#ff8a93', dot: '#9f1239', ink: '#0f172a' },
+  'alkaline-earth': { name: 'Kim loại kiềm thổ', label: 'Kim loại kiềm thổ (IIA)',          bg: '#f3a833', dot: '#78350f', ink: '#0f172a' },
+  'metalloid-metal':{ name: 'Nhóm B, Al, Si',    label: 'Nhóm B, Al, Si',                   bg: '#9be564', dot: '#365314', ink: '#0f172a' },
+  nonmetal:         { name: 'Phi kim',           label: 'Phi kim (H, C, N, O, F, P, S, Cl)', bg: '#72d5ff', dot: '#0c4a6e', ink: '#0f172a' },
+  'noble-gas':      { name: 'Khí hiếm',          label: 'Khí hiếm (VIIIA)',                 bg: '#c87df2', dot: '#581c87', ink: '#0f172a' },
 };
 
 export const PT = [
-  { s: 'H',  z: 1,  en: 'Hydrogen',   vnOld: 'Hiđrô',     vi: 'hydrogen',   m: 1,    cat: 'nonmetal',        catName: 'Phi kim',           type: 'pk', p: 1, g: 1, val: [1],       ipa: '/ˈhaɪ.drə.dʒən/',   viP: 'HAI-đrơ-dần',  color: '#FFFFFF', fact: 'Nguyên tố nhẹ nhất và phổ biến nhất vũ trụ, tạo nên nước (H₂O) và nhiên liệu sạch.' },
-  { s: 'He', z: 2,  en: 'Helium',     vnOld: 'Hêli',      vi: 'helium',     m: 4,    cat: 'noble-gas',       catName: 'Khí hiếm',          type: 'kh', p: 1, g: 8, val: [],        ipa: '/ˈhiː.li.əm/',      viP: 'HI-li-ầm',     color: '#D9F5FF', fact: 'Khí hiếm nhẹ, không cháy, thường dùng để bơm khinh khí cầu và bóng bay an toàn.' },
-  { s: 'Li', z: 3,  en: 'Lithium',    vnOld: 'Liti',      vi: 'lithium',    m: 7,    cat: 'alkali',          catName: 'Kim loại kiềm',     type: 'kl', p: 2, g: 1, val: [1],       ipa: '/ˈlɪθ.i.əm/',       viP: 'LÍT-thi-ầm',   color: '#C8A8F5', fact: 'Kim loại nhẹ nhất, được ứng dụng rộng rãi để chế tạo pin sạc cho điện thoại, xe điện.' },
-  { s: 'Be', z: 4,  en: 'Beryllium',  vnOld: 'Beri',      vi: 'beryllium',  m: 9,    cat: 'alkaline-earth',  catName: 'Kim loại kiềm thổ', type: 'kl', p: 2, g: 2, val: [2],       ipa: '/bəˈrɪl.i.əm/',     viP: 'bờ-RÍL-li-ầm', color: '#A8DCA0', fact: 'Kim loại cứng, nhẹ, chịu nhiệt cao, có mặt trong đá quý ngọc lục bảo.' },
-  { s: 'B',  z: 5,  en: 'Boron',      vnOld: 'Bo',        vi: 'boron',      m: 11,   cat: 'metalloid-metal', catName: 'Á kim',             type: 'pk', p: 2, g: 3, val: [3],       ipa: '/ˈbɔː.rɒn/',        viP: 'BO-ron',       color: '#F3B48C', fact: 'Dùng để sản xuất thủy tinh chịu nhiệt Pyrex trong phòng thí nghiệm và chất tẩy rửa.' },
-  { s: 'C',  z: 6,  en: 'Carbon',     vnOld: 'Cacbon',    vi: 'carbon',     m: 12,   cat: 'nonmetal',        catName: 'Phi kim',           type: 'pk', p: 2, g: 4, val: [4, 2],    ipa: '/ˈkɑː.bən/',        viP: 'CA-bần',       color: '#3A3F4B', fact: 'Nền tảng của sự sống hữu cơ; tồn tại ở dạng ruột bút chì và kim cương.' },
-  { s: 'N',  z: 7,  en: 'Nitrogen',   vnOld: 'Nitơ',      vi: 'nitrogen',   m: 14,   cat: 'nonmetal',        catName: 'Phi kim',           type: 'pk', p: 2, g: 5, val: [3],       ipa: '/ˈnaɪ.trə.dʒən/',   viP: 'NAI-trơ-dần',  color: '#4C6FE7', fact: 'Chiếm khoảng 78% thể tích không khí chúng ta hít thở và giúp cây trồng phát triển xanh tốt.' },
-  { s: 'O',  z: 8,  en: 'Oxygen',     vnOld: 'Oxi',       vi: 'oxygen',     m: 16,   cat: 'nonmetal',        catName: 'Phi kim',           type: 'pk', p: 2, g: 6, val: [2],       ipa: '/ˈɒk.sɪ.dʒən/',     viP: 'ÓC-xi-dần',    color: '#E5484D', fact: 'Chiếm khoảng 21% không khí, duy trì sự hô hấp của sinh vật và sự cháy.' },
-  { s: 'F',  z: 9,  en: 'Fluorine',   vnOld: 'Flo',       vi: 'fluorine',   m: 19,   cat: 'nonmetal',        catName: 'Phi kim',           type: 'pk', p: 2, g: 7, val: [1],       ipa: '/ˈflʊə.riːn/',      viP: 'PHƠ-LUA-rin',  color: '#A6E07E', fact: 'Phi kim hoạt động mạnh nhất; hợp chất của nó có trong kem đánh răng giúp ngừa sâu răng.' },
-  { s: 'Ne', z: 10, en: 'Neon',       vnOld: 'Nêon',      vi: 'neon',       m: 20,   cat: 'noble-gas',       catName: 'Khí hiếm',          type: 'kh', p: 2, g: 8, val: [],        ipa: '/ˈniː.ɒn/',         viP: 'NI-on',        color: '#FFB46B', fact: 'Phát ra ánh sáng đỏ cam rực rỡ khi có dòng điện chạy qua, dùng làm đèn hiệu quảng cáo.' },
-  { s: 'Na', z: 11, en: 'Sodium',     vnOld: 'Natri',     vi: 'natri',      m: 23,   cat: 'alkali',          catName: 'Kim loại kiềm',     type: 'kl', p: 3, g: 1, val: [1],       ipa: '/ˈsəʊ.di.əm/',      viP: 'SÂU-đi-ầm',    color: '#A77BF3', fact: 'Kim loại mềm có thể cắt bằng dao; kết hợp với chlorine tạo ra muối ăn (NaCl) hằng ngày.' },
-  { s: 'Mg', z: 12, en: 'Magnesium',  vnOld: 'Magiê',     vi: 'magnesium',  m: 24,   cat: 'alkaline-earth',  catName: 'Kim loại kiềm thổ', type: 'kl', p: 3, g: 2, val: [2],       ipa: '/mæɡˈniː.zi.əm/',   viP: 'mác-NI-zi-ầm', color: '#7BC86C', fact: 'Cháy với ngọn lửa sáng chói lòa trong pháo hoa và có mặt trong chất diệp lục của lá cây.' },
-  { s: 'Al', z: 13, en: 'Aluminium',  vnOld: 'Nhôm',      vi: 'nhôm',       m: 27,   cat: 'metalloid-metal', catName: 'Kim loại',          type: 'kl', p: 3, g: 3, val: [3],       ipa: '/ˌæl.jəˈmɪn.i.əm/', viP: 'a-lu-MI-ni-ầm', color: '#B6BCC8', fact: 'Kim loại nhẹ, dẫn nhiệt tốt, dùng làm vỏ máy bay, xoong nồi, lon nước giải khát và giấy bạc.' },
-  { s: 'Si', z: 14, en: 'Silicon',    vnOld: 'Silic',     vi: 'silicon',    m: 28,   cat: 'metalloid-metal', catName: 'Á kim',             type: 'pk', p: 3, g: 4, val: [4],       ipa: '/ˈsɪl.ɪ.kən/',      viP: 'SI-li-cần',    color: '#C9B48A', fact: 'Vật liệu bán dẫn quan trọng nhất để chế tạo vi mạch máy tính, điện thoại và tấm pin mặt trời.' },
-  { s: 'P',  z: 15, en: 'Phosphorus', vnOld: 'Photpho',   vi: 'phosphorus', m: 31,   cat: 'nonmetal',        catName: 'Phi kim',           type: 'pk', p: 3, g: 5, val: [3, 5],    ipa: '/ˈfɒs.fər.əs/',     viP: 'PHÓT-phơ-rợt', color: '#FF8A3D', fact: 'Cần thiết cho xương và răng chắc khỏe; dùng ở vỏ bao diêm và sản xuất phân bón nông nghiệp.' },
-  { s: 'S',  z: 16, en: 'Sulfur',     vnOld: 'Lưu huỳnh', vi: 'lưu huỳnh',  m: 32,   cat: 'nonmetal',        catName: 'Phi kim',           type: 'pk', p: 3, g: 6, val: [2, 4, 6], ipa: '/ˈsʌl.fər/',        viP: 'SÂU-phờ',      color: '#F2C230', fact: 'Chất rắn màu vàng chanh, tìm thấy gần núi lửa; dùng để lưu hóa cao su và sản xuất acid.' },
-  { s: 'Cl', z: 17, en: 'Chlorine',   vnOld: 'Clo',       vi: 'chlorine',   m: 35.5, cat: 'nonmetal',        catName: 'Phi kim',           type: 'pk', p: 3, g: 7, val: [1],       ipa: '/ˈklɔː.riːn/',      viP: 'CLO-rin',      color: '#3CC46E', fact: 'Dùng để khử trùng nước sinh hoạt, nước hồ bơi và kết hợp với sodium tạo muối ăn (NaCl).' },
-  { s: 'Ar', z: 18, en: 'Argon',      vnOld: 'Acgon',     vi: 'argon',      m: 40,   cat: 'noble-gas',       catName: 'Khí hiếm',          type: 'kh', p: 3, g: 8, val: [],        ipa: '/ˈɑː.ɡɒn/',         viP: 'A-gon',        color: '#9FD8F0', fact: 'Khí hiếm phổ biến nhất trong không khí, dùng bơm vào bóng đèn dây tóc để bảo vệ dây tóc.' },
-  { s: 'K',  z: 19, en: 'Potassium',  vnOld: 'Kali',      vi: 'kali',       m: 39,   cat: 'alkali',          catName: 'Kim loại kiềm',     type: 'kl', p: 4, g: 1, val: [1],       ipa: '/pəˈtæs.i.əm/',     viP: 'pờ-TÁT-xi-ầm', color: '#C08BF0', fact: 'Khoáng chất thiết yếu có nhiều trong quả chuối, giúp điều hòa nhịp tim và làm phân bón.' },
-  { s: 'Ca', z: 20, en: 'Calcium',    vnOld: 'Canxi',     vi: 'calcium',    m: 40,   cat: 'alkaline-earth',  catName: 'Kim loại kiềm thổ', type: 'kl', p: 4, g: 2, val: [2],       ipa: '/ˈkæl.si.əm/',      viP: 'CAN-xi-ầm',    color: '#9AD39A', fact: 'Thành phần chính cấu tạo nên xương, răng, vỏ sò, đá vôi và phấn viết bảng.' },
+  { s: 'H', z: 1, en: 'Hydrogen', vnOld: 'Hiđrô', vi: 'hydrogen', m: 1, mass: '1', cat: 'nonmetal', catName: 'Phi kim', type: 'pk', p: 1, g: 1, valence: 'I', val: [1], ipa: '/ˈhaɪ.drə.dʒən/', viP: 'HAI-đrơ-dần', color: '#FFFFFF',
+    fact: 'Nguyên tố nhẹ nhất và phổ biến nhất vũ trụ, tạo nên nước (H₂O) và nhiên liệu sạch.' },
+  { s: 'He', z: 2, en: 'Helium', vnOld: 'Hêli', vi: 'helium', m: 4, mass: '4', cat: 'noble-gas', catName: 'Khí hiếm', type: 'kh', p: 1, g: 8, valence: 'Không', val: [], ipa: '/ˈhiː.li.əm/', viP: 'HI-li-ầm', color: '#D9F5FF',
+    fact: 'Khí hiếm nhẹ, không cháy, thường dùng để bơm khinh khí cầu và bóng bay an toàn.' },
+  { s: 'Li', z: 3, en: 'Lithium', vnOld: 'Liti', vi: 'lithium', m: 7, mass: '7', cat: 'alkali', catName: 'Kim loại kiềm', type: 'kl', p: 2, g: 1, valence: 'I', val: [1], ipa: '/ˈlɪθ.i.əm/', viP: 'LÍT-thi-ầm', color: '#C8A8F5',
+    fact: 'Kim loại nhẹ nhất, được ứng dụng rộng rãi để chế tạo pin sạc cho điện thoại, xe điện.' },
+  { s: 'Be', z: 4, en: 'Beryllium', vnOld: 'Beri', vi: 'beryllium', m: 9, mass: '9', cat: 'alkaline-earth', catName: 'Kim loại kiềm thổ', type: 'kl', p: 2, g: 2, valence: 'II', val: [2], ipa: '/bəˈrɪl.i.əm/', viP: 'bờ-RÍL-li-ầm', color: '#A8DCA0',
+    fact: 'Kim loại cứng, nhẹ, chịu nhiệt cao, có mặt trong đá quý ngọc lục bảo.' },
+  { s: 'B', z: 5, en: 'Boron', vnOld: 'Bo', vi: 'boron', m: 11, mass: '11', cat: 'metalloid-metal', catName: 'Á kim', type: 'pk', p: 2, g: 3, valence: 'III', val: [3], ipa: '/ˈbɔː.rɒn/', viP: 'BO-ron', color: '#F3B48C',
+    fact: 'Dùng để sản xuất thủy tinh chịu nhiệt Pyrex trong phòng thí nghiệm và chất tẩy rửa.' },
+  { s: 'C', z: 6, en: 'Carbon', vnOld: 'Cacbon', vi: 'carbon', m: 12, mass: '12', cat: 'nonmetal', catName: 'Phi kim', type: 'pk', p: 2, g: 4, valence: 'II, IV', val: [4, 2], ipa: '/ˈkɑː.bən/', viP: 'CA-bần', color: '#3A3F4B',
+    fact: 'Nền tảng của sự sống hữu cơ; tồn tại ở dạng ruột bút chì và kim cương.' },
+  { s: 'N', z: 7, en: 'Nitrogen', vnOld: 'Nitơ', vi: 'nitrogen', m: 14, mass: '14', cat: 'nonmetal', catName: 'Phi kim', type: 'pk', p: 2, g: 5, valence: 'III, II, IV...', val: [3], ipa: '/ˈnaɪ.trə.dʒən/', viP: 'NAI-trơ-dần', color: '#4C6FE7',
+    fact: 'Chiếm khoảng 78% thể tích không khí chúng ta hít thở và giúp cây trồng phát triển xanh tốt.' },
+  { s: 'O', z: 8, en: 'Oxygen', vnOld: 'Oxi', vi: 'oxygen', m: 16, mass: '16', cat: 'nonmetal', catName: 'Phi kim', type: 'pk', p: 2, g: 6, valence: 'II', val: [2], ipa: '/ˈɒk.sɪ.dʒən/', viP: 'ÓC-xi-dần', color: '#E5484D',
+    fact: 'Chiếm khoảng 21% không khí, duy trì sự hô hấp của sinh vật và sự cháy.' },
+  { s: 'F', z: 9, en: 'Fluorine', vnOld: 'Flo', vi: 'fluorine', m: 19, mass: '19', cat: 'nonmetal', catName: 'Phi kim', type: 'pk', p: 2, g: 7, valence: 'I', val: [1], ipa: '/ˈflʊə.riːn/', viP: 'PHơ-LUA-rin', color: '#A6E07E',
+    fact: 'Phi kim hoạt động mạnh nhất; hợp chất của nó có trong kem đánh răng giúp ngừa sâu răng.' },
+  { s: 'Ne', z: 10, en: 'Neon', vnOld: 'Nêon', vi: 'neon', m: 20, mass: '20', cat: 'noble-gas', catName: 'Khí hiếm', type: 'kh', p: 2, g: 8, valence: 'Không', val: [], ipa: '/ˈniː.ɒn/', viP: 'NI-on', color: '#FFB46B',
+    fact: 'Phát ra ánh sáng đỏ cam rực rỡ khi có dòng điện chạy qua, dùng làm đèn hiệu quảng cáo.' },
+  { s: 'Na', z: 11, en: 'Sodium', vnOld: 'Natri', vi: 'natri', m: 23, mass: '23', cat: 'alkali', catName: 'Kim loại kiềm', type: 'kl', p: 3, g: 1, valence: 'I', val: [1], ipa: '/ˈsəʊ.di.əm/', viP: 'Sâu-đi-ầm', color: '#A77BF3',
+    fact: 'Kim loại mềm có thể cắt bằng dao; kết hợp với Chlorine tạo ra muối ăn (NaCl) hàng ngày.' },
+  { s: 'Mg', z: 12, en: 'Magnesium', vnOld: 'Magiê', vi: 'magnesium', m: 24, mass: '24', cat: 'alkaline-earth', catName: 'Kim loại kiềm thổ', type: 'kl', p: 3, g: 2, valence: 'II', val: [2], ipa: '/mæɡˈniː.zi.əm/', viP: 'mác-NI-zi-ầm', color: '#7BC86C',
+    fact: 'Cháy với ngọn lửa sáng chói lòa trong pháo hoa và có mặt trong chất diệp lục của lá cây.' },
+  { s: 'Al', z: 13, en: 'Aluminium', vnOld: 'Nhôm', vi: 'nhôm', m: 27, mass: '27', cat: 'metalloid-metal', catName: 'Kim loại', type: 'kl', p: 3, g: 3, valence: 'III', val: [3], ipa: '/ˌæl.jəˈmɪn.i.əm/', viP: 'a-lu-MI-ni-ầm', color: '#B6BCC8',
+    fact: 'Kim loại nhẹ, dẫn nhiệt tốt, dùng làm vỏ máy bay, xoong nồi, lon nước giải khát và giấy bạc.' },
+  { s: 'Si', z: 14, en: 'Silicon', vnOld: 'Silic', vi: 'silicon', m: 28, mass: '28', cat: 'metalloid-metal', catName: 'Á kim', type: 'pk', p: 3, g: 4, valence: 'IV', val: [4], ipa: '/ˈsɪl.ɪ.kən/', viP: 'SI-li-cần', color: '#C9B48A',
+    fact: 'Vật liệu bán dẫn quan trọng nhất để chế tạo vi mạch máy tính, điện thoại và tấm pin mặt trời.' },
+  { s: 'P', z: 15, en: 'Phosphorus', vnOld: 'Photpho', vi: 'phosphorus', m: 31, mass: '31', cat: 'nonmetal', catName: 'Phi kim', type: 'pk', p: 3, g: 5, valence: 'III, V', val: [3, 5], ipa: '/ˈfɒs.fər.əs/', viP: 'PHÓT-phơ-rợt', color: '#FF8A3D',
+    fact: 'Cần thiết cho xương và răng chắc khỏe; dùng ở vỏ bao diêm và sản xuất phân bón nông nghiệp.' },
+  { s: 'S', z: 16, en: 'Sulfur', vnOld: 'Lưu huỳnh', vi: 'lưu huỳnh', m: 32, mass: '32', cat: 'nonmetal', catName: 'Phi kim', type: 'pk', p: 3, g: 6, valence: 'II, IV, VI', val: [2, 4, 6], ipa: '/ˈsʌl.fər/', viP: 'SÂU-phờ', color: '#F2C230',
+    fact: 'Chất rắn màu vàng chanh, tìm thấy gần núi lửa; dùng để lưu hóa cao su và sản xuất axit.' },
+  { s: 'Cl', z: 17, en: 'Chlorine', vnOld: 'Clo', vi: 'chlorine', m: 35.5, mass: '35.5', cat: 'nonmetal', catName: 'Phi kim', type: 'pk', p: 3, g: 7, valence: 'I, III, V, VII', val: [1], ipa: '/ˈklɔː.riːn/', viP: 'CLO-rin', color: '#3CC46E',
+    fact: 'Dùng để khử trùng nước sinh hoạt, nước hồ bơi và kết hợp với Sodium tạo muối ăn (NaCl).' },
+  { s: 'Ar', z: 18, en: 'Argon', vnOld: 'Acgon', vi: 'argon', m: 40, mass: '40', cat: 'noble-gas', catName: 'Khí hiếm', type: 'kh', p: 3, g: 8, valence: 'Không', val: [], ipa: '/ˈɑː.ɡɒn/', viP: 'A-gon', color: '#9FD8F0',
+    fact: 'Khí hiếm phổ biến nhất trong không khí, dùng bơm vào bóng đèn dây tóc để bảo vệ dây tóc.' },
+  { s: 'K', z: 19, en: 'Potassium', vnOld: 'Kali', vi: 'kali', m: 39, mass: '39', cat: 'alkali', catName: 'Kim loại kiềm', type: 'kl', p: 4, g: 1, valence: 'I', val: [1], ipa: '/pəˈtæs.i.əm/', viP: 'pờ-TÁT-xi-ầm', color: '#C08BF0',
+    fact: 'Khoáng chất thiết yếu có nhiều trong quả chuối, giúp điều hòa nhịp tim và làm phân bón.' },
+  { s: 'Ca', z: 20, en: 'Calcium', vnOld: 'Canxi', vi: 'calcium', m: 40, mass: '40', cat: 'alkaline-earth', catName: 'Kim loại kiềm thổ', type: 'kl', p: 4, g: 2, valence: 'II', val: [2], ipa: '/ˈkæl.si.əm/', viP: 'CAN-xi-ầm', color: '#9AD39A',
+    fact: 'Thành phần chính cấu tạo nên xương, răng, vỏ sò, đá vôi và phấn viết bảng.' },
 ];
 export const BY = Object.fromEntries(PT.map((e) => [e.s, e]));
 export const GROUPS = ['IA', 'IIA', 'IIIA', 'IVA', 'VA', 'VIA', 'VIIA', 'VIIIA'];
@@ -40,13 +60,13 @@ export const GROUP_NUM = [1, 2, 13, 14, 15, 16, 17, 18];
 export const TYPE_NAME = { kl: 'Kim loại', pk: 'Phi kim', kh: 'Khí hiếm' };
 const ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 export const roman = (n) => ROMAN[n] ?? String(n);
-export const valText = (e) => (e.val.length ? e.val.map(roman).join(', ') : 'Không');
+export const valText = (e) => e.valence; // nguyên văn bản gốc, VD: "III, II, IV..."
 const ANION = new Set(['N', 'O', 'F', 'S', 'Cl']); // phi kim hay nhận electron tạo ion âm ở lớp 7
 const NOBLE = [[2, 'He'], [10, 'Ne'], [18, 'Ar']];
 
 export function shells(z) { const out = []; let left = z; for (const cap of [2, 8, 8, 18]) { if (left <= 0) break; out.push(Math.min(cap, left)); left -= cap; } return out; }
 export const outer = (z) => shells(z).at(-1);
-export const fmtMass = (m) => String(m).replace('.', ',');
+export const fmtMass = (m) => String(m); // như bản gốc: 35.5
 const sup = (n, sign) => `^${n > 1 ? n : ''}${sign}`;
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 
