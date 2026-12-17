@@ -293,7 +293,7 @@ Voice.on((type, d) => {
   const bar = subtitleBar();
   if (type === 'start') bar.dataset.on = '1';
   if (type === 'sentence') {
-    bar.hidden = !Voice.settings.subs;
+    bar.hidden = !Voice.settings.subs && Voice.hasVoiceFor(); // máy không có giọng phù hợp → luôn hiện phụ đề
     bar.classList.remove('karaoke');
     bar.innerHTML = d.sentence.chunks?.length
       ? d.sentence.chunks.map((c, i) => `${i && !/^[,.;:!?…)]/.test(c.shown) ? ' ' : ''}<span data-c="${i}" class="${c.emph ? 'em' : ''}">${fmt(c.shown, true)}</span>`).join('')
@@ -303,6 +303,7 @@ Voice.on((type, d) => {
   if (type === 'chunk') { bar.classList.add('karaoke'); $$('#subs span').forEach((s) => s.classList.toggle('now', +s.dataset.c <= d.chunk)); }
   if (type === 'end') { bar.hidden = true; $$('.btn-play').forEach((b) => b.classList.remove('playing')); $$('.btn-play .lb').forEach((x) => (x.textContent = 'Puppy giảng')); }
   if (type === 'mouth') $$('.puppy').forEach((p) => p.classList.toggle('talk', d));
+  if (type === 'novoice') toast(d?.lang === 'en' ? 'Máy này chưa có giọng tiếng Anh nên Puppy hiện phụ đề để bạn đọc.' : 'Máy này chưa có giọng tiếng Việt nên Puppy hiện phụ đề để bạn đọc. Muốn nghe giảng, hãy mở trang bằng Microsoft Edge.');
 });
 
 // ---------- TRANG CHỦ ----------
@@ -376,7 +377,7 @@ function viewLockedLesson(l) {
     <h1>${esc(tr(l, 'title'))}</h1>
     <p>Đảo này còn bị mây mù che. Hoàn thành <b>${esc(prev.code)}: ${esc(tr(prev, 'title'))}</b> để mở khóa nhé!</p>
     <div class="bar" role="progressbar" aria-valuenow="${pp}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pp}%"></i></div>
-    <p class="muted">${esc(prev.code)} hiện đạt ${pp}% · cần xem hết các bước, trả lời đúng các câu hỏi nhanh và nộp bài Thử sức.</p>
+    <p class="muted">${esc(prev.code)} hiện đạt ${pp}% · cần xem hết các bước, trả lời đúng các câu hỏi nhanh và đúng ít nhất ${Store.quizPass(prev)}/${Store.quizSize(prev)} câu Thử sức.</p>
     <div class="row center"><a class="btn primary" href="#/bai/${prev.id}">Học tiếp ${esc(prev.code)} →</a><a class="btn" href="#/ban-do">🗺️ Về bản đồ</a></div>
   </div>`;
   updateBTHFab(null);
@@ -491,7 +492,7 @@ function viewLesson(id, step = 0) {
       <nav>
         ${railItem(0, 'Khởi động', p.seen.includes('warm'))}
         ${l.slides.map((s, i) => railItem(i + 1, tr(s, 'title'), p.seen.includes(s.id))).join('')}
-        ${railItem(n + 1, 'Thử sức', p.quiz != null)}
+        ${railItem(n + 1, 'Thử sức', Store.quizPassed(p, l))}
         ${railItem(n + 2, 'Tổng kết & sổ tay', !!(p.understood || P.$.notes.some((x) => x.lessonId === l.id)))}
       </nav>
       <div class="lesson-switch">${C.lessons.map((x) => { const open = isUnlocked(C.lessons, lessonPct, x.id); return `<a href="#/bai/${x.id}" class="${x.id === l.id ? 'on' : ''} ${open ? '' : 'locked'}" style="--lc:${x.color}" ${open ? '' : 'title="Đang khóa"'}>${open ? '' : '🔒 '}${esc(x.code)}</a>`; }).join('')}</div>
@@ -553,32 +554,50 @@ function viewLesson(id, step = 0) {
     setPuppyContext({ lessonId: l.id, title: l.title, slide: s, item: s.check });
     if (sessionStorage.getItem('autoplay') === '1') setTimeout(() => $('#play', stage)?.click(), 400);
   } else if (step === n + 1) {
-    stage.innerHTML = `<div class="slide"><p class="kicker">Thử sức</p><h1>${l.quiz.length} câu hỏi tự kiểm tra</h1>
-      <p class="muted">Mỗi câu có gợi ý từng nấc. Làm xong bấm <b>Nộp bài</b> để xem kết quả và lời giải.</p>
-      <div id="quiz">${l.quiz.map((q, i) => checkBox(q, `${l.id}:q${i}`, i + 1, true)).join('')}</div>
+    const N = Store.quizSize(l), PASS = Store.quizPass(l);
+    // bộ câu của lượt này: giữ nguyên khi tải lại; nộp bài xong thì lượt sau rút bộ khác (tránh câu vừa làm)
+    const okSet = (set) => Array.isArray(set) && set.length === N && set.every((i) => l.quiz[i]);
+    if (!okSet(p.quizSet)) {
+      p.quizTry = (p.quizTry || 0) + 1;
+      p.quizSet = drawQuiz(l, N, p.quizLast || []);
+      forgetAnswers(p.quizSet.map((qi) => `${l.id}:q${qi}`));
+      saveP();
+    }
+    const set = p.quizSet;
+    stage.innerHTML = `<div class="slide"><p class="kicker">Thử sức</p><h1>${N} câu hỏi tự kiểm tra</h1>
+      <p class="muted">Puppy rút ngẫu nhiên ${N} câu trong ngân hàng ${l.quiz.length} câu của bài. Đúng từ <b>${PASS}/${N} câu</b> trở lên là hoàn thành đảo. Mỗi câu có gợi ý từng nấc. Làm xong bấm <b>Nộp bài</b> để xem kết quả và lời giải.</p>
+      <div id="quiz">${set.map((qi, k) => checkBox(l.quiz[qi], `${l.id}:q${qi}`, k + 1, true, 't' + p.quizTry)).join('')}</div>
       <div class="row center"><button class="btn primary lg" id="submit">Nộp bài</button></div><div id="result"></div></div>${nav('Tổng kết')}`;
-    l.quiz.forEach((q, i) => wireCheck(stage, q, `${l.id}:q${i}`, null, true));
+    set.forEach((qi) => wireCheck(stage, l.quiz[qi], `${l.id}:q${qi}`, null, true));
     $('#submit').onclick = () => {
       let score = 0;
-      l.quiz.forEach((q, i) => {
-        const box = $(`[data-key="${l.id}:q${i}"]`, stage);
+      set.forEach((qi) => {
+        const q = l.quiz[qi], key = `${l.id}:q${qi}`;
+        const box = $(`[data-key="${key}"]`, stage);
         const pick = $('input:checked', box);
         const ok = pick && +pick.value === q.answer;
         if (ok) score++;
-        if (pick) Store.recordAttempt(P, { key: `${l.id}:q${i}`, lessonId: l.id, stepId: 'quiz', ok });
+        if (pick) Store.recordAttempt(P, { key, lessonId: l.id, stepId: 'quiz', ok });
         box.classList.add(ok ? 'right' : 'wrong'); box.classList.add('revealed');
         $('.fb', box).innerHTML = (ok ? '✅ Chính xác! ' : pick ? '❌ Chưa đúng. ' : '⚪ Bạn chưa chọn. ') + (q.explain ? fmt(q.explain, true) : '');
         $$('input', box).forEach((x) => (x.disabled = true));
-        $$('label', box)[q.answer]?.classList.add('correct');
+        $(`input[value="${q.answer}"]`, box)?.closest('label')?.classList.add('correct');
       });
-      p.quiz = Math.max(p.quiz ?? 0, score); saveP('quiz');
-      const msg = score === l.quiz.length ? 'Tuyệt vời! Bạn đã sẵn sàng lên lớp!' : score >= l.quiz.length / 2 ? 'Khá lắm! Xem lại những câu sai và ghi thắc mắc vào sổ nhé.' : 'Không sao cả! Xem lại các bước và hỏi Puppy những chỗ chưa rõ nhé.';
-      $('#result').innerHTML = `<div class="result">${PuppyMascot({ mood: score === l.quiz.length ? 'cheering' : 'happy', size: 90 })}<div><b>${score}/${l.quiz.length} câu đúng</b><p>${msg}</p></div></div>`;
+      p.quiz = Math.max(p.quiz ?? 0, score);
+      p.quizLast = set; p.quizSet = null; // đã xem lời giải → lượt sau là bộ câu khác
+      saveP('quiz');
+      const passed = score >= PASS;
+      const msg = score === N ? 'Tuyệt vời! Bạn đã sẵn sàng lên lớp!'
+        : passed ? 'Đạt rồi! Xem lại câu sai và ghi thắc mắc vào sổ nhé.'
+        : `Chưa đạt: cần đúng ít nhất ${PASS}/${N} câu để hoàn thành đảo. Xem kỹ lời giải từng câu, rồi làm lượt mới với câu hỏi khác nhé!`;
+      $('#result').innerHTML = `<div class="result ${passed ? 'pass' : 'fail'}">${PuppyMascot({ mood: score === N ? 'cheering' : passed ? 'happy' : 'thinking', size: 90 })}<div><b>${score}/${N} câu đúng</b><p>${msg}</p>
+        <button class="btn sm ${passed ? '' : 'primary'}" id="retryQuiz">🔁 Làm lượt mới (câu hỏi khác)</button></div></div>`;
       $('#submit').disabled = true;
-      Sound.play(score === l.quiz.length ? 'fanfare' : score >= l.quiz.length / 2 ? 'success' : 'soft');
+      $('#retryQuiz').onclick = () => { Voice.stop(); route(); $('#stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      Sound.play(score === N ? 'fanfare' : passed ? 'success' : 'soft');
       const nextL = C.lessons[C.lessons.indexOf(l) + 1];
       if (lessonPct(l) >= 100) $('#result').insertAdjacentHTML('beforeend', `<div class="unlock-note"><span>🎉 Bạn đã hoàn thành đảo ${esc(l.code)}!${nextL ? ` Đảo <b>${esc(nextL.code)}</b> đã mở khóa.` : ' Bạn đã chinh phục cả chủ đề!'}</span><a class="btn sm primary" href="#/ban-do">🗺️ Ra bản đồ →</a></div>`);
-      setPuppyMood(score === l.quiz.length ? 'cheering' : score >= l.quiz.length / 2 ? 'happy' : 'thinking', 4000);
+      setPuppyMood(score === N ? 'cheering' : passed ? 'happy' : 'thinking', 4000);
       puppySay(msg);
     };
     setPuppyContext({ lessonId: l.id, title: l.title, quizMode: true });
@@ -586,10 +605,13 @@ function viewLesson(id, step = 0) {
     const nextL = C.lessons[C.lessons.indexOf(l) + 1], pctL = lessonPct(l);
     const island = pctL >= 100
       ? `<div class="unlock-note"><span>🎉 Hoàn thành đảo ${esc(l.code)}!${nextL ? ` Đảo <b>${esc(nextL.code)}</b> đã mở khóa.` : ' Bạn đã chinh phục cả 3 đảo của chủ đề!'}</span><a class="btn sm primary" href="#/ban-do">🗺️ Ra bản đồ →</a></div>`
-      : nextL ? `<div class="unlock-note"><span>🔒 Đảo <b>${esc(nextL.code)}</b> sẽ mở khi đảo này đạt 100% (hiện ${pctL}%). Hãy xem hết các bước, trả lời đúng các câu hỏi nhanh và nộp bài Thử sức nhé.</span><a class="btn sm" href="#/ban-do">🗺️ Xem bản đồ</a></div>` : '';
-    stage.innerHTML = `<div class="slide"><p class="kicker">Tổng kết</p><h1>Mình đã chuẩn bị xong ${esc(l.code)}!</h1>${island}
+      : nextL ? `<div class="unlock-note"><span>🔒 Đảo <b>${esc(nextL.code)}</b> sẽ mở khi đảo này đạt 100% (hiện ${pctL}%).</span><a class="btn sm" href="#/ban-do">🗺️ Xem bản đồ</a></div>` : '';
+    const todo = missingSteps(l, p);
+    const head = pctL >= 100 ? `Mình đã chuẩn bị xong ${esc(l.code)}!` : pctL >= 50 ? `Sắp xong ${esc(l.code)} rồi!` : `Tổng kết ${esc(l.code)}`;
+    stage.innerHTML = `<div class="slide"><p class="kicker">Tổng kết</p><h1>${head}</h1>${island}
+      ${todo.length ? `<div class="todo-box"><h4>📝 Còn ${todo.length} việc để hoàn thành đảo (hiện ${pctL}%)</h4><ul>${todo.map(([t, h]) => `<li><a href="${h}">${t} →</a></li>`).join('')}</ul></div>` : ''}
       <div class="sum-grid">
-        <div class="card"><h4>📌 Ý chính cần nhớ</h4><ul>${l.slides.map((s) => `<li><b>${esc(tr(s, 'title'))}</b></li>`).join('')}</ul><p class="muted">Kết quả thử sức: ${p.quiz != null ? `<b>${p.quiz}/${l.quiz.length}</b>` : 'chưa làm'}</p></div>
+        <div class="card"><h4>📌 Ý chính cần nhớ</h4><ul>${l.slides.map((s) => `<li><b>${esc(tr(s, 'title'))}</b></li>`).join('')}</ul><p class="muted">Kết quả thử sức tốt nhất: ${p.quiz != null ? `<b>${p.quiz}/${Store.quizSize(l)}</b>${Store.quizPassed(p, l) ? ' ✓ đạt' : ` (cần ${Store.quizPass(l)}/${Store.quizSize(l)})`}` : 'chưa làm'}</p></div>
         <div class="card"><h4>✍️ Sổ chuẩn bị bài</h4>
           <label>Điều mình đã hiểu</label><textarea id="und" rows="3" placeholder="Ví dụ: Đơn chất được tạo nên từ một nguyên tố…">${esc(p.understood)}</textarea>
           <p class="tiny" id="saved"></p>
@@ -612,16 +634,48 @@ function togglePlay(btn, script) {
   Voice.speak(script).then((done) => { if (!done) sessionStorage.removeItem('autoplay'); });
 }
 
+// Trộn thứ tự phương án: ổn định với mỗi học sinh + câu (+ lượt Thử sức) nên tải lại trang không bị đảo;
+// giá trị của ô chọn vẫn là chỉ số gốc → chấm điểm, lưu đáp án, thống kê giữ nguyên.
+const hash32 = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return h >>> 0; };
+function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function optionOrder(n, seedStr) {
+  const r = seeded(hash32(seedStr)), idx = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx;
+}
+// rút ngẫu nhiên n câu Thử sức, ưu tiên câu chưa có trong lượt trước
+function drawQuiz(l, n, avoid = []) {
+  const all = l.quiz.map((_, i) => i).sort(() => Math.random() - 0.5);
+  all.sort((a, b) => (avoid.includes(a) ? 1 : 0) - (avoid.includes(b) ? 1 : 0));
+  return all.slice(0, n).sort(() => Math.random() - 0.5);
+}
+// những việc còn thiếu để đảo đạt 100%
+function missingSteps(l, p) {
+  const out = [];
+  l.slides.forEach((s, i) => {
+    if (!p.seen.includes(s.id)) out.push([`Xem bước ${i + 1}: ${tr(s, 'title')}`, `#/bai/${l.id}/${i + 1}`]);
+    else if (s.check && !p.checks[s.id]) out.push([`Trả lời đúng câu hỏi nhanh ở bước ${i + 1}: ${tr(s, 'title')}`, `#/bai/${l.id}/${i + 1}`]);
+  });
+  if (!Store.quizPassed(p, l)) out.push([p.quiz == null ? `Làm bài Thử sức (cần đúng ${Store.quizPass(l)}/${Store.quizSize(l)} câu)` : `Làm lại Thử sức: lần tốt nhất ${p.quiz}/${Store.quizSize(l)}, cần ${Store.quizPass(l)}/${Store.quizSize(l)}`, `#/bai/${l.id}/${l.slides.length + 1}`]);
+  return out;
+}
 // Câu hỏi + bậc thang gợi ý
-function checkBox(q, key, num, quizMode = false) {
+function checkBox(q, key, num, quizMode = false, salt = '') {
+  const order = optionOrder(q.options.length, `${SID}|${key}|${salt}`);
   return `<div class="check" data-key="${key}">
     <p class="q">${num ? `<b>Câu ${num}.</b> ` : '<span class="kicker">Kiểm tra nhanh</span> '}${fmt(q.q, true)}</p>
-    <div class="opts">${q.options.map((o, i) => `<label><input type="radio" name="${key}" value="${i}"><span class="letter">${'ABCD'[i]}</span><span>${fmt(o, true)}</span></label>`).join('')}</div>
+    <div class="opts">${order.map((oi, pos) => `<label><input type="radio" name="${key}" value="${oi}"><span class="letter">${'ABCD'[pos]}</span><span>${fmt(q.options[oi], true)}</span></label>`).join('')}</div>
+
     <div class="hint-ladder">${(q.hints || []).length ? `<button class="btn sm ghost" data-hint>💡 Xem gợi ý 1/${q.hints.length}</button>` : ''}<button class="btn sm ghost" data-ask>🐶 Hỏi Puppy về câu này</button>${quizMode ? '' : '<button class="btn sm" data-check>Kiểm tra</button>'}</div>
     <ol class="hints"></ol><p class="fb"></p></div>`;
 }
 const AKEY = 'goc-phan-tu.answers';
 const answers = (() => { try { return JSON.parse(sessionStorage.getItem(AKEY) || '{}'); } catch { return {}; } })();
+// lượt Thử sức mới: bỏ các lựa chọn cũ của những câu được rút lại
+function forgetAnswers(keys) {
+  keys.forEach((k) => { answers[k] = null; });
+  try { sessionStorage.setItem(AKEY, JSON.stringify(answers)); } catch {}
+}
 function wireCheck(root, q, key, onResult, quizMode = false) {
   const box = $(`[data-key="${key}"]`, root);
   let h = 0;
@@ -636,7 +690,8 @@ function wireCheck(root, q, key, onResult, quizMode = false) {
     e.currentTarget.textContent = h < q.hints.length ? `💡 Xem gợi ý ${h + 1}/${q.hints.length}` : '💡 Đã hết gợi ý';
     e.currentTarget.disabled = h >= q.hints.length;
   });
-  $('[data-ask]', box).onclick = () => openChat({ item: q, prompt: (L() === 'en' ? 'I need help with this question: ' : 'Puppy ơi, mình chưa biết làm câu này: ') + q.q });
+  const shown = () => { const ord = $$('input[type=radio]', box).map((x) => +x.value); return { ...q, options: ord.map((i) => q.options[i]), answer: ord.indexOf(q.answer) }; };
+  $('[data-ask]', box).onclick = () => openChat({ item: shown(), prompt: (L() === 'en' ? 'I need help with this question: ' : 'Puppy ơi, mình chưa biết làm câu này: ') + q.q });
   $('[data-check]', box)?.addEventListener('click', () => {
     const pick = $('input:checked', box);
     if (!pick) { $('.fb', box).textContent = 'Bạn chọn một đáp án trước nhé!'; Sound.play('deny'); return; }
@@ -712,7 +767,7 @@ function viewNotebook() {
   <p class="lead">Thắc mắc bạn ghi ở đây được <b>gửi tới thầy cô</b> để thầy cô giảng kỹ trên lớp.${replies ? ` Có <b>${replies}</b> câu đã được thầy cô giải đáp.` : ''}</p>
   <div class="notebook">${C.lessons.map((l) => { const p = lp(l.id); return `
     <div class="card nb" style="--lc:${l.color}"><div class="nb-h"><span class="code">${esc(l.code)}</span><h3>${esc(l.title)}</h3><span class="ring sm" style="--p:${lessonPct(l)}"><i>${lessonPct(l)}%</i></span></div>
-      <p class="tiny">Đã xem ${p.seen.filter((x) => x !== 'warm').length}/${l.slides.length} bước · Kiểm tra nhanh đúng ${Object.values(p.checks).filter(Boolean).length} · Thử sức: ${p.quiz != null ? p.quiz + '/' + l.quiz.length : 'chưa làm'}</p>
+      <p class="tiny">Đã xem ${p.seen.filter((x) => x !== 'warm').length}/${l.slides.length} bước · Kiểm tra nhanh đúng ${Object.values(p.checks).filter(Boolean).length} · Thử sức: ${p.quiz != null ? p.quiz + '/' + Store.quizSize(l) : 'chưa làm'}</p>
       <label>Điều mình đã hiểu</label><textarea data-l="${l.id}" data-f="understood" rows="3">${esc(p.understood)}</textarea>
       <label>Điều mình còn thắc mắc</label><div class="nb-notes" data-l="${l.id}">${noteForm(l.id, 'chung')}${noteList(l.id)}</div>
       <a class="btn sm" href="#/bai/${l.id}">Mở bài →</a></div>`; }).join('')}</div>`;
@@ -720,7 +775,7 @@ function viewNotebook() {
   $$('.nb-notes').forEach((box) => { const redraw = () => { box.innerHTML = noteForm(box.dataset.l, 'chung') + noteList(box.dataset.l); wireNotes(box, redraw); }; wireNotes(box, redraw); });
   $('#print').onclick = () => { try { window.print(); } catch {} };
   $('#copy').onclick = () => {
-    const txt = C.lessons.map((l) => { const p = lp(l.id); const qs = P.$.notes.filter((n) => n.lessonId === l.id).map((n) => `  • [${Store.stepTitle(l.id, n.stepId)}] ${n.text}${n.reply ? ` → Thầy cô: ${n.reply}` : ''}`).join('\n'); return `${l.code}: ${l.title}\n- Đã hiểu: ${p.understood || '…'}\n- Thắc mắc:\n${qs || '  …'}\n- Thử sức: ${p.quiz ?? '-'}/${l.quiz.length}`; }).join('\n\n');
+    const txt = C.lessons.map((l) => { const p = lp(l.id); const qs = P.$.notes.filter((n) => n.lessonId === l.id).map((n) => `  • [${Store.stepTitle(l.id, n.stepId)}] ${n.text}${n.reply ? ` → Thầy cô: ${n.reply}` : ''}`).join('\n'); return `${l.code}: ${l.title}\n- Đã hiểu: ${p.understood || '…'}\n- Thắc mắc:\n${qs || '  …'}\n- Thử sức: ${p.quiz ?? '-'}/${Store.quizSize(l)}`; }).join('\n\n');
     navigator.clipboard?.writeText(txt).then(() => ($('#copy').textContent = '✓ Đã sao chép'), () => {});
   };
   setPuppyContext({ lessonId: null });
@@ -782,6 +837,7 @@ function route() {
   else viewHome();
   if (!b) window.scrollTo({ top: 0 });
   $('#voicePanel')?.remove(); $('#mePanel')?.remove(); $('#soundPanel')?.remove();
+  document.body.classList.remove('fab-away');
 }
 // Đồng bộ: thay đổi ở vai trò khác (cùng tab) hoặc ở tab trình duyệt khác → cập nhật ngay
 document.addEventListener('store', () => { updateMe(); });

@@ -218,6 +218,96 @@
             "Helium thuộc nhóm nguyên tố nào trong bảng tuần hoàn?"
           ],
           "explain": "Helium chỉ gồm một nguyên tố, thuộc nhóm khí hiếm."
+        },
+        {
+          "q": "Phân tử khí nitrogen N2 gồm",
+          "options": [
+            "1 nguyên tử N",
+            "2 nguyên tử N liên kết với nhau",
+            "2 nguyên tố khác nhau",
+            "1 nguyên tử N và 1 nguyên tử H"
+          ],
+          "answer": 1,
+          "hints": [
+            "Chỉ số nhỏ dưới chân kí hiệu cho biết điều gì?",
+            "N2 có mấy loại kí hiệu nguyên tố, chỉ số là bao nhiêu?"
+          ],
+          "explain": "Chỉ số 2 cho biết phân tử N2 có 2 nguyên tử N liên kết với nhau."
+        },
+        {
+          "q": "Khối lượng phân tử của khí methane CH4 là (C = 12, H = 1)",
+          "options": [
+            "13 amu",
+            "16 amu",
+            "17 amu",
+            "48 amu"
+          ],
+          "answer": 1,
+          "hints": [
+            "CH4 có mấy nguyên tử C, mấy nguyên tử H?",
+            "Nhân khối lượng mỗi nguyên tử với số nguyên tử rồi cộng lại."
+          ],
+          "explain": "CH4 = 1 × 12 + 4 × 1 = 16 amu."
+        },
+        {
+          "q": "Khối lượng phân tử của khí oxygen O2 là (O = 16)",
+          "options": [
+            "16 amu",
+            "8 amu",
+            "32 amu",
+            "18 amu"
+          ],
+          "answer": 2,
+          "hints": [
+            "Phân tử O2 có mấy nguyên tử O?",
+            "Lấy khối lượng 1 nguyên tử O nhân với số nguyên tử."
+          ],
+          "explain": "O2 = 2 × 16 = 32 amu."
+        },
+        {
+          "q": "Chất nào sau đây là đơn chất kim loại?",
+          "options": [
+            "Sắt (Fe)",
+            "Sulfur (S)",
+            "Nước (H2O)",
+            "Khí nitrogen (N2)"
+          ],
+          "answer": 0,
+          "hints": [
+            "Đơn chất chỉ gồm mấy nguyên tố?",
+            "Trong các đơn chất, chất nào là kim loại?"
+          ],
+          "explain": "Fe chỉ gồm một nguyên tố và là kim loại. S và N2 là đơn chất phi kim, H2O là hợp chất."
+        },
+        {
+          "q": "Trong các chất: Cu, CO2, H2, NaCl, He – có bao nhiêu hợp chất?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "answer": 1,
+          "hints": [
+            "Hợp chất được tạo nên từ ít nhất mấy nguyên tố?",
+            "Đếm số loại kí hiệu nguyên tố trong từng công thức."
+          ],
+          "explain": "CO2 (từ C và O) và NaCl (từ Na và Cl) là hợp chất. Cu, H2, He là đơn chất."
+        },
+        {
+          "q": "Phân tử nào có khối lượng lớn nhất? (H = 1, C = 12, O = 16)",
+          "options": [
+            "H2O",
+            "CO2",
+            "O2",
+            "CH4"
+          ],
+          "answer": 1,
+          "hints": [
+            "Tính khối lượng phân tử của từng chất.",
+            "So sánh bốn kết quả vừa tính."
+          ],
+          "explain": "H2O = 18 amu, CO2 = 44 amu, O2 = 32 amu, CH4 = 16 amu → CO2 nặng nhất."
         }
       ],
       "puppy": [
@@ -270,7 +360,8 @@
             "Thử so sánh O và O2: khác nhau ở số lượng của cái gì?"
           ]
         }
-      ]
+      ],
+      "quizSize": 4
     },
     {
       "id": "bai6",
@@ -470,6 +561,96 @@
             "Chất nào trong 4 chất là chất ion?"
           ],
           "explain": "Muối ăn là chất ion, có nhiệt độ nóng chảy rất cao (khoảng 801 °C)."
+        },
+        {
+          "q": "Nguyên tử sodium (Na) có 11 electron. Lớp electron ngoài cùng của Na có bao nhiêu electron?",
+          "options": [
+            "1",
+            "2",
+            "8",
+            "11"
+          ],
+          "answer": 0,
+          "hints": [
+            "Lớp 1 chứa tối đa mấy electron, lớp 2 tối đa mấy?",
+            "Lấy 11 trừ số electron ở hai lớp trong."
+          ],
+          "explain": "Na có 11 electron xếp thành 3 lớp: 2, 8, 1 → lớp ngoài cùng có 1 electron."
+        },
+        {
+          "q": "Khi tạo thành ion Na^+, nguyên tử Na đã",
+          "options": [
+            "nhận 1 electron",
+            "nhường 1 electron",
+            "nhận 1 proton",
+            "dùng chung 1 electron"
+          ],
+          "answer": 1,
+          "hints": [
+            "Ion dương là có thêm hay mất electron?",
+            "Na có mấy electron ở lớp ngoài cùng?"
+          ],
+          "explain": "Na nhường 1 electron ở lớp ngoài cùng, số proton nhiều hơn số electron nên mang điện tích dương: Na^+."
+        },
+        {
+          "q": "Ion Cl^- có lớp electron ngoài cùng giống khí hiếm nào?",
+          "options": [
+            "Helium",
+            "Neon",
+            "Argon",
+            "Không giống khí hiếm nào"
+          ],
+          "answer": 2,
+          "hints": [
+            "Cl^- có bao nhiêu electron?",
+            "Khí hiếm nào có cùng số electron đó?"
+          ],
+          "explain": "Cl có 17 electron, nhận thêm 1 electron thành 18 electron, xếp 2, 8, 8 – giống argon."
+        },
+        {
+          "q": "Liên kết giữa hai nguyên tử trong phân tử khí hydrogen H2 là",
+          "options": [
+            "liên kết ion",
+            "liên kết cộng hóa trị",
+            "không có liên kết",
+            "lực hút giữa hai ion trái dấu"
+          ],
+          "answer": 1,
+          "hints": [
+            "Hai nguyên tử H nhường – nhận hay dùng chung electron?",
+            "Liên kết tạo bởi cặp electron dùng chung gọi là gì?"
+          ],
+          "explain": "Mỗi nguyên tử H góp chung 1 electron tạo 1 cặp electron dùng chung – liên kết cộng hóa trị."
+        },
+        {
+          "q": "Phát biểu nào đúng về chất ion (ví dụ muối ăn)?",
+          "options": [
+            "Ở điều kiện thường thường là chất khí",
+            "Có nhiệt độ nóng chảy thấp",
+            "Ở điều kiện thường là chất rắn, nhiệt độ nóng chảy cao",
+            "Tan trong nước tạo dung dịch không dẫn điện"
+          ],
+          "answer": 2,
+          "hints": [
+            "Nhớ lại bảng so sánh chất ion và chất cộng hóa trị.",
+            "Muối ăn ở nhà có dạng gì, có dễ nóng chảy không?"
+          ],
+          "explain": "Chất ion ở điều kiện thường là chất rắn, có nhiệt độ nóng chảy và nhiệt độ sôi cao, dung dịch trong nước dẫn được điện."
+        },
+        {
+          "q": "Trong phân tử nước H2O, lớp electron ngoài cùng của mỗi nguyên tử H giống khí hiếm nào?",
+          "options": [
+            "Helium",
+            "Neon",
+            "Argon",
+            "Không giống khí hiếm nào"
+          ],
+          "answer": 0,
+          "hints": [
+            "Sau khi dùng chung, nguyên tử H có mấy electron ở lớp ngoài cùng?",
+            "Khí hiếm nào chỉ có 2 electron?"
+          ],
+          "explain": "Mỗi H dùng chung 1 cặp electron với O nên có 2 electron ở lớp ngoài cùng, giống helium."
         }
       ],
       "puppy": [
@@ -527,7 +708,8 @@
             "Lực hút giữa các ion rất mạnh. Lực mạnh thì muốn làm nóng chảy cần nhiệt độ cao hay thấp?"
           ]
         }
-      ]
+      ],
+      "quizSize": 4
     },
     {
       "id": "bai7",
@@ -736,6 +918,96 @@
             "Khối lượng Fe trong phân tử là 2 × 56. Chia cho khối lượng phân tử rồi nhân 100%."
           ],
           "explain": "M = 160 amu; %Fe = 112 / 160 × 100% = 70%."
+        },
+        {
+          "q": "Trong phân tử NH3, hóa trị của N là",
+          "options": [
+            "I",
+            "II",
+            "III",
+            "IV"
+          ],
+          "answer": 2,
+          "hints": [
+            "Mỗi nguyên tử H có hóa trị mấy?",
+            "N đang liên kết với mấy nguyên tử H?"
+          ],
+          "explain": "N liên kết với 3 nguyên tử H (mỗi H hóa trị I) → N có hóa trị III."
+        },
+        {
+          "q": "Hóa trị của C trong CO2 là (O: II)",
+          "options": [
+            "II",
+            "III",
+            "IV",
+            "VI"
+          ],
+          "answer": 2,
+          "hints": [
+            "Viết quy tắc: x × a = y × b với x = 1, y = 2.",
+            "Giải tìm a."
+          ],
+          "explain": "Áp dụng quy tắc hóa trị: 1 × a = 2 × II = 4 → C có hóa trị IV."
+        },
+        {
+          "q": "Công thức hóa học của hợp chất tạo bởi N (III) và H (I) là",
+          "options": [
+            "NH",
+            "NH2",
+            "NH3",
+            "N3H"
+          ],
+          "answer": 2,
+          "hints": [
+            "Viết dạng chung NxHy, áp dụng x × III = y × I.",
+            "Chọn x, y là các số nguyên đơn giản nhất."
+          ],
+          "explain": "x / y = I / III = 1 / 3 → NH3."
+        },
+        {
+          "q": "Công thức hóa học của hợp chất tạo bởi S (VI) và O (II) là",
+          "options": [
+            "SO2",
+            "SO3",
+            "S2O6",
+            "SO6"
+          ],
+          "answer": 1,
+          "hints": [
+            "Viết dạng chung SxOy, áp dụng x × VI = y × II.",
+            "Tỉ lệ x / y = II / VI, rút gọn về số nguyên đơn giản nhất."
+          ],
+          "explain": "x / y = II / VI = 1 / 3 → SO3."
+        },
+        {
+          "q": "Khối lượng phân tử của SO2 là (S = 32, O = 16)",
+          "options": [
+            "48 amu",
+            "64 amu",
+            "80 amu",
+            "96 amu"
+          ],
+          "answer": 1,
+          "hints": [
+            "SO2 có mấy nguyên tử S, mấy nguyên tử O?",
+            "Nhân rồi cộng khối lượng các nguyên tử."
+          ],
+          "explain": "SO2 = 1 × 32 + 2 × 16 = 64 amu."
+        },
+        {
+          "q": "Phần trăm khối lượng của N trong NH3 gần bằng (N = 14, H = 1)",
+          "options": [
+            "17,6%",
+            "50%",
+            "82,4%",
+            "92,3%"
+          ],
+          "answer": 2,
+          "hints": [
+            "Tính khối lượng phân tử NH3 trước.",
+            "Lấy khối lượng N chia cho khối lượng phân tử rồi nhân 100%."
+          ],
+          "explain": "M = 14 + 3 × 1 = 17 amu; %N = 14 / 17 × 100% ≈ 82,4%."
         }
       ],
       "puppy": [
@@ -786,7 +1058,8 @@
             "Chia phần đó cho cả phân tử rồi nhân 100%. Bạn thử tính rồi gửi Puppy xem nha!"
           ]
         }
-      ]
+      ],
+      "quizSize": 4
     }
   ],
   "elements": {
@@ -958,5 +1231,167 @@
       ],
       "color": "#8E9AAF"
     }
-  }
+  },
+  "faq": [
+    {
+      "keys": [
+        "amu",
+        "don vi amu",
+        "amu la gi",
+        "gam",
+        "khong phai gam",
+        "tai sao amu"
+      ],
+      "steps": [
+        "Nguyên tử *nhẹ vô cùng*: một nguyên tử hydrogen chỉ nặng khoảng 0,000 000 000 000 000 000 000 001 66 gam. Viết bằng gam thì rất dài và dễ nhầm, đúng không?",
+        "Vì vậy các nhà khoa học dùng một đơn vị riêng, rất nhỏ: *amu* (atomic mass unit). 1 amu ≈ 1,66 × 10⁻²⁴ gam, gần bằng khối lượng một hạt proton.",
+        "Bạn thử tự nói lại bằng lời của mình: vì sao tính khối lượng nguyên tử, phân tử bằng amu lại *tiện hơn* gam?"
+      ]
+    },
+    {
+      "keys": [
+        "nguyen tu va phan tu",
+        "phan tu va nguyen tu",
+        "khac nguyen tu",
+        "khac phan tu",
+        "nguyen tu khac phan tu",
+        "phan tu khac nguyen tu"
+      ],
+      "steps": [
+        "Nguyên tử giống như *từng viên gạch*, còn phân tử là *một nhóm viên gạch đã gắn với nhau* thành một khối đại diện cho chất.",
+        "Ví dụ: O là *một nguyên tử* oxygen; O2 là *phân tử* khí oxygen, gồm 2 nguyên tử O liên kết với nhau. Bạn thử tìm một ví dụ khác trong bài nhé?"
+      ]
+    },
+    {
+      "keys": [
+        "kim loai",
+        "hat dai dien la nguyen tu",
+        "khi hiem la nguyen tu",
+        "sao kim loai",
+        "dong la phan tu"
+      ],
+      "steps": [
+        "Gợi ý 1: khí hiếm có lớp electron ngoài cùng *đã bền* (8 electron, riêng He có 2), nên mỗi nguyên tử *đứng riêng*, không cần liên kết với nguyên tử khác.",
+        "Gợi ý 2: trong kim loại, rất nhiều nguyên tử xếp *sát nhau thành một khối*, không tách thành từng nhóm nhỏ riêng biệt. Vậy theo bạn, hạt nào nên được chọn làm hạt đại diện?"
+      ]
+    },
+    {
+      "keys": [
+        "khi hiem ben",
+        "khi hiem khong lien ket",
+        "tai sao khi hiem",
+        "vi sao khi hiem",
+        "8 electron",
+        "lop ngoai cung"
+      ],
+      "steps": [
+        "Hãy nhìn *lớp electron ngoài cùng*: khí hiếm có 8 electron (He có 2). Đó là trạng thái *đủ và bền*.",
+        "Nguyên tử đã bền thì có cần nhường, nhận hay dùng chung electron nữa không? Bạn thử kết luận vì sao khí hiếm hầu như không liên kết nhé."
+      ]
+    },
+    {
+      "keys": [
+        "ion la gi",
+        "ion duong",
+        "ion am",
+        "the nao la ion"
+      ],
+      "steps": [
+        "Nguyên tử bình thường *trung hòa điện*: số proton (+) bằng số electron (−).",
+        "Nếu nguyên tử *nhường* bớt electron thì phần dương nhiều hơn → thành *ion dương*. Nếu *nhận* thêm electron → *ion âm*. Bạn thử đoán: Cl^- đã nhường hay nhận electron?"
+      ]
+    },
+    {
+      "keys": [
+        "ion va cong hoa tri",
+        "lien ket ion khac",
+        "khac lien ket cong hoa tri",
+        "phan biet lien ket",
+        "khac nhau giua lien ket"
+      ],
+      "steps": [
+        "Liên kết ion: electron được *chuyển hẳn* từ nguyên tử này sang nguyên tử kia, tạo hai ion trái dấu *hút nhau*.",
+        "Liên kết cộng hóa trị: các nguyên tử *góp chung* electron thành các cặp electron dùng chung.",
+        "Mẹo nhận biết thường gặp: kim loại + phi kim → liên kết ion (NaCl); phi kim + phi kim → liên kết cộng hóa trị (H2O). Bạn thử xếp CO2 vào loại nào?"
+      ]
+    },
+    {
+      "keys": [
+        "dan dien",
+        "nuoc muoi dan dien",
+        "nuoc duong",
+        "tai sao dan dien"
+      ],
+      "steps": [
+        "Muốn có dòng điện thì cần các *hạt mang điện chuyển động được*.",
+        "Khi muối ăn tan trong nước, nó tách thành các ion Na^+ và Cl^- chuyển động tự do. Còn đường tan thành các *phân tử không mang điện*. Vậy dung dịch nào dẫn được điện, vì sao?"
+      ]
+    },
+    {
+      "keys": [
+        "vi sao h hoa tri",
+        "tai sao h hoa tri",
+        "hoa tri cua h",
+        "hoa tri cua o",
+        "o hoa tri ii",
+        "h hoa tri i",
+        "h co hoa tri",
+        "o co hoa tri",
+        "hoa tri i",
+        "hoa tri ii"
+      ],
+      "steps": [
+        "Nguyên tử H chỉ có 1 electron, nên nó chỉ góp được 1 electron để tạo *1 cặp* electron dùng chung → hóa trị I.",
+        "Nguyên tử O có 6 electron ở lớp ngoài cùng, cần thêm 2 nữa cho đủ 8. Vậy O tạo bao nhiêu cặp electron dùng chung, và hóa trị của O là mấy?"
+      ]
+    },
+    {
+      "keys": [
+        "so la ma",
+        "chi so",
+        "khac chi so",
+        "hoa tri va chi so"
+      ],
+      "steps": [
+        "*Chỉ số* là số nhỏ ở chân bên phải kí hiệu, cho biết *số nguyên tử* (như số 2 trong H2O).",
+        "*Hóa trị* viết bằng *số La Mã* (I, II, III, IV…) để không bị nhầm với chỉ số. Bạn thử chỉ ra chỉ số và hóa trị của O trong H2O nhé."
+      ]
+    },
+    {
+      "keys": [
+        "phan tram khoi luong de lam gi",
+        "y nghia phan tram",
+        "tinh phan tram de",
+        "phan tram khoi luong la gi"
+      ],
+      "steps": [
+        "Phần trăm khối lượng cho biết: trong 100 phần khối lượng của chất, nguyên tố đó chiếm *bao nhiêu phần*.",
+        "Ví dụ ngoài đời: biết %Fe trong quặng sắt thì tính được *bao nhiêu sắt* lấy ra từ 1 tấn quặng. Bạn thử nghĩ: %O trong nước gần 89% nói lên điều gì?"
+      ]
+    },
+    {
+      "keys": [
+        "lop electron",
+        "so electron toi da",
+        "xep electron",
+        "2 8 8"
+      ],
+      "steps": [
+        "Với 20 nguyên tố đầu: lớp thứ nhất chứa *tối đa 2* electron, lớp thứ hai *tối đa 8*, lớp thứ ba (đến Ca) *tối đa 8*.",
+        "Bạn thử xếp 11 electron của Na vào các lớp: lớp 1 có mấy, lớp 2 có mấy, lớp ngoài cùng còn mấy?"
+      ]
+    },
+    {
+      "keys": [
+        "lien ket hoa hoc la gi",
+        "tai sao nguyen tu lien ket",
+        "vi sao nguyen tu lien ket",
+        "vi sao cac nguyen tu"
+      ],
+      "steps": [
+        "Các nguyên tử (trừ khí hiếm) *chưa bền*: lớp electron ngoài cùng chưa đủ như khí hiếm.",
+        "Để bền hơn, chúng *nhường, nhận hoặc dùng chung* electron với nhau, và thế là tạo thành liên kết. Bạn thử nêu một ví dụ cho mỗi cách nhé."
+      ]
+    }
+  ]
 }

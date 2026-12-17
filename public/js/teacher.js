@@ -168,7 +168,7 @@ function assignmentCard(a, R) {
     <div class="scroll"><table class="gv-table"><thead><tr><th>Học sinh</th><th>% hoàn thành</th><th>Điểm thử sức</th><th>Số câu còn sai</th><th>Thắc mắc mở</th><th>Trạng thái</th></tr></thead>
     <tbody>${rows.sort((x, y) => y.pct - x.pct).map((r) => `<tr><td>${esc(r.s.name)}${r.live ? ' <span class="tag live">máy này</span>' : ''}</td>
       <td><div class="mini-bar"><i style="width:${r.pct}%"></i></div><small>${r.pct}%</small></td>
-      <td class="num">${r.quiz != null ? `${r.quiz}/${l.quiz.length}` : '–'}</td>
+      <td class="num">${r.quiz != null ? `${r.quiz}/${Store.quizSize(l)}` : '–'}</td>
       <td class="num ${r.wrong ? 'bad' : ''}">${r.wrong}</td><td class="num">${r.notes}</td>
       <td><span class="st st-${r.status[0]}">${r.status[1]}</span></td></tr>`).join('')}</tbody></table></div></section>`;
 }

@@ -27,7 +27,22 @@ export function mountPuppy(content, config, hooks = {}) {
   dock.innerHTML = `<div class="pup-bubble" hidden></div><button class="pup-btn" aria-label="Mở khung hỏi Puppy"><puppy-mascot mood="happy" size="92"></puppy-mascot></button>`;
   document.body.append(dock);
   $('.pup-btn', dock).onclick = () => (chat.open ? closeChat() : openChat());
-  if (innerWidth > 760) setTimeout(() => puppySay(Voice.settings.lang === 'en' ? 'Stuck? Click me to ask!' : 'Bí chỗ nào thì bấm vào Puppy nhé!', { speak: false }), 1500);
+  // lời mời "bấm vào Puppy": chỉ một lần mỗi phiên học (không hiện lại ở mỗi lần tải trang)
+  let shown = false;
+  try { shown = sessionStorage.getItem('hoc-ban.pupHint') === '1'; sessionStorage.setItem('hoc-ban.pupHint', '1'); } catch {}
+  if (innerWidth > 760 && !shown) setTimeout(() => puppySay(Voice.settings.lang === 'en' ? 'Stuck? Click me to ask!' : 'Bí chỗ nào thì bấm vào Puppy nhé!', { speak: false }), 1500);
+  // máy tính bảng & điện thoại: cuộn xuống → nút nổi lánh đi để không che nội dung; cuộn lên → hiện lại
+  let lastY = scrollY, busy = false;
+  addEventListener('scroll', () => {
+    if (busy) return; busy = true;
+    requestAnimationFrame(() => {
+      busy = false;
+      const y = scrollY, d = y - lastY;
+      if (Math.abs(d) < 6) return;
+      document.body.classList.toggle('fab-away', d > 0 && y > 80 && !chat.open);
+      lastY = y;
+    });
+  }, { passive: true });
 }
 
 // Đổi biểu cảm của Puppy (nút trợ lý + khung chat): 'thinking' khi HS mở gợi ý, 'cheering' khi trả lời đúng.

@@ -81,10 +81,14 @@ export function answerNote(studentId, noteId, { reply, done = true }) {
 }
 
 // ---------------- THỐNG KÊ ----------------
+// Thử sức: mỗi lượt rút ngẫu nhiên QUIZ_N câu từ ngân hàng của bài; cần đúng ≥ 75% (3/4) mới tính hoàn thành.
+export const quizSize = (l) => Math.min(l.quizSize || 4, l.quiz.length);
+export const quizPass = (l) => Math.ceil(quizSize(l) * 0.75);
+export const quizPassed = (p, l) => p.quiz != null && p.quiz >= quizPass(l);
 export function lessonPct(P, l) {
   const p = P[l.id] || blankLesson();
   const total = l.slides.length * 2 + 1;
-  const done = p.seen.filter((x) => l.slides.some((s) => s.id === x)).length + Object.values(p.checks).filter(Boolean).length + (p.quiz != null ? 1 : 0);
+  const done = p.seen.filter((x) => l.slides.some((s) => s.id === x)).length + Object.values(p.checks).filter(Boolean).length + (quizPassed(p, l) ? 1 : 0);
   return Math.min(100, Math.round((done / total) * 100));
 }
 export const stepTitle = (lid, sid) => {
@@ -115,7 +119,7 @@ export const LEVELS = [[0, 'Hạt nguyên tử'], [30, 'Phân tử nhỏ'], [60,
 export function stats(P) {
   const lessons = C.lessons.map((l) => {
     const p = P[l.id] || blankLesson();
-    return { id: l.id, code: l.code, title: l.title, color: l.color, pct: lessonPct(P, l), quiz: p.quiz, quizMax: l.quiz.length, started: p.seen.length > 0 };
+    return { id: l.id, code: l.code, title: l.title, color: l.color, pct: lessonPct(P, l), quiz: p.quiz, quizMax: quizSize(l), started: p.seen.length > 0 };
   });
   const pct = Math.round(lessons.reduce((t, x) => t + x.pct, 0) / lessons.length);
   const wrong = Object.entries(P.$.attempts).filter(([, a]) => a.ok === false).map(([key, a]) => ({ key, ...a }));

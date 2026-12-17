@@ -74,7 +74,7 @@ export function pickVoice(lang = settings.lang, gender = settings.gender) {
 export function voiceReport() {
   if (engineInUse() === 'server') return { ok: true, text: 'Giọng thần kinh (máy chủ) – tự nhiên nhất' };
   const { voice, genderMatch } = pickVoice();
-  if (!voice) return { ok: false, text: settings.lang === 'vi' ? 'Máy chưa có giọng tiếng Việt. Hãy dùng Microsoft Edge hoặc Chrome.' : 'No English voice found on this device.' };
+  if (!voice) return { ok: false, text: settings.lang === 'vi' ? 'Máy chưa có giọng tiếng Việt nên Puppy sẽ hiện phụ đề để bạn đọc. Muốn nghe giảng: mở trang bằng Microsoft Edge, hoặc cài giọng Tiếng Việt cho máy.' : 'No English voice found on this device.' };
   return { ok: genderMatch, text: voice.name + ' · ' + styleOf().label.replace(/^\S+\s/, '') + (genderMatch ? '' : ' · máy không có giọng ' + (settings.gender === 'nam' ? 'nam' : 'nữ') + ', Puppy chỉnh cao độ nhẹ để gần giống') };
 }
 
@@ -106,8 +106,29 @@ function speakSentence(s, voice, rate, pitch, lang, onPos) {
   });
 }
 
+// Máy KHÔNG có giọng của ngôn ngữ đang giảng (thường gặp: Chrome trên Windows chưa cài giọng Việt):
+// không để giọng tiếng Anh đọc sai tiếng Việt → chỉ hiện phụ đề, chạy theo tốc độ đọc.
+let warnedNoVoice = false;
+async function playSilent(sentences, t, lang) {
+  if (!warnedNoVoice) { warnedNoVoice = true; emit('novoice', { lang }); }
+  for (let si = 0; si < sentences.length; si++) {
+    const s = sentences[si];
+    emit('sentence', { index: si, total: sentences.length, sentence: s });
+    const n = Math.max(1, s.chunks.length);
+    const total = Math.max(1400, (s.say.length * 68) / (curRate * (s.rate || 1)));
+    for (let ci = 0; ci < n; ci++) {
+      emit('chunk', { sentence: si, chunk: ci });
+      if (!(await sleep(total / n, t))) return false;
+    }
+    if (si < sentences.length - 1 && !(await sleep(Math.max(250, s.pauseAfter || 0) / curRate, t))) return false;
+  }
+  return true;
+}
+export const hasVoiceFor = (lang = settings.lang) => !voices.length || !!pickVoice(lang).voice;
+
 async function playBrowser(sentences, t, lang) {
   const { voice, genderMatch } = pickVoice(lang);
+  if (!voice && voices.length) return playSilent(sentences, t, lang);
   // Cao độ cố định cho cả lượt đọc (theo chất giọng đã chọn) → không làm méo thanh điệu; không rung ngẫu nhiên.
   const st = styleOf();
   const pitch = genderMatch ? st.pitch[settings.gender] : settings.gender === 'nam' ? st.pitch.namFromNu : st.pitch.nuFromNam;

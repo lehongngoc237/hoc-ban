@@ -26,6 +26,7 @@ const say = {
     wrong: 'Hmm, chưa khớp lắm. Không sao đâu! Mình kiểm tra lại một bước nhé:',
     explainAsk: 'Bạn giải thích cho Puppy *cách bạn ra* kết quả đó được không? Kể từng bước nha.',
     hintPrefix: (k, n) => `Gợi ý ${k}/${n}: `,
+    unsure: 'Câu hỏi *hay* đó! Puppy chưa chắc trả lời đúng ý bạn, nên mình đừng đoán bừa nhé. Bạn ghi câu này vào *Sổ chuẩn bị* để thầy cô giải đáp trên lớp. Trong lúc chờ, bạn thử đọc lại bước học có từ khóa đó xem sao!',
   },
   en: {
     greet: "Hi! It's Puppy. Which part are you studying, and is anything feeling *a bit confusing*?",
@@ -42,6 +43,7 @@ const say = {
     wrong: "Hmm, not quite. That's okay! Let's re-check one step:",
     explainAsk: 'Can you explain to Puppy *how you got* that? Tell me step by step.',
     hintPrefix: (k, n) => `Hint ${k}/${n}: `,
+    unsure: "Great question! Puppy isn't sure it can answer that well, so let's not guess. Add it to your *notebook* so your teacher can explain in class. Meanwhile, re-read the step that mentions that key word!",
   },
 };
 
@@ -61,6 +63,20 @@ export function createHintEngine(content) {
         }
       }
     }
+    return best;
+  }
+
+  // Câu hỏi khái niệm thường gặp (data/content.json → "faq"): ưu tiên khi HS hỏi "vì sao / là gì / khác gì…"
+  const WHY = /(tai sao|vi sao|sao lai|la gi|\bkhac\b|cho nao|the nao|nhu the nao|co phai|de lam gi|why|what is|difference)/;
+  function findFaq(q) {
+    const nq = norm(q);
+    let best = null, score = 0;
+    (content.faq || []).forEach((f, i) => {
+      for (const k of f.keys) {
+        const nk = norm(k);
+        if (nk && nq.includes(nk) && nk.length > score) { score = nk.length; best = { id: 'faq:' + i, steps: f.steps }; }
+      }
+    });
     return best;
   }
 
@@ -115,9 +131,12 @@ export function createHintEngine(content) {
       return giveStep('item:' + ctx.item.q, steps);
     }
 
+    const faq = findFaq(q);
+    if (faq && (WHY.test(nq) || !findTopic(q, ctx.lessonId))) { st.topicSteps = faq.steps; return giveStep(faq.id, faq.steps, false); }
     const topic = findTopic(q, ctx.lessonId);
     if (topic) { st.topicSteps = topic.steps; return giveStep(topic.id, topic.steps, false); }
     if (looksLikeAnswer(q)) return { text: L.explainAsk };
+    if (WHY.test(nq) && CHEM.test(nq)) return { text: L.unsure, chips: ['note'] };
     if (!CHEM.test(nq) && !STUCK.test(nq)) return { text: L.offtopic };
     const g = L.generic[st.generic++ % L.generic.length];
     return { text: g, chips: [] };

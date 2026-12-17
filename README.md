@@ -313,7 +313,7 @@ Mục **Bài học** trên thanh menu, nút **"🗺️ Bắt đầu học trên 
 **Luật mở đảo:**
 - **Đảo Bài 5** (đảo Phòng thí nghiệm) mở sẵn.
 - **Đảo Bài 6** (đảo Pha lê) chỉ mở khi Bài 5 đạt **100%**. **Đảo Bài 7** (đảo Cân hóa trị) chỉ mở khi Bài 6 đạt 100%.
-- 100% nghĩa là đã xem hết các bước, trả lời đúng mọi câu hỏi nhanh và đã nộp bài Thử sức (cách tính `lessonPct` trong `store.js`).
+- 100% nghĩa là đã xem hết các bước, trả lời đúng mọi câu hỏi nhanh và **đúng ít nhất 3/4 câu Thử sức** (cách tính `lessonPct` trong `store.js`).
 
 **Trên bản đồ:**
 - Đảo đang khóa bị **mây mù** phủ (ảnh `dao-bai6-khoa.webp`, `dao-bai7-khoa.webp`), có **ổ khóa** trên đồng xu số và nhãn "Hoàn thành Bài … để mở".
@@ -325,7 +325,7 @@ Mục **Bài học** trên thanh menu, nút **"🗺️ Bắt đầu học trên 
 **Ở trong bài:**
 - Nút "← Bản đồ" thay cho "← Trang chủ". Các nút chuyển bài có 🔒 cho bài còn khóa.
 - Mở thẳng địa chỉ của bài còn khóa (ví dụ `#/bai/bai6`) sẽ hiện trang **"Bài 6 đang bị khóa"**, kèm thanh tiến độ của bài trước và nút "Học tiếp Bài 5" / "Về bản đồ".
-- Trang **Tổng kết** và kết quả **Thử sức** báo đảo tiếp theo đã mở, hoặc còn thiếu bao nhiêu %.
+- Trang **Tổng kết** và kết quả **Thử sức** báo đảo tiếp theo đã mở, hoặc còn thiếu bao nhiêu %. Khi chưa đủ 100%, trang Tổng kết liệt kê **từng việc còn thiếu** (kèm đường dẫn tới đúng bước), và tiêu đề đổi theo tiến độ ("Tổng kết Bài 5" → "Sắp xong Bài 5 rồi!" → "Mình đã chuẩn bị xong Bài 5!").
 
 **Vị trí các đảo:** đo theo % kích thước ảnh, gồm đường viền từng đảo và tọa độ đồng xu, khai báo ở đầu `public/js/island-map.js`. Nếu thay ảnh bản đồ khác thì chỉnh các tọa độ này.
 
@@ -376,4 +376,34 @@ Thanh công cụ ngang đã được thay bằng **cột menu dọc bên trái**
 Mục *Sắp có* chưa dẫn đi đâu: bấm vào chỉ kêu "cốc cốc". Khi làm xong trang mới, chỉ cần điền đường dẫn vào mảng `LIBRARY` (hoặc vào mục Liên hệ trong `sideNav`) ở đầu `public/js/app.js`, thay `null` bằng địa chỉ trang, ví dụ `'#/tro-choi'`.
 
 **Phía dưới cột menu:** thẻ ⭐ sao · 🔥 chuỗi ngày (bấm để xem thành tích), nút **Nhạc & âm thanh**, nút **Giọng Puppy**, bộ chuyển vai trò Học sinh / Giáo viên / Phụ huynh, tên tài khoản và nút đăng xuất. Giáo viên và phụ huynh vẫn có menu riêng của mình, trình bày cùng kiểu cột dọc.
+
+## 14. Thử sức, đáp án trộn, Puppy khi chưa có AI, nút nổi
+
+**Thử sức có ngân hàng câu hỏi.**
+- Mỗi bài có 10 câu trong `quiz` (4 câu gốc của giáo viên và 6 câu bổ sung). Mỗi lượt, Puppy rút ngẫu nhiên `quizSize` = 4 câu.
+- Cần **đúng ít nhất 3/4 câu** thì đảo mới đạt 100%.
+- Nộp bài xong, học sinh xem lời giải rồi bấm **"Làm lượt mới (câu hỏi khác)"**. Lượt mới ưu tiên những câu chưa có ở lượt trước, và kết quả tốt nhất được giữ lại.
+- **Thầy cô nên đọc lại 18 câu bổ sung** (câu thứ 5 đến 10 của mỗi bài) trong `data/content.json` hoặc trang soạn học liệu. Muốn đổi số câu mỗi lượt thì sửa `quizSize`.
+
+**Thứ tự phương án A–D được trộn.**
+- Áp dụng cho cả câu hỏi nhanh lẫn Thử sức.
+- Mỗi học sinh có một thứ tự riêng, cố định khi tải lại trang; mỗi lượt Thử sức mới thì trộn lại.
+- Đáp án được lưu theo chỉ số gốc, nên chấm điểm và thống kê của giáo viên không thay đổi. Puppy cũng hiểu khi học sinh gõ "chọn B" theo đúng thứ tự đang hiển thị.
+
+**Puppy khi chưa có AI** (chạy trên máy học sinh, không cần mạng) trả lời theo 3 lớp:
+1. Gợi ý từng nấc cho câu hỏi đang làm, và không bao giờ nói đáp án.
+2. **Câu hỏi khái niệm thường gặp** (mục `faq` trong `data/content.json`, 12 chủ đề như: vì sao dùng amu mà không dùng gam, nguyên tử khác phân tử thế nào, vì sao nước muối dẫn điện, ion là gì…). Puppy giải thích từng bước rồi hỏi ngược lại học sinh. Thầy cô thêm câu bằng cách bổ sung `keys` (từ khóa, viết không dấu cũng được) và `steps`.
+3. Gặp câu "vì sao / là gì" mà Puppy chưa có dữ liệu: Puppy nói thật là **chưa chắc** và gợi ý ghi vào **Sổ chuẩn bị** để hỏi thầy cô, không đoán bừa.
+
+**Máy không có giọng tiếng Việt** (hay gặp ở Chrome trên Windows): Puppy **không** đọc bằng giọng tiếng Anh nữa. Trang hiện phụ đề chạy theo tốc độ đọc và báo một lần "Máy này chưa có giọng tiếng Việt…". Khi có khóa Google TTS, giọng máy chủ sẽ dùng được ở mọi máy.
+
+**Nút nổi (Puppy, Tra cứu BTH) không che nội dung:**
+- Máy tính: trang chừa sẵn một cột bên phải cho hai nút này, và nút Tra cứu BTH thu gọn thành ô vuông.
+- Máy tính bảng và điện thoại: cuộn xuống thì hai nút lánh đi, cuộn lên thì hiện lại. Trên điện thoại, nút BTH chỉ còn biểu tượng.
+- Lời mời "Bí chỗ nào thì bấm vào Puppy nhé!" chỉ hiện một lần mỗi phiên học.
+
+**Điện thoại:**
+- Trang chủ đưa tiêu đề và nút "Bắt đầu học" lên đầu; Puppy nhỏ gọn bên dưới.
+- Bản đồ đảo to gần gấp đôi, vuốt ngang để xem, tự cuộn tới đảo đang học, và có lời nhắc "↔ Vuốt để xem cả bản đồ".
+- Trang đăng nhập: khẩu hiệu xuống dòng để nút "Bỏ qua" không bị cắt.
 

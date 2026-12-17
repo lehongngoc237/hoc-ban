@@ -62,6 +62,7 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
 
   host.innerHTML = `
   <div class="imap ${big ? 'big' : ''}">
+    <div class="imap-scroll" id="imapScroll">
     <div class="imap-stage" id="imapStage">
       <img class="imap-bg" src="img/map/ban-do.webp" srcset="img/map/ban-do-1200.webp 1200w, img/map/ban-do.webp 2000w" sizes="(max-width: 760px) 100vw, 1180px"
         width="2000" height="1125" alt="Bản đồ Chủ đề 2: ba hòn đảo Bài 5, Bài 6, Bài 7 nối với nhau bằng đường mòn và cầu đá">
@@ -81,6 +82,8 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
           ${!s.unlocked ? `<span class="imap-tag" style="left:${(ISLANDS[s.i].tag || [x])[0]}%;top:${(ISLANDS[s.i].tag || [x, y - 14])[1]}%">${ICO.lock}<span>Hoàn thành ${esc(s.prev.code)} để mở</span></span>` : ''}`; }).join('')}
       ${cur ? `<div class="imap-pup" style="left:${ISLANDS[cur.i].coin[0] - 9.6}%;top:${ISLANDS[cur.i].coin[1] - 17}%" aria-hidden="true">${PuppyMascot({ mood: 'happy', size: 90, waving: true })}<span class="say">Học ở đây nè!</span></div>` : ''}
       <div class="imap-card" id="imapCard" role="dialog" aria-live="polite" hidden></div>
+    </div>
+    <span class="imap-swipe" aria-hidden="true">↔ Vuốt để xem cả bản đồ</span>
     </div>
     <div class="imap-legend" role="list">
       ${states.map((s) => `<button type="button" role="listitem" class="leg ${s.done ? 'done' : s.unlocked ? 'open' : 'locked'}" data-i="${s.i}" style="--lc:${s.l.color}">
@@ -107,14 +110,14 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
       <div class="hd"><span class="code">${esc(l.code)} · ${esc(ISLANDS[i].label)}</span>${s.unlocked ? `<span class="ring sm" style="--p:${s.p}"><i>${s.p}%</i></span>` : `<span class="lockic">${ICO.lock}</span>`}</div>
       <h3>${esc(tr(l, 'title'))}</h3>
       <ul>${l.goals.slice(0, 3).map((g) => `<li>${fmt(g, true)}</li>`).join('')}</ul>
-      <p class="meta">⏱ ~${l.minutes || 20} phút · ${l.slides.length} bước · ${l.quiz.length} câu thử sức</p>
+      <p class="meta">⏱ ~${l.minutes || 20} phút · ${l.slides.length} bước · ${Math.min(l.quizSize || 4, l.quiz.length)} câu thử sức</p>
       ${s.unlocked
         ? `<a class="btn primary" href="#/bai/${l.id}">${action} →</a>`
         : `<p class="why">${ICO.lock}<span>Đảo này còn bị mây mù che. Hoàn thành <b>${esc(s.prev.code)}</b> (hiện ${pct(s.prev)}%) để mở nhé!</span></p>
            <a class="btn" href="#/bai/${s.prev.id}">Tới ${esc(s.prev.code)} →</a>`}`;
     // điện thoại: thẻ nằm ngay dưới bản đồ; màn hình rộng: thẻ nổi cạnh đảo
     const stage = host.querySelector('#imapStage');
-    if (matchMedia('(max-width: 760px)').matches) { if (card.parentNode === stage) stage.after(card); }
+    if (matchMedia('(max-width: 760px)').matches) { if (card.parentNode === stage) host.querySelector('#imapScroll').after(card); }
     else if (card.parentNode !== stage) stage.append(card);
     card.hidden = false;
     card.querySelector('.x').onclick = hide;
@@ -129,6 +132,16 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
   host.querySelectorAll('.imap-hit .isl.open').forEach((el) => el.addEventListener('dblclick', () => { location.hash = `#/bai/${states[+el.dataset.i].l.id}`; }));
   host.querySelector('#imapStage').addEventListener('click', (e) => { if (!card.contains(e.target)) hide(); });
   host.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) { hide(); e.stopPropagation(); } });
+
+  // điện thoại: bản đồ to hơn khung nhìn → cuộn ngang tới đảo đang học; vuốt lần đầu thì ẩn lời nhắc
+  const scroller = host.querySelector('#imapScroll');
+  requestAnimationFrame(() => {
+    if (scroller.scrollWidth <= scroller.clientWidth + 2) return;
+    scroller.classList.add('can-swipe');
+    const focus = cur || states.find((s) => s.unlocked) || states[0];
+    scroller.scrollLeft = (ISLANDS[focus.i].coin[0] / 100) * scroller.scrollWidth - scroller.clientWidth / 2;
+    scroller.addEventListener('scroll', () => scroller.classList.add('swiped'), { once: true, passive: true });
+  });
 
   // bản đồ "sống": thuyền, khói, thác nước, cá nhảy… (tự dừng khi khuất màn hình)
   startAmbient(host.querySelector('#imapStage'));
