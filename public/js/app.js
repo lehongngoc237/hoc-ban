@@ -46,41 +46,121 @@ async function loadContent() {
 }
 
 // ---------- thanh trên ----------
+// ---------- CỘT MENU DỌC BÊN TRÁI (điện thoại: ngăn kéo mở bằng nút ☰) ----------
+const SI = (d) => `<svg class="si" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  home: SI('<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.2V20h4.8v-5.6h3.4V20h4.8V9.2"/>'),
+  lib: SI('<rect x="3.5" y="4" width="4.6" height="16" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="16" rx="1.2"/><path d="m15.7 5.3 3.9-1 3 14.6-3.9 1z"/><path d="M3.5 8h4.6M9.7 8h4.6"/>'),
+  mail: SI('<rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="m4 7.2 8 6 8-6"/>'),
+  lecture: SI('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/><path d="m10.4 7.6 4.2 2.4-4.2 2.4z"/>'),
+  game: SI('<path d="M7.2 8h9.6a4.2 4.2 0 0 1 4.2 4.2v2.6a2.6 2.6 0 0 1-4.6 1.6L15 15H9l-1.4 1.4A2.6 2.6 0 0 1 3 14.8v-2.6A4.2 4.2 0 0 1 7.2 8z"/><path d="M8 10.6v3.2M6.4 12.2h3.2"/><path d="M15.4 11.6h.01M17.6 13.2h.01" stroke-width="2.6"/>'),
+  cube: SI('<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'),
+  table: SI('<rect x="3" y="3.5" width="5" height="5" rx="1"/><rect x="16" y="3.5" width="5" height="5" rx="1"/><rect x="3" y="10.5" width="5" height="5" rx="1"/><rect x="9.5" y="10.5" width="5" height="5" rx="1"/><rect x="16" y="10.5" width="5" height="5" rx="1"/><path d="M3 19.5h18"/>'),
+  molecule: SI('<circle cx="12" cy="6.6" r="3"/><circle cx="5.8" cy="17" r="2.6"/><circle cx="18.2" cy="17" r="2.6"/><path d="m10.4 9.2-3.2 5.4M13.6 9.2l3.2 5.4M8.5 17h7"/>'),
+  note: SI('<path d="M6.5 3H17a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5z"/><path d="M6.5 3v18M4.5 7.5h4M4.5 12h4M4.5 16.5h4M10.5 8h5.5M10.5 11.5h4"/>'),
+  users: SI('<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>'),
+  task: SI('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m8.5 12.5 2.2 2.2 4.6-4.6"/>'),
+  card: SI('<rect x="3" y="5" width="18" height="14" rx="2.4"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16a3 3 0 0 1 6 0M14 10h4.5M14 13.5h3.5"/>'),
+  chat: SI('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'),
+  chart: SI('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'),
+  target: SI('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'),
+  chev: SI('<path d="m6 9 6 6 6-6"/>'),
+  menu: SI('<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'),
+  close: SI('<path d="M6 6l12 12M18 6 6 18"/>'),
+  voice: '<svg class="si fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  out: SI('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>'),
+};
+// Học sinh: Trang chủ · Thư viện học liệu số (6 mục con) · Liên hệ. Mục chưa thiết kế: href = null → không dẫn đi đâu.
+const LIBRARY = [
+  ['#/ban-do', 'ban-do', 'Bài giảng điện tử', 'lecture'],
+  [null, 'tro-choi', 'Trò chơi luyện tập', 'game'],
+  [null, 'mo-hinh-3d', 'Kho mô hình 3D', 'cube'],
+  ['#/bang-tuan-hoan', 'bang-tuan-hoan', 'Bảng tuần hoàn 20 nguyên tố hóa học', 'table'],
+  ['#/xuong', 'xuong', 'Xưởng ghép phân tử', 'molecule'],
+  ['#/so-tay', 'so-tay', 'Sổ chuẩn bị', 'note'],
+];
 const NAVS = {
-  hs: () => [['#/', 'home', 'Trang chủ', 'Trang chủ'], ['#/ban-do', 'ban-do', 'Bài học', 'Bài học'], ['#/xuong', 'xuong', 'Xưởng phân tử', 'Xưởng'], ['#/bang-tuan-hoan', 'bang-tuan-hoan', 'Bảng tuần hoàn', 'BTH'], ['#/so-tay', 'so-tay', 'Sổ chuẩn bị', 'Sổ tay']],
-  gv: () => [['#/gv/lop', 'lop', 'Lớp học', 'Lớp'], ['#/gv/giao', 'giao', 'Giao bài & tiến độ', 'Giao bài'], ['#/gv/so', 'so', 'Sổ chuẩn bị cả lớp', 'Sổ lớp'], ['#/gv/the', 'the', 'Thẻ đăng nhập', 'Thẻ'], ['#/gv/tin', 'tin', 'Tin nhắn PH', 'Tin nhắn']],
-  ph: () => [['#/ph/bao-cao', 'bao-cao', 'Báo cáo học tập', 'Báo cáo'], ['#/ph/tap-trung', 'tap-trung', 'Giờ học tập trung', 'Tập trung'], ['#/ph/tin', 'tin', 'Nhắn giáo viên', 'Nhắn GV']],
+  gv: () => [['#/gv/lop', 'lop', 'Lớp học', 'users'], ['#/gv/giao', 'giao', 'Giao bài & tiến độ', 'task'], ['#/gv/so', 'so', 'Sổ chuẩn bị cả lớp', 'note'], ['#/gv/the', 'the', 'Thẻ đăng nhập', 'card'], ['#/gv/tin', 'tin', 'Tin nhắn phụ huynh', 'chat']],
+  ph: () => [['#/ph/bao-cao', 'bao-cao', 'Báo cáo học tập', 'chart'], ['#/ph/tap-trung', 'tap-trung', 'Giờ học tập trung', 'target'], ['#/ph/tin', 'tin', 'Nhắn giáo viên', 'chat']],
 };
 const ROLE_HOME = { hs: '#/', gv: '#/gv/lop', ph: '#/ph/bao-cao' };
+const SOON = 'title="Mục này đang được thiết kế – sắp có" aria-disabled="true" data-sfx="deny"';
+const navItem = (href, key, label, ic, cls = 'sb-item') => href
+  ? `<a class="${cls}" href="${href}" data-nav="${key}"><span class="sb-ic">${ICONS[ic]}</span><span class="sb-t">${label}</span></a>`
+  : `<a class="${cls} soon" ${SOON}><span class="sb-ic">${ICONS[ic]}</span><span class="sb-t">${label} <em class="sb-soon">Sắp có</em></span></a>`;
+const LIB_KEY = 'hoc-ban.side.lib';
+function sideNav(r) {
+  if (r !== 'hs') return NAVS[r]().map(([h, k, t, ic]) => navItem(h, k, t, ic)).join('');
+  let open = true;
+  try { open = localStorage.getItem(LIB_KEY) !== '0'; } catch {}
+  return `${navItem('#/', 'home', 'Trang chủ', 'home')}
+    <div class="sb-group ${open ? 'open' : ''}">
+      <button type="button" class="sb-item sb-parent" id="sbLibBtn" aria-expanded="${open}" aria-controls="sbLib"><span class="sb-ic">${ICONS.lib}</span><span class="sb-t">Thư viện học liệu số</span><span class="sb-chev">${ICONS.chev}</span></button>
+      <div class="sb-sub" id="sbLib" role="group" aria-label="Thư viện học liệu số">${LIBRARY.map(([h, k, t, ic]) => navItem(h, k, t, ic, 'sb-item sb-child')).join('')}</div>
+    </div>
+    ${navItem(null, 'lien-he', 'Liên hệ', 'mail')}`;
+}
+const setSide = (open) => {
+  document.body.classList.toggle('side-open', open);
+  $('#sideOpen')?.setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(() => $('.side .sb-item.on, .side .sb-item[href]')?.focus({ preventScroll: true }), 220);
+};
 function header() {
   const r = role();
   document.body.dataset.role = r;
+  const ROLE_NAME = { hs: 'Học sinh', gv: 'Giáo viên', ph: 'Phụ huynh' };
+  const sub = r === 'gv' ? 'Bàn làm việc của giáo viên' : r === 'ph' ? 'Góc phụ huynh' : esc(C.site.topic);
   $('#top').innerHTML = `
-    <a class="brand" href="${ROLE_HOME[r]}"><img class="logo" src="img/logo.svg" alt="" width="44" height="44"><span><b>${esc(C.site.title)}</b><small>${r === 'gv' ? 'Bàn làm việc của giáo viên' : r === 'ph' ? 'Góc phụ huynh' : esc(C.site.topic)}</small></span></a>
-    <nav class="nav">${NAVS[r]().map(([h, k, full, short]) => `<a href="${h}" data-nav="${k}"><span class="full">${full}</span><span class="short">${short}</span></a>`).join('')}</nav>
-    <div class="tools">
-      <div class="roles seg" role="tablist" aria-label="Chuyển vai trò">
-        <button data-r="hs" role="tab" aria-selected="${r === 'hs'}" class="${r === 'hs' ? 'on' : ''}">🎒<span> Học sinh</span></button>
-        <button data-r="gv" role="tab" aria-selected="${r === 'gv'}" class="${r === 'gv' ? 'on' : ''}">🍎<span> Giáo viên</span></button>
-        <button data-r="ph" role="tab" aria-selected="${r === 'ph'}" class="${r === 'ph' ? 'on' : ''}">🏠<span> Phụ huynh</span></button>
+    <div class="mbar">
+      <button type="button" class="mbar-btn" id="sideOpen" aria-controls="sidePanel" aria-expanded="false" aria-label="Mở menu">${ICONS.menu}</button>
+      <a class="mbar-brand" href="${ROLE_HOME[r]}"><img src="img/logo.svg" alt="" width="34" height="34"><b>${esc(C.site.title)}</b></a>
+    </div>
+    <div class="side-scrim" id="sideScrim"></div>
+    <div class="side" id="sidePanel">
+      <div class="sb-head">
+        <a class="sb-brand" href="${ROLE_HOME[r]}"><img class="logo" src="img/logo.svg" alt="" width="46" height="46"><span><b>${esc(C.site.title)}</b><small>${sub}</small></span></a>
+        <button type="button" class="sb-close" id="sideClose" aria-label="Đóng menu">${ICONS.close}</button>
       </div>
-      ${r === 'hs' ? `<button class="tool me-chip" id="btnMe" title="Sao · chuỗi ngày · thành tích của học sinh"></button>` : ''}
-      <div class="acct"><span class="acct-n" id="acctName"></span><button class="acct-out" id="btnLogout" title="Đăng xuất" aria-label="Đăng xuất"><span class="lo-t">Đăng xuất</span><svg class="lo-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      <button class="tool snd-tool" id="btnSound" aria-haspopup="dialog" title="Nhạc nền & âm thanh (không lời)">${SND_ICON}</button>
-      <button class="tool" id="btnVoice" aria-haspopup="dialog" title="Ngôn ngữ, giọng, tốc độ, phụ đề"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tool-lb" id="voiceLabel"></span></button>
+      <nav class="sb-nav" aria-label="Menu chính">${sideNav(r)}</nav>
+      <div class="sb-foot">
+        ${r === 'hs' ? `<button type="button" class="sb-me" id="btnMe" title="Sao · chuỗi ngày · thành tích của học sinh"></button>` : ''}
+        <div class="sb-tools">
+          <button type="button" class="sb-tool snd-tool" id="btnSound" aria-haspopup="dialog" title="Nhạc nền & âm thanh (không lời)">${SND_ICON}<span>Nhạc & âm thanh</span></button>
+          <button type="button" class="sb-tool" id="btnVoice" aria-haspopup="dialog" title="Ngôn ngữ, giọng, tốc độ, phụ đề">${ICONS.voice}<span>Giọng Puppy<small id="voiceLabel"></small></span></button>
+        </div>
+        <div class="sb-roles seg" role="tablist" aria-label="Chuyển vai trò">
+          <button data-r="hs" role="tab" aria-selected="${r === 'hs'}" class="${r === 'hs' ? 'on' : ''}"><i aria-hidden="true">🎒</i>Học sinh</button>
+          <button data-r="gv" role="tab" aria-selected="${r === 'gv'}" class="${r === 'gv' ? 'on' : ''}"><i aria-hidden="true">🍎</i>Giáo viên</button>
+          <button data-r="ph" role="tab" aria-selected="${r === 'ph'}" class="${r === 'ph' ? 'on' : ''}"><i aria-hidden="true">🏠</i>Phụ huynh</button>
+        </div>
+        <div class="sb-acct">
+          <span class="sb-av" aria-hidden="true">${esc((Auth.account()?.name || 'K').trim().split(/\s+/).pop().charAt(0).toUpperCase())}</span>
+          <span class="sb-who"><b id="acctName"></b><small>${ROLE_NAME[r]}</small></span>
+          <button type="button" class="sb-out" id="btnLogout" title="Đăng xuất" aria-label="Đăng xuất">${ICONS.out}</button>
+        </div>
+      </div>
     </div>`;
   $('#btnVoice').onclick = toggleVoicePanel;
   $('#btnSound').onclick = toggleSoundPanel;
   updateSoundBtn();
-  $$('.roles button').forEach((b) => (b.onclick = () => switchRole(b.dataset.r)));
+  $$('.sb-roles button').forEach((b) => (b.onclick = () => switchRole(b.dataset.r)));
   if ($('#btnMe')) $('#btnMe').onclick = toggleMePanel;
+  const lib = $('#sbLibBtn');
+  if (lib) lib.onclick = () => {
+    const g = lib.parentElement, open = !g.classList.contains('open');
+    g.classList.toggle('open', open); lib.setAttribute('aria-expanded', String(open));
+    try { localStorage.setItem(LIB_KEY, open ? '1' : '0'); } catch {}
+  };
+  $('#sideOpen').onclick = () => setSide(!document.body.classList.contains('side-open'));
+  $('#sideClose').onclick = () => setSide(false);
+  $('#sideScrim').onclick = () => setSide(false);
   const acc = Auth.account();
-  const ROLE_NAME = { hs: 'Học sinh', gv: 'Giáo viên', ph: 'Phụ huynh' };
-  $('#acctName').innerHTML = `<span aria-hidden="true">👤</span> <span class="acct-t">${esc(acc?.name || 'Khách')}</span>`;
-  $('#acctName').title = `${acc?.name || ''}${acc?.email ? ' · ' + acc.email : ''} · đăng nhập ${{ google: 'bằng Google', email: 'bằng email', card: 'bằng thẻ', demo: 'học thử' }[acc?.method] || ''} · vai trò ${ROLE_NAME[acc?.role] || ''}`;
-  $('#btnLogout').onclick = () => { Voice.stop(); Auth.signOut(); lastRole = null; location.hash = '#/dang-nhap'; };
+  $('#acctName').textContent = acc?.name || 'Khách';
+  $('#acctName').parentElement.title = `${acc?.name || ''}${acc?.email ? ' · ' + acc.email : ''} · đăng nhập ${{ google: 'bằng Google', email: 'bằng email', card: 'bằng thẻ', demo: 'học thử' }[acc?.method] || ''} · vai trò ${ROLE_NAME[acc?.role] || ''}`;
+  $('#btnLogout').onclick = () => { Voice.stop(); Auth.signOut(); lastRole = null; setSide(false); location.hash = '#/dang-nhap'; };
   updateVoiceLabel(); updateMe();
 }
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('side-open')) setSide(false); });
 // nhớ trang đang mở của từng vai trò để chuyển qua lại không mất chỗ
 function switchRole(r) {
   const cur = role();
@@ -98,7 +178,7 @@ function updateMe() {
   lastLevel = { sid: SID, level: st.level, stars: st.stars };
   const f = Store.focus();
   b.title = `${me?.name || 'Học sinh'} · ${st.level} · bấm để xem thành tích`;
-  b.innerHTML = `<span class="me-s">⭐ ${st.stars}</span><span class="me-f">🔥 ${st.streak}</span>${f.on ? '<span class="me-focus" title="Phụ huynh đang bật Giờ học tập trung">🎯</span>' : ''}`;
+  b.innerHTML = `<span class="me-s">⭐ ${st.stars} sao</span><span class="me-f">🔥 ${st.streak} ngày</span>${f.on ? '<span class="me-focus" title="Phụ huynh đang bật Giờ học tập trung">🎯</span>' : ''}<span class="me-l">${esc(st.level)} ›</span>`;
 }
 function toggleMePanel() {
   let pn = $('#mePanel');
@@ -682,7 +762,12 @@ function route() {
   loadP(); // luôn đọc dữ liệu mới nhất (giáo viên có thể vừa phản hồi, phụ huynh vừa bật chế độ…)
   if (r !== lastRole) { lastRole = r; header(); }
   Sound.scene('site');
-  $$('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.nav === (r === 'hs' ? (page === 'bai' ? 'ban-do' : page || 'home') : a || (r === 'gv' ? 'lop' : 'bao-cao'))));
+  const navKey = r === 'hs' ? (page === 'bai' ? 'ban-do' : page || 'home') : a || (r === 'gv' ? 'lop' : 'bao-cao');
+  $$('.sb-nav [data-nav]').forEach((x) => { const on = x.dataset.nav === navKey; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+  const libOn = !!$('.sb-sub .sb-item.on');
+  $('.sb-group')?.classList.toggle('has-on', libOn);
+  if (libOn) { $('.sb-group')?.classList.add('open'); $('#sbLibBtn')?.setAttribute('aria-expanded', 'true'); }
+  setSide(false);
   labDraw = null;
   updateBTHFab(r === 'hs' ? page : null);
   document.getElementById('pup-dock')?.toggleAttribute('hidden', r !== 'hs');

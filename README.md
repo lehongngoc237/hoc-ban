@@ -358,3 +358,22 @@ Toàn bộ âm thanh do trình duyệt **tự tổng hợp bằng Web Audio** (`
 
 **Muốn sửa nhạc:** giai điệu nhạc chờ nằm ở `MEL_A`, `MEL_B` (mỗi ô là một móc đơn, `null` = ngân tiếp, `0` = nghỉ) và hợp âm ở `CH_A`, `CH_B`. Hợp âm của nhạc nền nằm ở `SITE_PROG`. Âm phản hồi khai báo trong `SFX`. Gắn âm riêng cho một nút bằng `data-sfx="tên"` (ví dụ `data-sfx="confirm"`), hoặc tắt bằng `data-sfx="none"`.
 
+## 13. Cột menu dọc bên trái
+
+Thanh công cụ ngang đã được thay bằng **cột menu dọc bên trái**. Trên máy tính bảng và điện thoại, cột này là **ngăn kéo** mở bằng nút **☰** ở thanh nhỏ phía trên; đóng bằng ✕, chạm ra ngoài hoặc phím Esc.
+
+**Menu của học sinh** gồm 3 mục chính:
+1. **Trang chủ**: giữ nguyên như cũ.
+2. **Thư viện học liệu số** (bấm để thu gọn/mở; trang tự nhớ lựa chọn):
+   - Bài giảng điện tử → bản đồ đảo học tập (`#/ban-do`)
+   - Trò chơi luyện tập · *Sắp có*
+   - Kho mô hình 3D · *Sắp có*
+   - Bảng tuần hoàn 20 nguyên tố hóa học → `#/bang-tuan-hoan`
+   - Xưởng ghép phân tử → `#/xuong`
+   - Sổ chuẩn bị → `#/so-tay`
+3. **Liên hệ** · *Sắp có*
+
+Mục *Sắp có* chưa dẫn đi đâu: bấm vào chỉ kêu "cốc cốc". Khi làm xong trang mới, chỉ cần điền đường dẫn vào mảng `LIBRARY` (hoặc vào mục Liên hệ trong `sideNav`) ở đầu `public/js/app.js`, thay `null` bằng địa chỉ trang, ví dụ `'#/tro-choi'`.
+
+**Phía dưới cột menu:** thẻ ⭐ sao · 🔥 chuỗi ngày (bấm để xem thành tích), nút **Nhạc & âm thanh**, nút **Giọng Puppy**, bộ chuyển vai trò Học sinh / Giáo viên / Phụ huynh, tên tài khoản và nút đăng xuất. Giáo viên và phụ huynh vẫn có menu riêng của mình, trình bày cùng kiểu cột dọc.
+
