@@ -24,6 +24,7 @@ export function mountPuppy(content, config, hooks = {}) {
   C = content; CONFIG = config; HOOKS = hooks; offline = createHintEngine(C);
   const dock = document.createElement('div');
   dock.id = 'pup-dock';
+  dock.setAttribute('role', 'complementary'); dock.setAttribute('aria-label', 'Trợ lý Puppy');
   dock.innerHTML = `<div class="pup-bubble" hidden></div><button class="pup-btn" aria-label="Mở khung hỏi Puppy"><puppy-mascot mood="happy" size="92"></puppy-mascot></button>`;
   document.body.append(dock);
   $('.pup-btn', dock).onclick = () => (chat.open ? closeChat() : openChat());

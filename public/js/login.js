@@ -216,11 +216,11 @@ export function viewLogin(main, { onLogin }) {
         <h1 class="hb-title"><span>Chuẩn bị ở nhà,</span><span class="blue">tự tin trên lớp.</span></h1>
         <p class="hb-desc">Học liệu số chủ đề “Phân tử - Liên kết hóa học” KHTN 7</p>
         <p class="hb-tag">Học không khó - Có Puppy lo</p>
-        <div class="hb-pills">
-          <span class="hb-pill">${ICON.lesson}Bài giảng Xem – Thử – Hỏi</span>
-          <span class="hb-pill">${ICON.lab}Xưởng phân tử</span>
-          <span class="hb-pill">${ICON.book}Sổ chuẩn bị</span>
-        </div>
+        <ul class="hb-pills" aria-label="Trong Học Bàn có">
+          <li class="hb-pill">${ICON.lesson}Bài giảng điện tử</li>
+          <li class="hb-pill">${ICON.lab}Xưởng ghép phân tử</li>
+          <li class="hb-pill">${ICON.book}Sổ chuẩn bị</li>
+        </ul>
         <div class="hb-pup2" id="hbPup2" aria-hidden="true">${PuppyMascot({ mood: 'happy', size: 170, waving: true, label: 'Puppy vẫy tay chào' })}</div>
       </section>
       <div class="hb-under" id="hbUnder">

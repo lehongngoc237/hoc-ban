@@ -12,8 +12,14 @@ import * as Voice from './voice.js';
 import { openChat, setPuppyContext } from './puppy.js';
 import { chime, setChime } from './chime.js';
 import { openModal } from './modal.js';
-import { mountGames } from './ptable-games.js';
-import { mountBondSim } from './bond-sim.js';
+// Trò chơi (kèm căn phòng khám phá) và mô phỏng liên kết chỉ tải khi mở → trang đầu nhẹ hơn ~80 KB
+const lazyBuild = (load, pick, args) => (body) => {
+  let inner = null, closed = false;
+  body.innerHTML = '<p class="muted" style="padding:20px">Đang mở…</p>';
+  load().then((m) => { if (closed) return; body.innerHTML = ''; inner = m[pick](body, args()); })
+    .catch(() => { body.innerHTML = '<p class="muted" style="padding:20px">Chưa tải được, bạn kiểm tra mạng rồi thử lại nhé.</p>'; });
+  return { stop: () => { closed = true; inner?.stop?.(); } }; // khi đóng bảng: dừng hoạt hình của trò chơi / mô phỏng
+};
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -81,7 +87,7 @@ const BOND_LABEL = { ion: 'Hay nhường e → ion dương', both: 'Nhận e (io
 const elColor = (e, mode = 'cat') => (mode === 'outer' ? OUTER_C[outer(e.z)] : mode === 'bond' ? BOND_C[bondInfo(e.s).kind] : CATS[e.cat].bg);
 const catStyle = (e) => `--cb:${CATS[e.cat].bg};--ci:${CATS[e.cat].ink};--el:${CATS[e.cat].bg}`;
 function tile(e, mode) {
-  return `<button type="button" class="bt-el" data-s="${e.s}" style="--el:${elColor(e, mode)}" aria-label="${e.en}, số hiệu ${e.z}">
+  return `<button type="button" class="bt-el" data-s="${e.s}" style="--el:${elColor(e, mode)}" title="${e.en} – số hiệu ${e.z}">
     <span class="r1"><span>${e.z}</span>${IC.volLow}</span><span class="r2"><b>${e.s}</b><span class="nm">${e.en}</span></span><span class="ms">${fmtMass(e.mass)}</span></button>`;
 }
 function gridHTML(mode = 'cat', mini = false) {
@@ -110,7 +116,7 @@ export function viewPeriodic(main, start = 'H') {
     <header class="bth-hero">
       <div class="bth-brand"><span class="bth-atom">${IC.atom}</span>
         <div><div class="bth-tags"><span class="bth-tag">Hóa Học &amp; KHTN THCS</span><span class="bth-prog">Chương trình GDPT 2018 (Danh pháp IUPAC)</span></div>
-          <h1>Bảng Tuần Hoàn 20 Nguyên Tố Đầu Tiên</h1></div></div>
+          <h1>Bảng Tuần Hoàn 20 Nguyên Tố Hóa Học</h1></div></div>
       <div class="bth-actions">
         <button type="button" class="bth-btn ghost" id="ptAuto"></button>
         <button type="button" class="bth-btn sun" id="ptGames">${IC.game}<span>Trò chơi</span></button>
@@ -140,7 +146,7 @@ export function viewPeriodic(main, start = 'H') {
           </div>
           <div class="bth-fact"><p>${IC.bulb}<span><strong>Ứng dụng &amp; Ghi nhớ:</strong> <span id="ptFact"></span></span></p>
             <div class="row1"><span>${IC.layers}Lớp electron: <strong id="ptShells"></strong></span><span>${IC.scale}Hóa trị thường gặp: <strong id="ptVal"></strong></span></div>
-            <div class="row2"><button type="button" id="ptAdd">➕ Thêm vào Xưởng phân tử</button><button type="button" id="ptAsk">🐶 Hỏi Puppy</button></div></div>
+            <div class="row2"><button type="button" id="ptAdd">➕ Thêm vào Xưởng ghép phân tử</button><button type="button" id="ptAsk">🐶 Hỏi Puppy</button></div></div>
         </div>
         <div class="bth-bohr"><span class="cap">Mô hình nguyên tử Bohr</span><div class="bohr-box" id="ptBohr"></div>
           <div class="leg"><span><i class="d nuc"></i>Hạt nhân (<span id="ptP"></span>)</span><span><i class="d e"></i>Electron (<span id="ptE"></span>)</span></div></div>
@@ -233,8 +239,8 @@ export function viewPeriodic(main, start = 'H') {
     }
     seq = null; seqBtn(false);
   };
-  $('#ptGames').onclick = () => openModal({ title: 'Góc Trò Chơi Hóa Học', sub: 'Chọn một trò chơi bên dưới để vừa học vừa khám phá 20 nguyên tố!', icon: IC.game, iconCls: 'sun', wide: true, build: (body) => mountGames(body, { pronounce, shellModel, IC }) });
-  $('#ptBond').onclick = () => openModal({ title: 'Mô Phỏng Liên Kết Hóa Học', sub: 'Kéo các nguyên tử lại gần nhau để quan sát sự dùng chung hoặc nhường - nhận electron!', icon: IC.nodes, iconCls: 'sky', wide: true, build: (body) => mountBondSim(body, { IC }) });
+  $('#ptGames').onclick = () => openModal({ title: 'Góc Trò Chơi Hóa Học', sub: 'Chọn một trò chơi bên dưới để vừa học vừa khám phá 20 nguyên tố!', icon: IC.game, iconCls: 'sun', wide: true, build: lazyBuild(() => import('./ptable-games.js'), 'mountGames', () => ({ pronounce, shellModel, IC })) });
+  $('#ptBond').onclick = () => openModal({ title: 'Mô Phỏng Liên Kết Hóa Học', sub: 'Kéo các nguyên tử lại gần nhau để quan sát sự dùng chung hoặc nhường - nhận electron!', icon: IC.nodes, iconCls: 'sky', wide: true, build: lazyBuild(() => import('./bond-sim.js'), 'mountBondSim', () => ({ IC })) });
   $('#ptShare').onclick = () => share(sel);
   // phím ← → (như bản gốc; không áp dụng khi đang gõ hoặc khi có hộp thoại)
   main.onkeydown = (ev) => {
@@ -344,7 +350,7 @@ function drawDrawerDetail() {
     <div class="dd-facts"><div><small>KLNT</small><b>${fmtMass(e.mass)} amu</b></div><div><small>e ngoài cùng</small><b>${outer(e.z)}</b></div><div><small>Hóa trị</small><b>${valText(e)}</b></div></div>
     <div class="bond-hint" data-b="${bi.kind}"><b>${bi.title}</b><p>${fmt(bi.text, true)}</p></div>
     ${others.length && e.type !== 'kh' ? `<div class="pair-hints"><small>Với nguyên tố đang có trong khay Xưởng:</small>${others.map((k) => `<p><b>${e.s} + ${k}</b>: ${fmt(pairType(e.s, k), true)}</p>`).join('')}</div>` : ''}
-    <div class="row"><button class="btn primary sm" id="ddAdd" ${e.type === 'kh' ? 'disabled title="Khí hiếm hầu như không liên kết"' : ''}>➕ Thêm vào Xưởng phân tử</button>
+    <div class="row"><button class="btn primary sm" id="ddAdd" ${e.type === 'kh' ? 'disabled title="Khí hiếm hầu như không liên kết"' : ''}>➕ Thêm vào Xưởng ghép phân tử</button>
       ${onLab ? '' : '<a class="btn sm" href="#/xuong">Mở Xưởng →</a>'}</div>
     ${onLab ? '' : '<p class="tiny">“Thêm vào Xưởng” không rời trang này, nên đáp án bạn đang chọn vẫn còn nguyên.</p>'}`;
   $('#ddSay').onclick = () => pronounce(e.s);

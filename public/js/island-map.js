@@ -85,8 +85,8 @@ export function mountIslandMap(host, { lessons, pct, studentKey = 'khach', fmt =
     </div>
     <span class="imap-swipe" aria-hidden="true">↔ Vuốt để xem cả bản đồ</span>
     </div>
-    <div class="imap-legend" role="list">
-      ${states.map((s) => `<button type="button" role="listitem" class="leg ${s.done ? 'done' : s.unlocked ? 'open' : 'locked'}" data-i="${s.i}" style="--lc:${s.l.color}">
+    <div class="imap-legend">
+      ${states.map((s) => `<button type="button" class="leg ${s.done ? 'done' : s.unlocked ? 'open' : 'locked'}" data-i="${s.i}" style="--lc:${s.l.color}">
         <span class="n">${s.done ? ICO.check : s.unlocked ? s.i + 1 : ICO.lock}</span><span class="t"><b>${esc(s.l.code)}</b><small>${esc(tr(s.l, 'title'))}</small></span>
         <span class="p">${s.unlocked ? `${s.p}%` : 'Đang khóa'}</span></button>`).join('')}
       <span class="tot">Cả chủ đề: <b>${total}%</b></span>

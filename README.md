@@ -147,6 +147,8 @@ public/js/login.js     màn mở đầu (nhà – hòm thư – lá thư) và đ
 public/js/island-map.js  bản đồ đảo học tập (mở khóa đảo theo tiến độ)
 public/js/island-ambient.js  bản đồ "sống": thuyền, khói, thác nước, chim, cá, lấp lánh
 public/js/sound.js     nhạc chờ, nhạc nền & âm phản hồi thao tác (không lời, tự tổng hợp bằng Web Audio)
+public/sw.js           service worker: mở lại được khi mất mạng
+public/css/fonts.css   phông chữ tự lưu trữ (Lexend, Nunito, Patrick Hand)
 public/img/map/        ảnh bản đồ đảo, lớp mây mù cho đảo khóa, 2 ảnh thuyền, mặt nạ bảng tên
 public/img/intro/      ảnh của màn mở đầu và logo Học Bàn (cắt từ file thiết kế)
 public/fonts/          phông Lato 2.015 (giấy phép SIL OFL 1.1, xem OFL.txt)
@@ -380,7 +382,7 @@ Mục *Sắp có* chưa dẫn đi đâu: bấm vào chỉ kêu "cốc cốc". Kh
 ## 14. Thử sức, đáp án trộn, Puppy khi chưa có AI, nút nổi
 
 **Thử sức có ngân hàng câu hỏi.**
-- Mỗi bài có 10 câu trong `quiz` (4 câu gốc của giáo viên và 6 câu bổ sung). Mỗi lượt, Puppy rút ngẫu nhiên `quizSize` = 4 câu.
+- Mỗi bài có 10–11 câu trong `quiz` (4 câu gốc của giáo viên và các câu bổ sung). Mỗi lượt, Puppy rút ngẫu nhiên `quizSize` = 4 câu.
 - Cần **đúng ít nhất 3/4 câu** thì đảo mới đạt 100%.
 - Nộp bài xong, học sinh xem lời giải rồi bấm **"Làm lượt mới (câu hỏi khác)"**. Lượt mới ưu tiên những câu chưa có ở lượt trước, và kết quả tốt nhất được giữ lại.
 - **Thầy cô nên đọc lại 18 câu bổ sung** (câu thứ 5 đến 10 của mỗi bài) trong `data/content.json` hoặc trang soạn học liệu. Muốn đổi số câu mỗi lượt thì sửa `quizSize`.
@@ -406,4 +408,32 @@ Mục *Sắp có* chưa dẫn đi đâu: bấm vào chỉ kêu "cốc cốc". Kh
 - Trang chủ đưa tiêu đề và nút "Bắt đầu học" lên đầu; Puppy nhỏ gọn bên dưới.
 - Bản đồ đảo to gần gấp đôi, vuốt ngang để xem, tự cuộn tới đảo đang học, và có lời nhắc "↔ Vuốt để xem cả bản đồ".
 - Trang đăng nhập: khẩu hiệu xuống dòng để nút "Bỏ qua" không bị cắt.
+
+## 15. Học liệu bổ sung & tối ưu kỹ thuật
+
+**Học liệu (cần thầy cô đọc lại):**
+- **Bài 7 thêm bước 5 "Lập công thức khi biết phần trăm khối lượng"**: ví dụ SO2 (khối lượng phân tử 64 amu, S chiếm 50%), có hình phần trăm khối lượng, lời giảng, câu hỏi nhanh (CH4). Ngân hàng Thử sức thêm 1 câu (NO2). Mục tiêu bài 7 bổ sung yêu cầu này.
+- **Bài 6, bước "Liên kết cộng hóa trị"**: thêm ví dụ NH3 (3 cặp electron dùng chung) và CH4 (4 cặp).
+- **Ví dụ quy tắc hóa trị** ở Bài 7 đổi từ Al2O3 (chất ion) sang **CO2** (chất cộng hóa trị), cho khớp với định nghĩa hóa trị ở bước trước. Câu Thử sức CaO đổi thành **SiO2**.
+- **Tên IUPAC thống nhất:** sodium (natri), sulfur (lưu huỳnh), copper (đồng), iron (sắt), aluminium (nhôm). Tên tiếng Việt chỉ ghi trong ngoặc. Lời giảng của Puppy cũng đọc theo tên IUPAC.
+- **Tên mục thống nhất với menu:** "Xưởng ghép phân tử", "Bảng Tuần Hoàn 20 Nguyên Tố Hóa Học", "Bài giảng điện tử". Ba dòng ở trang đăng nhập giờ là danh sách tính năng, không còn trông giống nút bấm.
+
+**Tốc độ tải:**
+- Phông Lato được cắt chỉ còn chữ Latin và tiếng Việt: 530 KB → 106 KB.
+- Lexend, Nunito, Patrick Hand được **tự lưu trữ** (`public/css/fonts.css`, `public/fonts/`), không còn tải từ máy chủ Google. Giấy phép ghi trong `public/fonts/FONTS.txt`.
+- Trò chơi BTH (kèm căn phòng khám phá) và mô phỏng liên kết **chỉ tải khi mở**, nên trang đầu nhẹ hơn khoảng 80 KB.
+- `npm run build:static` nén JS và CSS bằng esbuild (cần `npm install` để có esbuild; thiếu thì bỏ qua bước nén).
+
+**Khả năng truy cập:**
+- Chữ đạt độ tương phản WCAG AA (thêm màu `--coral-ink`, `--mint-ink`; chữ dùng màu của bài được làm đậm).
+- Ô nhập có nhãn; các nút có tên đọc được khớp với chữ hiển thị.
+- Mình kiểm tra bằng axe-core trên 13 trang: không còn lỗi mức nghiêm trọng.
+
+**Dùng được khi mất mạng:** `public/sw.js` (service worker). Khi có mạng, trang luôn lấy bản mới nhất và lưu một bản sao; khi mất mạng thì mở bản đã lưu (các trang đã từng mở). Puppy AI và giọng máy chủ vẫn cần mạng.
+
+**Ảnh xem trước khi chia sẻ link** (Zalo, Facebook, Messenger): `public/img/og.jpg` (1200×630) cùng các thẻ Open Graph trong `index.html`. Facebook và Zalo cần **đường dẫn đầy đủ**, nên khi đưa lên mạng hãy build bằng lệnh:
+
+```bash
+SITE_URL=https://ten-mien-cua-ban npm run build:static
+```
 

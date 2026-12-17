@@ -67,7 +67,7 @@ function tabClass(box, cls) {
   <section class="card">
     <div class="sec-h"><h2>Danh sách lớp ${esc(cls.name)}</h2><span class="tiny">Mã lớp: <b>${esc(cls.code)}</b></span></div>
     <div class="scroll"><table class="gv-table">
-      <thead><tr><th>Họ tên</th><th>Mã PIN</th><th>Chủ đề 2</th><th>⭐ Sao</th><th>🔥 Chuỗi</th><th>Câu còn sai</th><th>Thắc mắc mở</th><th>Hoạt động gần nhất</th><th></th></tr></thead>
+      <thead><tr><th>Họ tên</th><th>Mã PIN</th><th>Chủ đề 2</th><th>⭐ Sao</th><th>🔥 Chuỗi</th><th>Câu còn sai</th><th>Thắc mắc mở</th><th>Hoạt động gần nhất</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
       <tbody>${R.map(({ s, P, st, live }) => `<tr>
         <td><b>${esc(s.name)}</b>${live ? ' <span class="tag live">đang học trên máy này</span>' : s.sample ? ' <span class="tag">mẫu</span>' : ''}</td>
         <td><code class="pin">${s.pin}</code></td>
@@ -135,9 +135,9 @@ function tabAssign(box, cls) {
   const list = Store.assignments(cls.id);
   box.innerHTML = `
   <form class="card asg-form gv-keep" id="asgForm"><h3>Giao bài mới cho lớp ${esc(cls.name)}</h3>
-    <div class="row"><div><label>Bài</label><select class="inp sel" name="l">${C.lessons.map((l) => `<option value="${l.id}">${esc(l.code)} – ${esc(l.title)}</option>`).join('')}</select></div>
-    <div><label>Hạn nộp</label><input class="inp" type="date" name="due" value="${Store.today(due)}" required></div>
-    <div class="grow"><label>Lời dặn (không bắt buộc)</label><input class="inp" name="note" maxlength="140" placeholder="VD: Xem hết các bước, ghi thắc mắc vào Sổ chuẩn bị"></div></div>
+    <div class="row"><div><label for="gvL">Bài</label><select class="inp sel" id="gvL" name="l">${C.lessons.map((l) => `<option value="${l.id}">${esc(l.code)} – ${esc(l.title)}</option>`).join('')}</select></div>
+    <div><label for="gvDue">Hạn nộp</label><input class="inp" type="date" id="gvDue" name="due" value="${Store.today(due)}" required></div>
+    <div class="grow"><label for="gvNote">Lời dặn (không bắt buộc)</label><input class="inp" id="gvNote" name="note" maxlength="140" placeholder="VD: Xem hết các bước, ghi thắc mắc vào Sổ chuẩn bị"></div></div>
     <button class="btn primary">📌 Giao bài</button></form>
   ${list.length ? list.map((a) => assignmentCard(a, R)).join('') : '<div class="card empty"><p>Chưa giao bài nào. Chọn bài và hạn nộp ở trên.</p></div>'}`;
   $('#asgForm').onsubmit = (e) => {

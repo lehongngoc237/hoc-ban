@@ -92,7 +92,7 @@ function tabFocus(box, sid) {
 function pageName(h) {
   const [, p, a, b] = String(h).split('/');
   if (p === 'bai') { const l = C.lessons.find((x) => x.id === a); return `${l?.code || 'Bài học'}${b ? ' · ' + Store.stepTitle(a, l?.slides[+b - 1]?.id || (b === '0' ? 'warm' : 'quiz')) : ''}`; }
-  return { xuong: 'Xưởng phân tử', 'bang-tuan-hoan': 'Bảng tuần hoàn', 'so-tay': 'Sổ chuẩn bị', 'thanh-tich': 'Thành tích', gv: 'Trang giáo viên', ph: 'Góc phụ huynh' }[p] || 'Trang chủ';
+  return { xuong: 'Xưởng ghép phân tử', 'bang-tuan-hoan': 'Bảng tuần hoàn 20 nguyên tố hóa học', 'so-tay': 'Sổ chuẩn bị', 'thanh-tich': 'Thành tích', gv: 'Trang giáo viên', ph: 'Góc phụ huynh' }[p] || 'Trang chủ';
 }
 
 // ---------- NHẮN GIÁO VIÊN ----------

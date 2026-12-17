@@ -1,0 +1,6 @@
+Phông chữ tự lưu trữ trong thư mục này (đã cắt bớt, chỉ giữ chữ Latin và tiếng Việt):
+- Lato (lato-*.woff2) – Łukasz Dziedzic – SIL Open Font License 1.1 (xem OFL.txt)
+- Lexend (lexend-*.woff2) – The Lexend Project Authors – SIL Open Font License 1.1
+- Nunito (nunito-*.woff2) – The Nunito Project Authors – SIL Open Font License 1.1
+- Patrick Hand (patrick-hand-*.woff2) – Patrick Wagesreiter – SIL Open Font License 1.1
+Lexend, Nunito, Patrick Hand tải từ Google Fonts (fonts.google.com). Giấy phép OFL cho phép dùng, nhúng và phân phối lại cùng trang web.

@@ -248,7 +248,7 @@ function updateSoundBtn() {
   const b = $('#btnSound'); if (!b) return;
   const p = Sound.prefs;
   b.classList.toggle('off', !p.music && !p.sfx);
-  b.setAttribute('aria-label', `Nhạc nền: ${p.music ? 'bật' : 'tắt'} · Âm thanh thao tác: ${p.sfx ? 'bật' : 'tắt'}`);
+  b.setAttribute('aria-label', `Nhạc & âm thanh: nhạc nền ${p.music ? 'bật' : 'tắt'}, âm thanh thao tác ${p.sfx ? 'bật' : 'tắt'}`);
 }
 Sound.onChange(updateSoundBtn);
 function toggleSoundPanel() {
@@ -337,11 +337,11 @@ function viewHome() {
 
   <section class="teasers">
     <div class="card lab-teaser">
-      <div><h3>🧪 Xưởng phân tử</h3><p>Tự ghép nguyên tử thành phân tử, xem khối lượng phân tử và kiểm tra quy tắc hóa trị.</p><a class="btn" href="#/xuong">Vào xưởng →</a></div>
+      <div><h3>🧪 Xưởng ghép phân tử</h3><p>Tự ghép nguyên tử thành phân tử, xem khối lượng phân tử và kiểm tra quy tắc hóa trị.</p><a class="btn" href="#/xuong">Vào xưởng →</a></div>
       <svg viewBox="0 0 320 120">${moleculeSVG('H2O', 60, 60)}${moleculeSVG('CO2', 170, 60, 0.9)}${moleculeSVG('CH4', 275, 60, 0.75)}</svg>
     </div>
     <div class="card lab-teaser pt-teaser">
-      <div><h3>🔢 Bảng tuần hoàn</h3><p>20 nguyên tố đầu: khối lượng nguyên tử, electron lớp ngoài cùng, mô hình vỏ electron, phát âm IUPAC và trò chơi.</p><a class="btn" href="#/bang-tuan-hoan">Mở bảng →</a></div>
+      <div><h3>🔢 Bảng tuần hoàn 20 nguyên tố hóa học</h3><p>20 nguyên tố đầu: khối lượng nguyên tử, electron lớp ngoài cùng, mô hình vỏ electron, phát âm IUPAC và trò chơi.</p><a class="btn" href="#/bang-tuan-hoan">Mở bảng →</a></div>
       <div class="mini-tiles" aria-hidden="true">${['H', 'C', 'N', 'O', 'Na', 'Cl'].map((s) => `<span class="mt" style="--cb:${CATS[PTBY[s].cat].bg};--ci:${CATS[PTBY[s].cat].ink}"><small>${PTBY[s].z}</small>${s}</span>`).join('')}</div>
     </div>
   </section>`;
@@ -359,7 +359,7 @@ function islandMap(host, big = false) {
 function viewMap() {
   const totalPct = Math.round(C.lessons.reduce((t, l) => t + lessonPct(l), 0) / C.lessons.length);
   main.innerHTML = `<div class="map-page">
-    <div class="map-intro"><div><p class="kicker">Bản đồ học tập</p><h1>${esc(C.site.topic)}</h1>
+    <div class="map-intro"><div><p class="kicker">Bài giảng điện tử · Bản đồ học tập</p><h1>${esc(C.site.topic)}</h1>
       <p>Bắt đầu từ đảo <b>${esc(C.lessons[0].code)}</b>. Hoàn thành một đảo (100%) để mây tan và mở khóa đảo tiếp theo!</p></div>
       <span class="muted">Hoàn thành ${totalPct}%</span></div>
     <div id="bigMap"></div></div>`;
@@ -376,7 +376,7 @@ function viewLockedLesson(l) {
     <p class="kicker">${esc(l.code)} đang bị khóa</p>
     <h1>${esc(tr(l, 'title'))}</h1>
     <p>Đảo này còn bị mây mù che. Hoàn thành <b>${esc(prev.code)}: ${esc(tr(prev, 'title'))}</b> để mở khóa nhé!</p>
-    <div class="bar" role="progressbar" aria-valuenow="${pp}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pp}%"></i></div>
+    <div class="bar" role="progressbar" aria-label="Tiến độ ${esc(prev.code)}" aria-valuenow="${pp}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pp}%"></i></div>
     <p class="muted">${esc(prev.code)} hiện đạt ${pp}% · cần xem hết các bước, trả lời đúng các câu hỏi nhanh và đúng ít nhất ${Store.quizPass(prev)}/${Store.quizSize(prev)} câu Thử sức.</p>
     <div class="row center"><a class="btn primary" href="#/bai/${prev.id}">Học tiếp ${esc(prev.code)} →</a><a class="btn" href="#/ban-do">🗺️ Về bản đồ</a></div>
   </div>`;
@@ -613,7 +613,7 @@ function viewLesson(id, step = 0) {
       <div class="sum-grid">
         <div class="card"><h4>📌 Ý chính cần nhớ</h4><ul>${l.slides.map((s) => `<li><b>${esc(tr(s, 'title'))}</b></li>`).join('')}</ul><p class="muted">Kết quả thử sức tốt nhất: ${p.quiz != null ? `<b>${p.quiz}/${Store.quizSize(l)}</b>${Store.quizPassed(p, l) ? ' ✓ đạt' : ` (cần ${Store.quizPass(l)}/${Store.quizSize(l)})`}` : 'chưa làm'}</p></div>
         <div class="card"><h4>✍️ Sổ chuẩn bị bài</h4>
-          <label>Điều mình đã hiểu</label><textarea id="und" rows="3" placeholder="Ví dụ: Đơn chất được tạo nên từ một nguyên tố…">${esc(p.understood)}</textarea>
+          <label for="und">Điều mình đã hiểu</label><textarea id="und" rows="3" placeholder="Ví dụ: Đơn chất được tạo nên từ một nguyên tố…">${esc(p.understood)}</textarea>
           <p class="tiny" id="saved"></p>
           <label>Điều mình còn thắc mắc (tự động gửi tới thầy cô)</label><div id="sumNotes"></div></div>
       </div></div>${nav()}`;
@@ -713,7 +713,7 @@ function viewLab() {
   const els = Object.keys(ELS).filter((s) => ELS[s].valence.some((v) => v > 0)).sort((a, b) => ELS[a].z - ELS[b].z);
   const tray = getTray();
   main.innerHTML = `
-  <div class="sec-h"><h1>🧪 Xưởng phân tử</h1></div>
+  <div class="sec-h"><h1>🧪 Xưởng ghép phân tử</h1></div>
   <p class="lead">Bấm vào nguyên tố để thêm nguyên tử vào khay (hoặc thêm từ nút <b>Tra cứu BTH</b> khi đang học). Xưởng sẽ cho bạn biết công thức, khối lượng phân tử, đây là đơn chất hay hợp chất – và phân tử 2 nguyên tố có <b>cân bằng hóa trị</b> không.</p>
   <div class="lab">
     <div class="card"><h4>Bảng nguyên tố</h4><div class="ptable">${els.map((s) => `<button data-s="${s}" style="--c:${ELS[s].color}" title="${esc(ELS[s].name)}"><b>${s}</b><small>${String(ELS[s].mass).replace('.', ',')}</small></button>`).join('')}</div>
@@ -751,7 +751,7 @@ function viewLab() {
   $('#clear').onclick = () => { Sound.play('toggleOff'); clearTray(); };
   labDraw = draw;
   draw();
-  setPuppyContext({ lessonId: 'bai7', title: 'Xưởng phân tử' });
+  setPuppyContext({ lessonId: 'bai7', title: 'Xưởng ghép phân tử' });
 }
 const roman = (n) => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][n] || n;
 
@@ -768,7 +768,7 @@ function viewNotebook() {
   <div class="notebook">${C.lessons.map((l) => { const p = lp(l.id); return `
     <div class="card nb" style="--lc:${l.color}"><div class="nb-h"><span class="code">${esc(l.code)}</span><h3>${esc(l.title)}</h3><span class="ring sm" style="--p:${lessonPct(l)}"><i>${lessonPct(l)}%</i></span></div>
       <p class="tiny">Đã xem ${p.seen.filter((x) => x !== 'warm').length}/${l.slides.length} bước · Kiểm tra nhanh đúng ${Object.values(p.checks).filter(Boolean).length} · Thử sức: ${p.quiz != null ? p.quiz + '/' + Store.quizSize(l) : 'chưa làm'}</p>
-      <label>Điều mình đã hiểu</label><textarea data-l="${l.id}" data-f="understood" rows="3">${esc(p.understood)}</textarea>
+      <label for="und-${l.id}">Điều mình đã hiểu</label><textarea id="und-${l.id}" data-l="${l.id}" data-f="understood" rows="3">${esc(p.understood)}</textarea>
       <label>Điều mình còn thắc mắc</label><div class="nb-notes" data-l="${l.id}">${noteForm(l.id, 'chung')}${noteList(l.id)}</div>
       <a class="btn sm" href="#/bai/${l.id}">Mở bài →</a></div>`; }).join('')}</div>`;
   $$('textarea[data-l]').forEach((t) => (t.oninput = () => { lp(t.dataset.l)[t.dataset.f] = t.value; saveP('understood'); }));
@@ -862,6 +862,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 Sound.install();
+// Mở lại được khi mất mạng (sw.js: có mạng thì luôn lấy bản mới, mất mạng thì dùng bản đã lưu)
+if ('serviceWorker' in navigator && window.isSecureContext && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} });
+}
 // Puppy đang nói → nhạc nền nhỏ lại
 Voice.on((type) => { if (type === 'start') Sound.duck(true); else if (type === 'end') Sound.duck(false); });
 
