@@ -8,7 +8,8 @@
   "compatibility_date": "2025-09-01",
   // bật link miễn phí dạng https://hoc-ban.<tên-tài-khoản>.workers.dev
   "workers_dev": true,
-  "build": { "command": "npm run build:cloudflare" },
+  // SITE_URL: ảnh xem trước khi chia sẻ link lên Zalo/Facebook cần đường dẫn đầy đủ (đổi nếu dùng tên miền riêng)
+  "build": { "command": "SITE_URL=https://hoc-ban.lehongngoc237.workers.dev npm run build:cloudflare" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

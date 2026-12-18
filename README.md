@@ -475,7 +475,9 @@ Lệnh in ra mật khẩu tạm 12 kí tự (hoặc thêm mật khẩu ở cuố
 - **Sao lưu** `data/hocban.db` thường xuyên (VD mỗi đêm). Tệp này chứa toàn bộ dữ liệu – không đưa lên GitHub (đã có trong `.gitignore`).
 - `ACCOUNTS=0` tắt tài khoản (quay về chế độ chạy thử). `DB_FILE` đổi chỗ lưu dữ liệu.
 
-## 17. Đưa lên mạng miễn phí bằng Cloudflare (link dạng `hoc-ban.….workers.dev`)
+## 17. Đưa lên mạng miễn phí bằng Cloudflare
+
+Trang chính thức: **https://hoc-ban.lehongngoc237.workers.dev/**
 
 Học Bàn chạy được trên **Cloudflare Workers** (gói miễn phí) với cơ sở dữ liệu **D1** (cũng là SQLite). Phần tài khoản dùng chung mã với máy chủ Node (`lib/accounts.js`), chỉ khác lớp nối cơ sở dữ liệu: `lib/sqlite-node.js` (Node) và `cloudflare/worker.js` (Cloudflare).
 
