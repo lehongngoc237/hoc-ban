@@ -13,7 +13,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { scriptToSSML } from './public/js/speech-text.js';
-import { openDb, createAccounts } from './lib/accounts.js';
+import { Readable } from 'node:stream';
+import { createAccounts } from './lib/accounts.js';
+import { openDb } from './lib/sqlite-node.js';
 
 // SQLite có sẵn trong Node vẫn in cảnh báo "thử nghiệm" – ẩn riêng cảnh báo đó cho gọn nhật kí
 const _warn = process.emitWarning;
@@ -83,8 +85,24 @@ const loadContent = async () => JSON.parse(await fs.readFile(CONTENT, 'utf8'));
 const DB_FILE = ENV.DB_FILE || path.join(DATA, 'hocban.db');
 const db = ENV.ACCOUNTS === '0' ? null : await openDb(DB_FILE);
 if (ENV.ACCOUNTS !== '0' && !db) console.warn('⚠️  Node ' + process.version + ' chưa có SQLite (cần Node ≥ 22.13) → tài khoản TẮT, trang chạy ở chế độ chạy thử.');
-const accounts = db ? createAccounts({ db, env: ENV, send: (...a) => send(...a), readBody: (...a) => readBody(...a), clientIp }) : null;
-const needLogin = (req, res) => { if (accounts && !accounts.session(req)) { send(res, 401, { error: 'Bạn cần đăng nhập' }); return true; } return false; };
+const accounts = db ? createAccounts({ store: db, env: ENV }) : null;
+if (accounts) await accounts.init();
+const needLogin = async (req, res) => { if (accounts && !(await accounts.session(req.headers.cookie))) { send(res, 401, { error: 'Bạn cần đăng nhập' }); return true; } return false; };
+const secureReq = (req) => (req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https' || !!req.socket.encrypted;
+// chuyển yêu cầu Node sang Request chuẩn web (lib/accounts.js dùng chung với Cloudflare Workers) rồi trả kết quả về
+async function accountsRoute(req, res, u) {
+  const hasBody = !['GET', 'HEAD'].includes(req.method);
+  const request = new Request(new URL(req.url, 'http://localhost'), { method: req.method, headers: req.headers, body: hasBody ? Readable.toWeb(req) : undefined, duplex: hasBody ? 'half' : undefined });
+  const r = await accounts.handle(request, u, { ip: clientIp(req), secure: secureReq(req) });
+  if (!r) return false;
+  const headers = {};
+  r.headers.forEach((v, k) => { if (k !== 'set-cookie') headers[k] = v; });
+  const cookies = r.headers.getSetCookie?.() || [];
+  if (cookies.length) headers['Set-Cookie'] = cookies;
+  res.writeHead(r.status, headers);
+  res.end(Buffer.from(await r.arrayBuffer()));
+  return true;
+}
 
 // ---------- Puppy: luật sư phạm ----------
 function puppySystem(content, lang) {
@@ -131,7 +149,7 @@ async function askClaude(system, messages) {
 
 async function puppy(req, res) {
   if (!anthropic) return send(res, 503, { error: 'AI chưa bật' });
-  if (needLogin(req, res)) return;
+  if (await needLogin(req, res)) return;
   if (limited(req, 'ai', +ENV.AI_LIMIT || 30, 10 * 60e3)) return send(res, 429, { error: 'Bạn hỏi nhanh quá, nghỉ một chút rồi hỏi tiếp nhé!' });
   const b = await readBody(req, 50e3);
   const content = await loadContent();
@@ -170,7 +188,7 @@ async function puppy(req, res) {
 // ---------- TTS Azure ----------
 async function tts(req, res) {
   if (!AZ) return send(res, 503, { error: 'Chưa cấu hình giọng máy chủ' });
-  if (needLogin(req, res)) return;
+  if (await needLogin(req, res)) return;
   if (limited(req, 'tts', +ENV.TTS_LIMIT || 400, 10 * 60e3)) return send(res, 429, { error: 'Quá nhiều yêu cầu' });
   const b = await readBody(req, 20e3);
   const lang = b.lang === 'en' ? 'en' : 'vi';
@@ -241,7 +259,7 @@ http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/api/config') return send(res, 200, { ai: !!anthropic, tts: !!AZ, admin: !!ENV.ADMIN_PASSWORD, accounts: !!accounts });
-    if (accounts && await accounts.handle(req, res, u)) return;
+    if (accounts && await accountsRoute(req, res, u)) return;
     if (u.pathname === '/api/content' && req.method === 'GET') return send(res, 200, await fs.readFile(CONTENT, 'utf8'));
     if (u.pathname === '/api/content' && req.method === 'PUT') return await saveContent(req, res);
     if (u.pathname === '/api/upload' && req.method === 'POST') return await upload(req, res);
@@ -254,9 +272,9 @@ http.createServer(async (req, res) => {
     console.error(e);
     send(res, e.code >= 400 && e.code < 600 ? e.code : 500, { error: e.message || 'Lỗi máy chủ' });
   }
-}).listen(PORT, () => {
+}).listen(PORT, async () => {
   console.log(`🐶 Học Bàn đang chạy: http://localhost:${PORT}`);
   console.log(`   Tài khoản & dữ liệu: ${accounts ? 'BẬT (' + path.relative(ROOT, DB_FILE) + ')' : 'tắt – chế độ chạy thử'}`);
-  if (accounts && !accounts.teacherCount()) console.log('   ⚠️  Chưa có tài khoản giáo viên → tạo bằng: npm run add-teacher -- ten@truong.edu.vn "Họ tên"  (hoặc đặt TEACHER_EMAIL / TEACHER_PASSWORD trong .env).\n      Muốn chạy thử như bản xem trước (dữ liệu lưu trong trình duyệt, đổi vai trò tự do): ACCOUNTS=0 npm start');
+  if (accounts && !(await accounts.teacherCount())) console.log('   ⚠️  Chưa có tài khoản giáo viên → tạo bằng: npm run add-teacher -- ten@truong.edu.vn "Họ tên"  (hoặc đặt TEACHER_EMAIL / TEACHER_PASSWORD trong .env).\n      Muốn chạy thử như bản xem trước (dữ liệu lưu trong trình duyệt, đổi vai trò tự do): ACCOUNTS=0 npm start');
   console.log(`   Puppy AI: ${anthropic ? 'BẬT (' + MODEL + ')' : 'tắt – dùng gợi ý ngoại tuyến'} · Giọng máy chủ: ${AZ ? 'BẬT (Azure)' : 'tắt – dùng giọng trình duyệt'} · Sửa học liệu online: ${ENV.ADMIN_PASSWORD ? 'BẬT' : 'tắt'}`);
 });

@@ -8,7 +8,9 @@
   "scripts": {
     "start": "node server.js",
     "build:static": "node tools/build-static.js",
-    "add-teacher": "node tools/add-teacher.js"
+    "add-teacher": "node tools/add-teacher.js",
+    "build:cloudflare": "BUILD_TARGET=cloudflare node tools/build-static.js",
+    "cf:dev": "npm run build:cloudflare && wrangler dev"
   },
   "engines": {
     "node": ">=22.13"
@@ -17,6 +19,7 @@
     "@anthropic-ai/sdk": "^1.19.0"
   },
   "devDependencies": {
-    "esbuild": "^0.24.2"
+    "esbuild": "^0.24.2",
+    "wrangler": "^4.176.0"
   }
 }

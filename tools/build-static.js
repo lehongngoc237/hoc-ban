@@ -18,6 +18,24 @@ if (SITE) {
   console.log('✓ Ảnh xem trước dùng đường dẫn', `${SITE}/img/og.jpg`);
 }
 
+// Bản cho Cloudflare (npm run build:cloudflare): bỏ trang sửa học liệu (Cloudflare không ghi tệp được – sửa data/content.json
+// trên GitHub là trang tự cập nhật), thêm tiêu đề bảo mật (_headers).
+if (process.env.BUILD_TARGET === 'cloudflare') {
+  for (const f of ['editor.html', 'js/editor.js', 'uploads']) fs.rmSync(path.join(dist, f), { recursive: true, force: true });
+  const ip = path.join(dist, 'index.html');
+  fs.writeFileSync(ip, fs.readFileSync(ip, 'utf8').replace(' · <a href="editor.html">Dành cho giáo viên</a>', ''));
+  fs.writeFileSync(path.join(dist, '_headers'), [
+    '/*',
+    '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  X-Frame-Options: SAMEORIGIN',
+    '  Permissions-Policy: camera=(), geolocation=(), microphone=(self)',
+    '  Strict-Transport-Security: max-age=31536000',
+    '',
+  ].join('\n'));
+  console.log('✓ Bản cho Cloudflare: bỏ trang sửa học liệu, thêm tiêu đề bảo mật');
+}
+
 let esbuild = null;
 try { esbuild = await import('esbuild'); } catch { console.log('ℹ️  Chưa cài esbuild (npm install) – bỏ qua bước nén JS/CSS.'); }
 if (esbuild) {

@@ -474,3 +474,41 @@ Lệnh in ra mật khẩu tạm 12 kí tự (hoặc thêm mật khẩu ở cuố
 - Bắt buộc dùng **HTTPS** (đặt sau Nginx/Caddy hoặc dịch vụ có sẵn HTTPS; máy chủ đọc `X-Forwarded-Proto` để bật cookie `Secure`).
 - **Sao lưu** `data/hocban.db` thường xuyên (VD mỗi đêm). Tệp này chứa toàn bộ dữ liệu – không đưa lên GitHub (đã có trong `.gitignore`).
 - `ACCOUNTS=0` tắt tài khoản (quay về chế độ chạy thử). `DB_FILE` đổi chỗ lưu dữ liệu.
+
+## 17. Đưa lên mạng miễn phí bằng Cloudflare (link dạng `hoc-ban.….workers.dev`)
+
+Học Bàn chạy được trên **Cloudflare Workers** (gói miễn phí) với cơ sở dữ liệu **D1** (cũng là SQLite). Phần tài khoản dùng chung mã với máy chủ Node (`lib/accounts.js`), chỉ khác lớp nối cơ sở dữ liệu: `lib/sqlite-node.js` (Node) và `cloudflare/worker.js` (Cloudflare).
+
+**Cách chạy:** trang, ảnh, phông, học liệu được Cloudflare phục vụ thẳng từ `dist/`; chỉ các đường dẫn `/api/*` mới chạy Worker. Cấu hình nằm trong `wrangler.jsonc`. Mỗi khi nhánh `main` trên GitHub thay đổi, Cloudflare tự chạy `npm run build:cloudflare` rồi đăng bản mới. Lần đăng đầu tiên, Cloudflare tự tạo cơ sở dữ liệu D1 tên `hocban`, và bảng được tạo ở lần truy cập đầu.
+
+**Tạo tài khoản giáo viên đầu tiên:** vào Cloudflare → **Workers & Pages** → **hoc-ban** → **Settings** → **Variables and Secrets** → **Add**, chọn kiểu **Secret**:
+
+| Tên | Giá trị |
+|---|---|
+| `TEACHER_EMAIL` | email đăng nhập của thầy cô |
+| `TEACHER_PASSWORD` | mật khẩu (ít nhất 8 kí tự) – đổi lại trong trang Lớp học sau khi đăng nhập |
+| `TEACHER_NAME` | tên hiển thị, VD: Cô Lan |
+
+Tài khoản được tạo ở lần đầu có người mở trang sau khi lưu. Muốn có lớp mẫu 7A1 để thử: thêm `SEED_DEMO` = `1` (chỉ tạo khi giáo viên chưa có lớp nào).
+
+**Giới hạn gói miễn phí (đủ cho vài lớp):** 100 000 lượt ghi và 5 triệu lượt đọc cơ sở dữ liệu mỗi ngày, cơ sở dữ liệu tối đa 500 MB. D1 cho khôi phục dữ liệu về thời điểm bất kì trong 7 ngày gần nhất (Time Travel).
+
+**Khác với máy chủ Node:** chưa có Puppy AI và trang sửa học liệu online (sửa `data/content.json` trên GitHub là trang tự cập nhật). Giọng đọc Azure dùng được nếu thêm `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` vào Variables and Secrets.
+
+**Thử trên máy trước khi đăng:**
+
+```bash
+npm install
+```
+
+```bash
+npm run cf:dev
+```
+
+Đặt tài khoản giáo viên thử trong tệp `.dev.vars` (đã có trong `.gitignore`, không đưa lên GitHub):
+
+```
+TEACHER_EMAIL=co.lan@truong.edu.vn
+TEACHER_PASSWORD=MatKhauThu123
+SEED_DEMO=1
+```

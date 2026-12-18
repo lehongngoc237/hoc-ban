@@ -1,0 +1,21 @@
+// Cấu hình Cloudflare Workers cho Học Bàn (xem README mục 17).
+// Cloudflare tự dựng lại và đăng trang mỗi khi có thay đổi trên nhánh main của GitHub.
+// Cơ sở dữ liệu D1 "hocban" được Cloudflare tự tạo ở lần đăng đầu tiên (không cần điền database_id).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hoc-ban",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2025-09-01",
+  "build": { "command": "npm run build:cloudflare" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "hocban" }],
+  // gói miễn phí giới hạn thời gian xử lí mỗi lượt → băm mật khẩu 50 000 vòng PBKDF2 (máy chủ Node dùng 100 000)
+  "vars": { "PBKDF2_ITER": "50000" },
+  // giữ các biến thầy cô tự thêm trên trang Cloudflare (không bị xóa mỗi lần đăng bản mới)
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
