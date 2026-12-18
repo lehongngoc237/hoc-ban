@@ -6,6 +6,8 @@
   "name": "hoc-ban",
   "main": "cloudflare/worker.js",
   "compatibility_date": "2025-09-01",
+  // bật link miễn phí dạng https://hoc-ban.<tên-tài-khoản>.workers.dev
+  "workers_dev": true,
   "build": { "command": "npm run build:cloudflare" },
   "assets": {
     "directory": "./dist",
