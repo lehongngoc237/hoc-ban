@@ -5,7 +5,7 @@ import { toast } from './ptable.js';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
-let C, main, tab, filterOpen = true, openSteps = new Set();
+let C, main, tab, filterOpen = true, openSteps = new Set(), showPins = false;
 const ss = (k, d) => { try { return sessionStorage.getItem(k) ?? d; } catch { return d; } };
 const keep = (k, v) => { try { sessionStorage.setItem(k, v); } catch {} };
 
@@ -37,23 +37,38 @@ function render() {
       ${unread ? `<a class="pill warn" href="#/gv/tin">✉️ ${unread} tin nhắn mới</a>` : ''}</div>
   </div>
   <div id="gvBody"></div>
-  <p class="tiny demo-note">Bản chạy thử: dữ liệu lớp ${esc(cls?.name || '')} (trừ học sinh đang học trên máy này) là dữ liệu mẫu, lưu trong trình duyệt. Mọi thay đổi của học sinh hiện ra ở đây ngay lập tức.</p>`;
+  <p class="tiny demo-note">${Store.serverMode()
+    ? '🔒 Dữ liệu lưu trên máy chủ của trường. Chỉ thầy cô thấy các lớp của mình; học sinh chỉ thấy vở của mình, phụ huynh chỉ thấy báo cáo của con. Trang tự cập nhật khi học sinh làm bài.'
+    : `Bản chạy thử: dữ liệu lớp ${esc(cls?.name || '')} (trừ học sinh đang học trên máy này) là dữ liệu mẫu, lưu trong trình duyệt. Mọi thay đổi của học sinh hiện ra ở đây ngay lập tức.`}</p>`;
   if ($('#gvClass')) $('#gvClass').onchange = (e) => { keep('gv.class', e.target.value); render(); };
-  if (!cls) { $('#gvBody').innerHTML = '<div class="card">Chưa có lớp nào.</div>'; return; }
+  if (!cls) { $('#gvBody').innerHTML = '<div class="card" id="gvEmpty"></div>'; firstClass($('#gvEmpty')); return; }
   ({ lop: tabClass, giao: tabAssign, so: tabNotebook, the: tabCards, tin: tabMessages }[tab] || tabClass)($('#gvBody'), cls);
+}
+
+// Tài khoản mới chưa có lớp: tạo lớp đầu tiên
+function firstClass(box) {
+  box.innerHTML = `<h2>Chào thầy cô! Tạo lớp đầu tiên nhé</h2><p class="tiny">Nhập tên lớp và danh sách học sinh – Học Bàn tự cấp mã lớp, mã PIN cho từng em và mã phụ huynh.</p>
+    <form class="gv-keep" id="newClass"><label for="ncName">Tên lớp</label><input class="inp" id="ncName" name="n" placeholder="VD: 7A2" required maxlength="12">
+    <label for="ncList">Danh sách học sinh (mỗi dòng một bạn)</label><textarea id="ncList" name="list" rows="6" placeholder="Nguyễn Văn A&#10;Trần Thị B"></textarea>
+    <button class="btn primary sm">Tạo lớp & cấp mã PIN</button></form>`;
+  $('#newClass').onsubmit = (e) => {
+    e.preventDefault(); document.activeElement?.blur(); const f = e.target; const name = f.n.value.trim().toUpperCase(); if (!name) return;
+    act(Store.createClass(name, f.list.value.split('\n').map((x) => x.trim()).filter(Boolean)).then((c) => { if (c) keep('gv.class', c.id); render(); return c; }), (c) => `Đã tạo lớp ${name} – mã lớp ${c?.code || ''}.`);
+  };
 }
 
 // Số liệu của từng học sinh trong lớp
 function roster(cls) {
   return cls.students.map((s) => {
     const P = Store.loadProgress(s.id);
-    return { s, P, st: Store.stats(P), live: s.id === Store.currentId() };
+    return { s, P, st: Store.stats(P), live: !Store.serverMode() && s.id === Store.currentId() };
   });
 }
 
 // ---------- LỚP HỌC ----------
 function tabClass(box, cls) {
   const R = roster(cls);
+  const srv = Store.serverMode();
   const avg = Math.round(R.reduce((t, r) => t + r.st.pct, 0) / (R.length || 1));
   const open = R.reduce((t, r) => t + r.st.openNotes, 0);
   const wrong = R.reduce((t, r) => t + r.st.wrong.length, 0);
@@ -67,65 +82,111 @@ function tabClass(box, cls) {
   <section class="card">
     <div class="sec-h"><h2>Danh sách lớp ${esc(cls.name)}</h2><span class="tiny">Mã lớp: <b>${esc(cls.code)}</b></span></div>
     <div class="scroll"><table class="gv-table">
-      <thead><tr><th>Họ tên</th><th>Mã PIN</th><th>Chủ đề 2</th><th>⭐ Sao</th><th>🔥 Chuỗi</th><th>Câu còn sai</th><th>Thắc mắc mở</th><th>Hoạt động gần nhất</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+      <thead><tr><th>Họ tên</th><th>Mã PIN ${pinToggle()}</th>${srv ? '<th>Phụ huynh</th>' : ''}<th>Chủ đề 2</th><th>⭐ Sao</th><th>🔥 Chuỗi</th><th>Câu còn sai</th><th>Thắc mắc mở</th><th>Hoạt động gần nhất</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
       <tbody>${R.map(({ s, P, st, live }) => `<tr>
         <td><b>${esc(s.name)}</b>${live ? ' <span class="tag live">đang học trên máy này</span>' : s.sample ? ' <span class="tag">mẫu</span>' : ''}</td>
-        <td><code class="pin">${s.pin}</code></td>
+        <td>${pinCell(s.pin)}</td>
+        ${srv ? `<td>${consentTag(s)}</td>` : ''}
         <td><div class="mini-bar"><i style="width:${st.pct}%"></i></div><small>${st.pct}%</small></td>
         <td class="num">${st.stars}</td><td class="num">${st.streak}</td>
         <td class="num ${st.wrong.length ? 'bad' : ''}">${st.wrong.length}</td>
         <td class="num">${st.openNotes ? `<a href="#/gv/so">${st.openNotes}</a>` : 0}</td>
         <td>${ago(P.$.lastAt)}</td>
-        <td class="acts"><button class="btn sm ghost" data-pin="${s.id}" title="Cấp mã PIN mới">↻ PIN</button>${live ? '' : `<button class="btn sm ghost" data-rm="${s.id}" title="Xóa khỏi lớp">✕</button>`}</td></tr>`).join('')}</tbody></table></div>
-    <form class="row add-st gv-keep" id="addSt"><input class="inp" name="n" placeholder="Họ và tên học sinh mới" required maxlength="60"><button class="btn sm primary">+ Thêm học sinh</button></form>
+        <td class="acts"><button class="btn sm ghost" data-pin="${s.id}" title="Cấp mã PIN mới (mã cũ hết hiệu lực)">↻ PIN</button>${live ? '' : `<button class="btn sm ghost" data-rm="${s.id}" title="${srv ? 'Xóa khỏi lớp và xóa hẳn dữ liệu học tập của em' : 'Xóa khỏi lớp'}" aria-label="Xóa ${esc(s.name)} khỏi lớp">✕</button>`}</td></tr>`).join('')}</tbody></table></div>
+    <form class="row add-st gv-keep" id="addSt"><input class="inp" name="n" placeholder="Họ và tên học sinh mới" aria-label="Họ và tên học sinh mới" required maxlength="60"><button class="btn sm primary">+ Thêm học sinh</button></form>
   </section>
   <section class="two-col">
-    <form class="card gv-keep" id="newClass"><h3>Tạo lớp mới</h3><label>Tên lớp</label><input class="inp" name="n" placeholder="VD: 7A2" required maxlength="12"><label>Danh sách học sinh (mỗi dòng một bạn)</label><textarea name="list" rows="4" placeholder="Nguyễn Văn A&#10;Trần Thị B"></textarea><button class="btn primary sm">Tạo lớp & cấp mã PIN</button></form>
-    <div class="card"><h3>Lớp mẫu 7A1</h3><p class="tiny">Dữ liệu mẫu giúp thầy cô thử các tính năng. Đặt lại sẽ tạo lại lớp 7A1 với 6 học sinh mẫu và mã PIN mới (tiến độ của học sinh đang học trên máy này được giữ).</p>
-      <button class="btn sm" id="reset">↺ Đặt lại lớp mẫu 7A1</button><p class="tiny" id="resetMsg"></p></div>
+    <form class="card gv-keep" id="newClass"><h3>Tạo lớp mới</h3><label for="ncName">Tên lớp</label><input class="inp" id="ncName" name="n" placeholder="VD: 7A2" required maxlength="12"><label for="ncList">Danh sách học sinh (mỗi dòng một bạn)</label><textarea id="ncList" name="list" rows="4" placeholder="Nguyễn Văn A&#10;Trần Thị B"></textarea><button class="btn primary sm">Tạo lớp & cấp mã PIN</button></form>
+    ${srv ? `<form class="card gv-keep" id="pwForm"><h3>Tài khoản của thầy cô</h3><p class="tiny">${esc(Store.me()?.name || '')}${Store.me()?.email ? ' · ' + esc(Store.me().email) : ''}</p>
+      <label for="pwOld">Mật khẩu hiện tại</label><input class="inp" id="pwOld" name="old" type="password" autocomplete="current-password" required>
+      <label for="pwNew">Mật khẩu mới (ít nhất 8 kí tự)</label><input class="inp" id="pwNew" name="nw" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn sm">Đổi mật khẩu</button><p class="tiny" id="pwMsg" role="status"></p></form>`
+    : `<div class="card"><h3>Lớp mẫu 7A1</h3><p class="tiny">Dữ liệu mẫu giúp thầy cô thử các tính năng. Đặt lại sẽ tạo lại lớp 7A1 với 6 học sinh mẫu và mã PIN mới (tiến độ của học sinh đang học trên máy này được giữ).</p>
+      <button class="btn sm" id="reset">↺ Đặt lại lớp mẫu 7A1</button><p class="tiny" id="resetMsg"></p></div>`}
   </section>`;
+  bindPinToggle(box);
   $('#addSt').onsubmit = (e) => {
     e.preventDefault(); document.activeElement?.blur(); const name = e.target.n.value.trim(); if (!name) return;
-    const sc = Store.school(); const c = sc.classes.find((x) => x.id === cls.id);
-    c.students.push({ id: 's' + Store.uid(), name, pin: Store.makePin() });
-    Store.saveSchool(sc); toast(`Đã thêm ${name} và cấp mã PIN.`);
+    act(Store.addStudent(cls.id, name), `Đã thêm ${name} và cấp mã PIN.`);
   };
-  $$('[data-pin]', box).forEach((b) => (b.onclick = () => { const sc = Store.school(); const st = sc.classes.find((x) => x.id === cls.id).students.find((x) => x.id === b.dataset.pin); st.pin = Store.makePin(); Store.saveSchool(sc); toast(`Mã PIN mới của ${st.name}: ${st.pin}`); }));
+  $$('[data-pin]', box).forEach((b) => (b.onclick = () => {
+    const st = cls.students.find((x) => x.id === b.dataset.pin);
+    act(Store.renewPin(b.dataset.pin), (pin) => `Mã PIN mới của ${st?.name || 'học sinh'}: ${pin}${srv ? ' – mã cũ đã hết hiệu lực.' : ''}`);
+  }));
   $$('[data-rm]', box).forEach((b) => (b.onclick = () => {
-    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Xóa?'; b.classList.add('danger'); return; }
-    const sc = Store.school(); const c = sc.classes.find((x) => x.id === cls.id); c.students = c.students.filter((x) => x.id !== b.dataset.rm); Store.saveSchool(sc);
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = srv ? 'Xóa hẳn?' : 'Xóa?'; b.classList.add('danger'); return; }
+    const st = cls.students.find((x) => x.id === b.dataset.rm);
+    act(Store.removeStudent(b.dataset.rm), srv ? `Đã xóa ${st?.name || 'học sinh'} và toàn bộ dữ liệu học tập của em.` : '');
   }));
   $('#newClass').onsubmit = (e) => {
     e.preventDefault(); document.activeElement?.blur(); const f = e.target; const name = f.n.value.trim().toUpperCase(); if (!name) return;
-    const sc = Store.school();
-    if (sc.classes.some((c) => c.name === name)) { toast(`Đã có lớp ${name}.`); return; }
-    const id = 'c' + Store.uid();
-    sc.classes.push({ id, name, code: `${name}-PT`, students: f.list.value.split('\n').map((x) => x.trim()).filter(Boolean).map((n) => ({ id: 's' + Store.uid(), name: n, pin: Store.makePin() })) });
-    keep('gv.class', id); Store.saveSchool(sc); toast(`Đã tạo lớp ${name} – mã lớp ${name}-PT.`);
+    const names = f.list.value.split('\n').map((x) => x.trim()).filter(Boolean);
+    act(Store.createClass(name, names).then((c) => { if (c) keep('gv.class', c.id); render(); return c; }), (c) => `Đã tạo lớp ${name} – mã lớp ${c?.code || ''}.`);
   };
-  $('#reset').onclick = (e) => {
+  if ($('#reset')) $('#reset').onclick = (e) => {
     const b = e.currentTarget;
     if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Bấm lần nữa để đặt lại'; $('#resetMsg').textContent = 'Toàn bộ dữ liệu mẫu và mã PIN sẽ được tạo lại.'; return; }
     keep('gv.class', ''); Store.resetDemo(); toast('Đã tạo lại lớp mẫu 7A1.');
   };
+  if ($('#pwForm')) $('#pwForm').onsubmit = (e) => {
+    e.preventDefault(); const f = e.target; const msg = $('#pwMsg');
+    if (f.nw.value.length < 8) { msg.textContent = 'Mật khẩu mới cần ít nhất 8 kí tự.'; return; }
+    msg.textContent = 'Đang đổi…';
+    Store.changePassword(f.old.value, f.nw.value)
+      .then(() => { f.reset(); msg.textContent = '✓ Đã đổi mật khẩu. Các máy khác đang đăng nhập tài khoản này đã bị đăng xuất.'; })
+      .catch((err) => { msg.textContent = '⚠️ ' + err.message; });
+  };
 }
+// Mã PIN / mã phụ huynh giống mật khẩu: ẩn mặc định, bấm "Hiện" khi cần đọc cho học sinh
+const pinToggle = () => `<button type="button" class="link pin-toggle" aria-pressed="${showPins}">${showPins ? 'Ẩn' : 'Hiện'}</button>`;
+const pinCell = (v, big = false) => (showPins ? `<code class="pin${big ? ' pin-big' : ''}">${esc(v)}</code>` : `<code class="pin masked${big ? ' pin-big' : ''}" title="Đang ẩn – bấm “Hiện” để xem">••••••</code>`);
+function bindPinToggle(box) { $$('.pin-toggle', box).forEach((b) => (b.onclick = () => { showPins = !showPins; render(); })); }
+const consentTag = (s) => (s.consentAt ? `<span class="st st-ok" title="Phụ huynh đồng ý lúc ${new Date(s.consentAt).toLocaleString('vi-VN')}">✓ Đã đồng ý</span>` : '<span class="st st-idle" title="Phụ huynh chưa đăng nhập và xác nhận đồng ý">Chưa xác nhận</span>');
+const act = (pr, ok) => Promise.resolve(pr)
+  .then((r) => { if (ok) toast(typeof ok === 'function' ? ok(r) : ok); return r; })
+  .catch((e) => toast('⚠️ ' + (e?.message || 'Chưa lưu được, thầy cô thử lại nhé.')));
 
 // ---------- THẺ ĐĂNG NHẬP ----------
 function tabCards(box, cls) {
+  const srv = Store.serverMode();
   box.innerHTML = `
-  <div class="card no-print"><p>Mỗi học sinh có <b>mã lớp</b> và <b>mã PIN 6 kí tự</b> – không cần email. Học sinh mở trang, bấm <b>“Học sinh: đăng nhập bằng thẻ”</b> trên Nhãn vở, nhập <b>Mã lớp</b> (VD: ${esc(cls.name)}) và <b>mã PIN</b> làm mã thẻ.</p>
-    <div class="row"><button class="btn primary" id="printCards">🖨 In thẻ (${cls.students.length} thẻ)</button><span class="tiny">Mẹo: in khổ A4, mỗi trang 8 thẻ, cắt theo đường viền.</span></div></div>
-  <div class="cards-print">${cls.students.map((s) => `
-    <div class="login-card"><div class="lc-h"><img class="logo-s" src="img/logo.svg" alt=""><b>Học Bàn</b><small>Thẻ đăng nhập</small></div>
+  <div class="card no-print"><p>Mỗi học sinh có <b>mã lớp</b> và <b>mã PIN 6 kí tự</b> – không cần email. ${srv
+    ? `Học sinh mở trang Học Bàn, nhập <b>Mã lớp</b> (${esc(cls.code)}) và <b>Mã PIN</b> in trên thẻ.`
+    : `Học sinh mở trang, bấm <b>“Học sinh: đăng nhập bằng thẻ”</b> trên Nhãn vở, nhập <b>Mã lớp</b> (VD: ${esc(cls.name)}) và <b>mã PIN</b> làm mã thẻ.`}</p>
+    ${srv ? `<p>Mỗi phụ huynh có một <b>mã phụ huynh</b> riêng chỉ mở được báo cáo của con mình. Lần đầu đăng nhập, phụ huynh đọc và xác nhận <b>đồng ý cho nhà trường xử lí dữ liệu học tập của con</b> (theo Nghị định 13/2023/NĐ-CP).</p>
+    <p class="tiny">🔒 Mã PIN và mã phụ huynh giống như mật khẩu – chỉ thầy cô thấy. Thẻ bị mất hoặc lộ: bấm <b>↻</b> để cấp mã mới; mã cũ hết hiệu lực ngay và máy đang dùng mã cũ bị đăng xuất.</p>` : ''}
+    <div class="row"><button class="btn primary" data-print="hs">🖨 In thẻ học sinh (${cls.students.length})</button>${srv ? `<button class="btn" data-print="ph">🖨 In thẻ phụ huynh (${cls.students.length})</button>` : ''}<span class="tiny">Mẹo: in khổ A4, mỗi trang 8 thẻ, cắt theo đường viền.</span></div></div>
+  ${srv ? `<section class="card no-print"><div class="sec-h"><h3>Mã đăng nhập của lớp ${esc(cls.name)}</h3>${pinToggle()}</div>
+    <div class="scroll"><table class="gv-table"><thead><tr><th>Học sinh</th><th>Mã PIN</th><th>Mã phụ huynh</th><th>Phụ huynh</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+    <tbody>${cls.students.map((s) => `<tr><td><b>${esc(s.name)}</b></td><td>${pinCell(s.pin)}</td><td>${pinCell(Store.fmtParentCode(s.parentCode))}</td><td>${consentTag(s)}</td>
+      <td class="acts"><button class="btn sm ghost" data-pin="${s.id}" title="Cấp mã PIN mới">↻ PIN</button><button class="btn sm ghost" data-ph="${s.id}" title="Cấp mã phụ huynh mới">↻ Mã PH</button></td></tr>`).join('')}</tbody></table></div></section>` : ''}
+  <div class="cards-print hs">${cls.students.map((s) => `
+    <div class="login-card"><div class="lc-h"><img class="logo-s" src="img/logo.svg" alt=""><b>Học Bàn</b><small>Thẻ học sinh</small></div>
       <div class="lc-name">${esc(s.name)}</div>
       <div class="lc-row"><span>Mã lớp</span><b>${esc(cls.code)}</b></div>
-      <div class="lc-row"><span>Mã PIN</span><b class="pin-big">${s.pin}</b></div>
-      <p class="lc-f">Mở trang → “Học sinh: đăng nhập bằng thẻ” → nhập Mã lớp và Mã PIN (mã thẻ)</p></div>`).join('')}</div>`;
-  $('#printCards').onclick = () => {
-    document.body.classList.add('printing-cards');
+      <div class="lc-row"><span>Mã PIN</span>${pinCell(s.pin, true)}</div>
+      <p class="lc-f">${srv ? 'Mở trang Học Bàn → nhập Mã lớp và Mã PIN. Giữ kín mã PIN như mật khẩu.' : 'Mở trang → “Học sinh: đăng nhập bằng thẻ” → nhập Mã lớp và Mã PIN (mã thẻ)'}</p></div>`).join('')}</div>
+  ${srv ? `<div class="cards-print ph">${cls.students.map((s) => `
+    <div class="login-card ph-card"><div class="lc-h"><img class="logo-s" src="img/logo.svg" alt=""><b>Học Bàn</b><small>Thẻ phụ huynh</small></div>
+      <div class="lc-name">Phụ huynh em ${esc(s.name)}</div>
+      <div class="lc-row"><span>Lớp</span><b>${esc(cls.name)}</b></div>
+      <div class="lc-row"><span>Mã phụ huynh</span>${pinCell(Store.fmtParentCode(s.parentCode), true)}</div>
+      <p class="lc-f">Mở trang Học Bàn → “Phụ huynh: nhập mã phụ huynh”. Mã chỉ mở được báo cáo của con anh/chị.</p></div>`).join('')}</div>` : ''}`;
+  bindPinToggle(box);
+  $$('[data-print]', box).forEach((b) => (b.onclick = () => {
+    const was = showPins; showPins = true; render(); // in thẻ thì phải in mã thật
+    document.body.classList.add('printing-cards'); document.body.dataset.print = b.dataset.print;
     try { window.print(); } catch { toast('Trình duyệt này không cho in từ đây – hãy mở trang trong cửa sổ riêng.'); }
-    setTimeout(() => document.body.classList.remove('printing-cards'), 500);
-  };
+    setTimeout(() => { document.body.classList.remove('printing-cards'); delete document.body.dataset.print; showPins = was; render(); }, 500);
+  }));
+  $$('[data-pin]', box).forEach((b) => (b.onclick = () => {
+    const st = cls.students.find((x) => x.id === b.dataset.pin);
+    act(Store.renewPin(b.dataset.pin), (pin) => `Mã PIN mới của ${st?.name || 'học sinh'}: ${pin} – mã cũ đã hết hiệu lực.`);
+  }));
+  $$('[data-ph]', box).forEach((b) => (b.onclick = () => {
+    const st = cls.students.find((x) => x.id === b.dataset.ph);
+    act(Store.renewParentCode(b.dataset.ph), (c) => `Mã phụ huynh mới của em ${st?.name || ''}: ${Store.fmtParentCode(c)} – mã cũ đã hết hiệu lực.`);
+  }));
 }
 
 // ---------- GIAO BÀI & TIẾN ĐỘ ----------
@@ -142,12 +203,11 @@ function tabAssign(box, cls) {
   ${list.length ? list.map((a) => assignmentCard(a, R)).join('') : '<div class="card empty"><p>Chưa giao bài nào. Chọn bài và hạn nộp ở trên.</p></div>'}`;
   $('#asgForm').onsubmit = (e) => {
     e.preventDefault(); document.activeElement?.blur(); const f = e.target;
-    Store.addAssignment({ classId: cls.id, lessonId: f.l.value, due: f.due.value, note: f.note.value.trim() });
-    toast('Đã giao bài – học sinh thấy ngay ở Trang chủ.');
+    act(Store.addAssignment({ classId: cls.id, lessonId: f.l.value, due: f.due.value, note: f.note.value.trim() }), 'Đã giao bài – học sinh thấy ngay ở Trang chủ.');
   };
   $$('[data-rmasg]', box).forEach((b) => (b.onclick = () => {
     if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Bấm lần nữa để xóa'; return; }
-    Store.removeAssignment(b.dataset.rmasg);
+    act(Store.removeAssignment(b.dataset.rmasg));
   }));
 }
 function assignmentCard(a, R) {
@@ -205,12 +265,11 @@ function tabNotebook(box, cls) {
   }).join('')}`;
   $('#nbFilter').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; filterOpen = b.dataset.f === 'open'; render(); };
   $$('details.sg', box).forEach((d) => d.addEventListener('toggle', () => { if (d.open) openSteps.add(d.dataset.k); else openSteps.delete(d.dataset.k); }));
-  $$('[data-done]', box).forEach((b) => (b.onclick = () => { const [sid, nid] = b.dataset.done.split('|'); Store.answerNote(sid, nid, { done: true }); toast('Đã đánh dấu đã giải đáp – học sinh sẽ thấy trong Sổ chuẩn bị.'); }));
-  $$('[data-reopen]', box).forEach((b) => (b.onclick = () => { const [sid, nid] = b.dataset.reopen.split('|'); Store.answerNote(sid, nid, { done: false }); }));
+  $$('[data-done]', box).forEach((b) => (b.onclick = () => { const [sid, nid] = b.dataset.done.split('|'); act(Store.answerNote(sid, nid, { done: true }), 'Đã đánh dấu đã giải đáp – học sinh sẽ thấy trong Sổ chuẩn bị.'); }));
+  $$('[data-reopen]', box).forEach((b) => (b.onclick = () => { const [sid, nid] = b.dataset.reopen.split('|'); act(Store.answerNote(sid, nid, { done: false })); }));
   $$('form.reply-f', box).forEach((f) => (f.onsubmit = (e) => {
     e.preventDefault(); document.activeElement?.blur(); const t = f.r.value.trim(); if (!t) return;
-    Store.answerNote(f.dataset.sid, f.dataset.nid, { reply: t, done: true });
-    toast(`Đã gửi phản hồi cho ${f.dataset.name}.`);
+    act(Store.answerNote(f.dataset.sid, f.dataset.nid, { reply: t, done: true }), `Đã gửi phản hồi cho ${f.dataset.name}.`);
   }));
 }
 function stepGroup(g, total) {
@@ -237,5 +296,5 @@ function tabMessages(box, cls) {
       <form class="row nowrap reply-msg gv-keep" data-sid="${s.id}"><input class="inp" name="t" maxlength="500" placeholder="Trả lời phụ huynh…" required><button class="btn sm primary">Gửi</button></form></section>`).join('')
     : '<div class="card empty"><p>Chưa có tin nhắn nào từ phụ huynh.</p></div>';
   threads.forEach(({ s }) => Store.markRead(s.id, 'ph'));
-  $$('form.reply-msg', box).forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); document.activeElement?.blur(); Store.sendMessage({ studentId: f.dataset.sid, from: 'gv', text: f.t.value.trim() }); }));
+  $$('form.reply-msg', box).forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); document.activeElement?.blur(); const t = f.t.value.trim(); if (!t) return; act(Store.sendMessage({ studentId: f.dataset.sid, from: 'gv', text: t })); }));
 }

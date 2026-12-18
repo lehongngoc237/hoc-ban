@@ -437,3 +437,40 @@ Mục *Sắp có* chưa dẫn đi đâu: bấm vào chỉ kêu "cốc cốc". Kh
 SITE_URL=https://ten-mien-cua-ban npm run build:static
 ```
 
+
+## 16. Tài khoản thật, dữ liệu trên máy chủ và quyền riêng tư
+
+Khi chạy bằng `npm start` (Node ≥ 22.13), Học Bàn **lưu dữ liệu trên máy chủ** (tệp SQLite `data/hocban.db`, không cần cài thêm gì) thay cho trình duyệt. Bản xem trước / bản tĩnh không có máy chủ nên vẫn là **bản chạy thử** như cũ (đổi vai trò tự do, dữ liệu trong trình duyệt).
+
+**Đăng nhập theo đúng vai trò** – vai trò gắn với tài khoản, không còn nút chuyển vai trò:
+
+| Ai | Đăng nhập bằng | Thấy được |
+|---|---|---|
+| Học sinh | Mã lớp + Mã PIN 6 kí tự (thẻ thầy cô in) | Chỉ vở học của mình |
+| Giáo viên | Email + mật khẩu | Chỉ các lớp của mình (mã PIN, mã phụ huynh, tiến độ, sổ chuẩn bị, tin nhắn) |
+| Phụ huynh | Mã phụ huynh riêng `PH-XXX-XXX` (thẻ phụ huynh) | Chỉ báo cáo của con mình |
+
+Máy chủ kiểm tra quyền ở **từng lệnh** (học sinh gõ địa chỉ trang giáo viên sẽ bị đưa về trang của mình; gọi API giáo viên bị từ chối 403).
+
+**Tạo tài khoản giáo viên:**
+
+```bash
+npm run add-teacher -- co.lan@truong.edu.vn "Cô Lan"
+```
+
+Lệnh in ra mật khẩu tạm 12 kí tự (hoặc thêm mật khẩu ở cuối lệnh). Chạy lại lệnh với cùng email để đặt lại mật khẩu. Cũng có thể đặt `TEACHER_EMAIL`, `TEACHER_PASSWORD`, `TEACHER_NAME` trong `.env`. Muốn có sẵn lớp mẫu 7A1 để thử: `SEED_DEMO=1`. Giáo viên đổi mật khẩu trong trang **Lớp học → Tài khoản của thầy cô**.
+
+**Bảo mật đã có:**
+- Phiên đăng nhập là cookie `HttpOnly`, `SameSite=Lax` (thêm `Secure` khi chạy HTTPS); mã phiên lưu dạng băm. Học sinh/phụ huynh giữ phiên 30 ngày, giáo viên 14 ngày.
+- Mật khẩu băm bằng scrypt. Mọi lệnh ghi cần tiêu đề `X-HB` (chống giả mạo yêu cầu từ trang khác).
+- Chống dò mã: sai quá nhiều lần (theo IP, theo mã lớp, theo email) thì phải đợi 10 phút.
+- Mã PIN và mã phụ huynh **ẩn mặc định** trong trang giáo viên (bấm “Hiện” khi cần). Thẻ bị mất/lộ: bấm **↻** để cấp mã mới – mã cũ hết hiệu lực và máy đang dùng mã cũ bị đăng xuất ngay.
+- Trình duyệt không lưu dữ liệu của người khác: bản sao chỉ nằm trong bộ nhớ của tab; service worker không lưu bất kì API cá nhân nào. Đăng xuất thì xóa sạch.
+- Học sinh mất mạng vẫn học tiếp được: tiến độ giữ tạm trên máy em và **tự gửi lên máy chủ khi có mạng** (thanh bên hiện “☁ đã lưu” / “⚠ chưa lưu được”). Học trên 2 máy thì máy chủ gộp, không mất bước đã xem hay điểm tốt nhất.
+
+**Quyền riêng tư của trẻ em (Nghị định 13/2023/NĐ-CP):** lần đầu phụ huynh đăng nhập, trang hiện khung **“Quyền riêng tư của con”** nói rõ lưu gì, ai xem được, lưu ở đâu, quyền của phụ huynh; phụ huynh tích xác nhận (thay mặt mình và con) rồi mới bật được Giờ học tập trung. Giáo viên thấy cột **“Phụ huynh: Đã đồng ý / Chưa xác nhận”**. Xóa học sinh khỏi lớp = **xóa hẳn** mọi dữ liệu của em (tiến độ, thắc mắc, tin nhắn, nhật ký). Nhà trường nên đối chiếu nội dung khung đồng ý với quy định hiện hành (Luật Bảo vệ dữ liệu cá nhân 2025) và quy chế của trường.
+
+**Khi đưa lên mạng:**
+- Bắt buộc dùng **HTTPS** (đặt sau Nginx/Caddy hoặc dịch vụ có sẵn HTTPS; máy chủ đọc `X-Forwarded-Proto` để bật cookie `Secure`).
+- **Sao lưu** `data/hocban.db` thường xuyên (VD mỗi đêm). Tệp này chứa toàn bộ dữ liệu – không đưa lên GitHub (đã có trong `.gitignore`).
+- `ACCOUNTS=0` tắt tài khoản (quay về chế độ chạy thử). `DB_FILE` đổi chỗ lưu dữ liệu.

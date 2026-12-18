@@ -1,13 +1,26 @@
 // store.js — dữ liệu dùng chung cho 3 vai trò (Học sinh · Giáo viên · Phụ huynh).
-// Bản chạy thử lưu trong localStorage của trình duyệt: mọi thay đổi phát sự kiện 'store' (cùng tab)
-// và sự kiện 'storage' của trình duyệt (tab khác), nên 3 góc nhìn luôn thấy dữ liệu mới nhất.
-// Muốn dùng thật cho nhiều máy: thay các hàm read/write bên dưới bằng gọi API máy chủ.
+// Có 2 chế độ:
+//  • Bản chạy thử (không có máy chủ, VD bản xem trước): dữ liệu nằm trong localStorage của trình duyệt; mọi thay đổi phát
+//    sự kiện 'store' (cùng tab) và 'storage' (tab khác), nên 3 góc nhìn luôn thấy dữ liệu mới nhất.
+//  • Có máy chủ (/api/config → accounts): dữ liệu thật nằm trên máy chủ (lib/accounts.js). Trình duyệt chỉ giữ bản sao trong
+//    bộ nhớ của tab (mất khi đăng xuất / đóng tab), mỗi thay đổi được gửi lên máy chủ, máy chủ kiểm tra quyền từng lệnh.
+import * as Api from './api.js';
 
 const SKEY = 'goc-phan-tu.school';
 const LEGACY = 'goc-phan-tu.progress'; // tiến độ cũ trên máy này → thuộc về học sinh s1
 const pkey = (id) => (id === 's1' ? LEGACY : `${LEGACY}.${id}`);
-const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let MEM = null; // chế độ máy chủ: bản sao dữ liệu trong bộ nhớ (không ghi dữ liệu của người khác xuống máy)
+const clone = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
+const read = (k, d) => {
+  if (MEM) return MEM.has(k) ? clone(MEM.get(k)) : d;
+  try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; }
+};
+const write = (k, v) => {
+  if (MEM) { MEM.set(k, clone(v)); return; }
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+};
+export const serverMode = () => !!MEM;
+export function useServer() { MEM = new Map(); Api.enable(true); }
 export const emit = (what) => document.dispatchEvent(new CustomEvent('store', { detail: what }));
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -15,7 +28,7 @@ const PIN_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // bỏ O/0, I/1/L dễ nhầm
 export const makePin = () => Array.from({ length: 6 }, () => PIN_CH[Math.floor(Math.random() * PIN_CH.length)]).join('');
 
 let C = null; // học liệu
-export function init(content) { C = content; seedIfNeeded(); }
+export function init(content) { C = content; if (!MEM) seedIfNeeded(); }
 
 // ---------------- TRƯỜNG / LỚP ----------------
 export const school = () => read(SKEY, null);
@@ -55,7 +68,7 @@ export function loadProgress(id = currentId()) {
 export function saveProgress(id, P, what = 'progress') {
   P.$.lastAt = Date.now();
   const d = today(); if (!P.$.days.includes(d)) P.$.days.push(d);
-  write(pkey(id), P); emit(what);
+  write(pkey(id), P); progressChanged(id); emit(what);
 }
 export const lessonOf = (P, lid) => (P[lid] ||= blankLesson());
 
@@ -72,12 +85,13 @@ export function addNote(P, { lessonId, stepId = 'chung', text }) {
   P.$.notes.push({ id: uid(), lessonId, stepId, text: text.trim(), at: Date.now(), status: 'open' });
 }
 // Giáo viên phản hồi / đánh dấu đã giải đáp (ghi thẳng vào sổ của học sinh)
-export function answerNote(studentId, noteId, { reply, done = true }) {
+export async function answerNote(studentId, noteId, { reply, done = true }) {
   const P = loadProgress(studentId);
   const n = P.$.notes.find((x) => x.id === noteId); if (!n) return;
   if (reply != null && reply.trim()) { n.reply = reply.trim(); n.replyAt = Date.now(); }
   if (done) { n.status = 'answered'; n.answeredAt = Date.now(); } else n.status = 'open';
   write(pkey(studentId), P); emit('notes');
+  if (MEM) return Api.post(`/api/teacher/students/${encodeURIComponent(studentId)}/reply`, { noteId, reply: reply ?? null, done }).catch(fail);
 }
 
 // ---------------- THỐNG KÊ ----------------
@@ -143,35 +157,105 @@ export function stats(P) {
 
 // ---------------- GIAO BÀI ----------------
 export const assignments = (classId) => (school()?.assignments || []).filter((a) => !classId || a.classId === classId);
-export function addAssignment(a) { const s = school(); s.assignments.unshift({ id: uid(), createdAt: Date.now(), ...a }); saveSchool(s, 'assign'); }
-export function removeAssignment(id) { const s = school(); s.assignments = s.assignments.filter((a) => a.id !== id); saveSchool(s, 'assign'); }
+export async function addAssignment(a) {
+  if (MEM) { await Api.post('/api/teacher/assignments', a); return pull(); }
+  const s = school(); s.assignments.unshift({ id: uid(), createdAt: Date.now(), ...a }); saveSchool(s, 'assign');
+}
+export async function removeAssignment(id) {
+  const s = school(); s.assignments = s.assignments.filter((a) => a.id !== id); saveSchool(s, 'assign');
+  if (MEM) { await Api.del(`/api/teacher/assignments/${encodeURIComponent(id)}`).catch(fail); return pull(); }
+}
 
 // ---------------- TIN NHẮN PHỤ HUYNH ↔ GIÁO VIÊN ----------------
 export const messages = (studentId) => (school()?.messages || []).filter((m) => !studentId || m.studentId === studentId);
-export function sendMessage(m) { const s = school(); s.messages.push({ id: uid(), at: Date.now(), read: false, ...m }); saveSchool(s, 'msg'); }
+export async function sendMessage(m) {
+  const s = school(); s.messages.push({ id: uid(), at: Date.now(), read: false, ...m }); saveSchool(s, 'msg');
+  if (!MEM) return;
+  if (m.from === 'ph') await Api.post('/api/parent/messages', { text: m.text }).catch(fail);
+  else await Api.post(`/api/teacher/students/${encodeURIComponent(m.studentId)}/messages`, { text: m.text }).catch(fail);
+  return pull();
+}
 export function markRead(studentId, from) {
   const s = school(); let changed = false;
   s.messages.forEach((m) => { if (m.studentId === studentId && m.from === from && !m.read) { m.read = true; changed = true; } });
-  if (changed) saveSchool(s, 'msg');
+  if (!changed) return;
+  saveSchool(s, 'msg');
+  if (MEM) (from === 'gv' ? Api.post('/api/parent/messages/read') : Api.post(`/api/teacher/students/${encodeURIComponent(studentId)}/messages-read`)).catch(() => {});
 }
 
 // ---------------- GIỜ HỌC TẬP TRUNG ----------------
 export const focus = () => school()?.focus || { on: false, log: [], seen: 0 };
-export function setFocus(patch) { const s = school(); s.focus = { ...focus(), ...patch }; saveSchool(s, 'focus'); }
+// Phụ huynh bật/tắt, đánh dấu đã xem ({ on } / { seen })
+export async function setFocus(patch) {
+  const s = school(); s.focus = { ...focus(), ...patch }; saveSchool(s, 'focus');
+  if (MEM) { await Api.put('/api/parent/focus', patch).catch(fail); return pull(); }
+}
+export async function clearFocusLog(studentId) {
+  const s = school(); const f = focus(); s.focus = { ...f, log: f.log.filter((x) => x.studentId !== studentId), seen: 0 }; saveSchool(s, 'focus');
+  if (MEM) { await Api.put('/api/parent/focus', { seen: 0, clearLog: true }).catch(fail); return pull(); }
+}
+// Học sinh rời trang rồi quay lại trong giờ tập trung → ghi nhật ký
+function logFocus(entry) {
+  const s = school(); const f = focus(); s.focus = { ...f, log: [...f.log, entry].slice(-100) }; saveSchool(s, 'focus');
+  if (MEM) Api.post('/api/student/focus-log', entry).catch(() => {});
+}
 let leftAt = null;
 export function watchVisibility(onReturn) {
   document.addEventListener('visibilitychange', () => {
     const f = focus(); if (!f.on) { leftAt = null; return; }
+    if (MEM && me()?.role !== 'hs') return;
     if (document.hidden) leftAt = { at: Date.now(), page: location.hash || '#/' };
     else if (leftAt) {
       const back = Date.now();
       const entry = { id: uid(), studentId: currentId(), leftAt: leftAt.at, backAt: back, seconds: Math.round((back - leftAt.at) / 1000), page: leftAt.page };
       leftAt = null;
-      setFocus({ log: [...focus().log, entry].slice(-100) });
+      logFocus(entry);
       onReturn?.(entry);
     }
   });
 }
+
+// ---------------- QUYỀN RIÊNG TƯ: phụ huynh đồng ý cho xử lí dữ liệu của con (Nghị định 13/2023/NĐ-CP) ----------------
+export function consentAt(studentId = currentId()) {
+  if (MEM) return me()?.role === 'ph' ? (me().consent ? me().consentAt || 1 : 0) : student(studentId)?.consentAt || 0;
+  return school()?.consent?.[studentId] || 0;
+}
+export async function giveConsent(studentId = currentId()) {
+  if (MEM) { await Api.post('/api/parent/consent'); return pull(); }
+  const s = school(); s.consent = { ...(s.consent || {}), [studentId]: Date.now() }; saveSchool(s, 'consent');
+}
+
+// ---------------- GIÁO VIÊN: LỚP & HỌC SINH ----------------
+// Bản chạy thử sửa thẳng localStorage; có máy chủ thì gửi lệnh rồi tải lại dữ liệu (máy chủ cấp mã lớp, PIN, mã phụ huynh).
+export async function createClass(name, names = []) {
+  name = String(name).trim().toUpperCase();
+  if (MEM) { const r = await Api.post('/api/teacher/classes', { name, students: names }); await pull(); return classes().find((c) => c.id === r.classId); }
+  const s = school();
+  if (s.classes.some((c) => c.name === name)) throw new Error(`Đã có lớp ${name}.`);
+  const c = { id: 'c' + uid(), name, code: `${name}-PT`, teacher: C?.site.teacher || 'Giáo viên KHTN', students: names.map((n) => ({ id: 's' + uid(), name: n, pin: makePin() })) };
+  s.classes.push(c); saveSchool(s);
+  return c;
+}
+export async function addStudent(classId, name) {
+  if (MEM) { await Api.post(`/api/teacher/classes/${encodeURIComponent(classId)}/students`, { name }); return pull(); }
+  const s = school(); s.classes.find((x) => x.id === classId).students.push({ id: 's' + uid(), name, pin: makePin() }); saveSchool(s);
+}
+export async function renewPin(studentId) {
+  if (MEM) { const r = await Api.post(`/api/teacher/students/${encodeURIComponent(studentId)}/pin`); await pull(); return r.pin; }
+  const s = school(); const st = s.classes.flatMap((c) => c.students).find((x) => x.id === studentId); st.pin = makePin(); saveSchool(s);
+  return st.pin;
+}
+export async function renewParentCode(studentId) {
+  if (!MEM) return null;
+  const r = await Api.post(`/api/teacher/students/${encodeURIComponent(studentId)}/parent-code`); await pull(); return r.parentCode;
+}
+export async function removeStudent(studentId) {
+  if (MEM) { await Api.del(`/api/teacher/students/${encodeURIComponent(studentId)}`); return pull(); }
+  const s = school(); s.classes.forEach((c) => { c.students = c.students.filter((x) => x.id !== studentId); }); saveSchool(s);
+}
+export async function changePassword(oldPw, newPw) { if (MEM) return Api.post('/api/teacher/password', { old: oldPw, new: newPw }); }
+// Mã phụ huynh "PHK3M9QZ" → "PH-K3M-9QZ" cho dễ đọc
+export const fmtParentCode = (c) => (c ? `${c.slice(0, 2)}-${c.slice(2, 5)}-${c.slice(5)}` : '');
 
 // ---------------- DỮ LIỆU MẪU LỚP 7A1 ----------------
 export function resetDemo() { localStorage.removeItem(SKEY); for (let i = 2; i <= 7; i++) localStorage.removeItem(pkey('s' + i)); seedIfNeeded(); emit('school'); }
@@ -213,3 +297,134 @@ function seedIfNeeded() {
   };
   for (const [id, P] of Object.entries(sample)) write(pkey(id), P);
 }
+
+// ======================= CHẾ ĐỘ MÁY CHỦ: tải, đồng bộ, đăng xuất =======================
+let ME = null;                       // { role, name, studentId?, consent? } do máy chủ trả về
+export const me = () => ME;
+const CACHE = 'hoc-ban.cache';       // bản sao dữ liệu CỦA CHÍNH học sinh (không có PIN) → mở lại được khi mất mạng
+const PENDING = 'hoc-ban.pending';   // tiến độ chưa gửi được lên máy chủ → gửi lại khi có mạng
+const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const lsDel = (k) => { try { localStorage.removeItem(k); } catch {} };
+const fail = (e) => { pull().catch(() => {}); throw e; }; // lệnh ghi bị từ chối → tải lại để bỏ thay đổi tạm
+const sync = { dirty: false, ver: 0, timer: 0, busy: false, retry: 0, state: 'ok' };
+const syncState = (st) => { if (sync.state !== st) { sync.state = st; document.dispatchEvent(new CustomEvent('hb-sync', { detail: st })); } };
+export const syncStatus = () => sync.state;
+
+// lấy phản hồi của thầy cô (ở bản máy chủ) gắn vào sổ thắc mắc trên máy
+function withReplies(local, server) {
+  const byId = new Map((server?.$?.notes || []).map((n) => [n.id, n]));
+  (local?.$?.notes || []).forEach((n) => {
+    const s = byId.get(n.id);
+    if (s) Object.assign(n, { reply: s.reply, replyAt: s.replyAt, status: s.status, answeredAt: s.answeredAt });
+  });
+  return local;
+}
+let lastSig = '';
+// Nạp gói dữ liệu từ máy chủ vào bộ nhớ của tab
+export function hydrate(b, { quiet = false } = {}) {
+  if (!MEM || !b?.school || !b.me) return;
+  ME = b.me;
+  const sid = ME.studentId;
+  const mine = ME.role === 'hs' && sync.dirty ? MEM.get(pkey(sid)) : null; // học sinh đang có thay đổi chưa gửi → giữ
+  MEM.clear();
+  MEM.set(SKEY, b.school);
+  for (const [id, P] of Object.entries(b.progress || {})) MEM.set(pkey(id), P);
+  if (mine) MEM.set(pkey(sid), withReplies(mine, b.progress?.[sid]));
+  if (ME.role === 'hs') lsSet(CACHE, b);
+  // chỉ báo vẽ lại khi có gì mới với người đang xem (với học sinh: bỏ qua tiến độ do chính mình vừa gửi)
+  const sig = JSON.stringify(ME.role === 'hs' ? [b.me, b.school, (b.progress?.[sid]?.$?.notes || []).map((n) => [n.id, n.status, n.reply])] : b);
+  if (sig !== lastSig) { lastSig = sig; if (!quiet) emit('sync'); }
+}
+let seqN = 0, applied = 0;
+// Tải lại dữ liệu mới nhất (gói trả về sau cùng luôn thắng gói cũ hơn)
+export async function pull() {
+  if (!MEM || !ME) return;
+  const n = ++seqN;
+  const b = await Api.get('/api/me');
+  if (n > applied) { applied = n; hydrate(b); }
+}
+// Mở trang: hỏi máy chủ "tôi là ai". Trả về tài khoản, hoặc null nếu chưa đăng nhập.
+export async function boot() {
+  try {
+    const b = await Api.get('/api/me');
+    hydrate(b, { quiet: true });
+    resumePending();
+    startPolling();
+    return { ...ME };
+  } catch (e) {
+    const c = lsGet(CACHE);
+    if (e.status === 0 && c?.me?.role === 'hs') { // mất mạng: học sinh vẫn học tiếp được, có mạng lại sẽ gửi
+      hydrate(c, { quiet: true }); resumePending(); startPolling(); syncState('offline');
+      return { ...ME, offline: true };
+    }
+    if (e.status === 401) forget();
+    return e.status === 0 ? { error: e.message } : null;
+  }
+}
+// Sau khi đăng nhập thành công: nạp gói dữ liệu đi kèm
+export function signedIn(b) { lastSig = ''; seqN = applied = 0; hydrate(b, { quiet: true }); resumePending(); startPolling(); return { ...ME }; }
+function resumePending() {
+  const p = lsGet(PENDING);
+  if (!p || ME?.role !== 'hs' || p.sid !== ME.studentId) { if (p && ME?.role === 'hs') lsDel(PENDING); return; }
+  MEM.set(pkey(ME.studentId), withReplies(p.data, MEM.get(pkey(ME.studentId))));
+  sync.dirty = true; sync.ver++; queueSync(50);
+}
+
+// ---- học sinh: gửi tiến độ lên máy chủ (gộp theo lô, tự gửi lại khi mất mạng) ----
+function progressChanged(id) {
+  if (!MEM || ME?.role !== 'hs' || id !== ME.studentId) return;
+  sync.dirty = true; sync.ver++;
+  lsSet(PENDING, { sid: id, data: MEM.get(pkey(id)) });
+  syncState('saving');
+  queueSync(1200);
+}
+function queueSync(ms) { clearTimeout(sync.timer); sync.timer = setTimeout(() => pushProgress(), ms); }
+async function pushProgress({ keepalive = false } = {}) {
+  if (!MEM || ME?.role !== 'hs' || !sync.dirty) return;
+  if (sync.busy && !keepalive) { queueSync(700); return; }
+  const sid = ME.studentId, ver = sync.ver;
+  sync.busy = true;
+  try {
+    const r = await Api.call('PUT', '/api/student/progress', { data: MEM.get(pkey(sid)) }, { keepalive });
+    sync.retry = 0;
+    if (ver === sync.ver) { sync.dirty = false; MEM.set(pkey(sid), r.progress); lsDel(PENDING); syncState('ok'); }
+    else queueSync(300);
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) return;
+    sync.retry = Math.min(sync.retry + 1, 5);
+    syncState('offline');
+    queueSync(Math.min(60e3, 2000 * 2 ** sync.retry));
+  } finally { sync.busy = false; }
+}
+export const flush = () => (sync.dirty ? pushProgress() : Promise.resolve());
+
+// ---- tự cập nhật: khi quay lại tab và định kì (thầy cô thấy bài làm mới, phụ huynh thấy phản hồi…) ----
+let polling = false;
+function startPolling() {
+  if (polling) return; polling = true;
+  const tick = () => { if (!document.hidden && ME) pull().then(() => { if (sync.state === 'offline' && !sync.dirty) syncState('ok'); }).catch(() => {}); };
+  setInterval(tick, 45e3);
+  addEventListener('focus', tick);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (sync.dirty) pushProgress({ keepalive: true }); } else tick();
+  });
+  addEventListener('pagehide', () => { if (sync.dirty) pushProgress({ keepalive: true }); });
+  addEventListener('online', () => { if (sync.dirty) queueSync(100); tick(); });
+}
+
+// ---- đăng xuất: gửi nốt tiến độ, hủy phiên ở máy chủ, xóa sạch dữ liệu khỏi máy ----
+function forget() {
+  ME = null; lastSig = '';
+  clearTimeout(sync.timer); Object.assign(sync, { dirty: false, busy: false, retry: 0 }); syncState('ok');
+  MEM?.clear();
+  lsDel(CACHE); lsDel(PENDING);
+}
+export async function logout() {
+  if (!MEM) return;
+  try { await Promise.race([flush(), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+  try { await Api.post('/api/auth/logout'); } catch {}
+  forget();
+}
+// phiên hết hạn / tài khoản bị xóa (máy chủ trả 401)
+export function expired() { forget(); }

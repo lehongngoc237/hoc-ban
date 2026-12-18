@@ -12,6 +12,7 @@ import { viewTeacher } from './teacher.js';
 import { viewParent } from './parent.js';
 import { toast } from './ptable.js';
 import * as Auth from './auth.js';
+import * as Api from './api.js';
 import { viewLogin } from './login.js';
 import { mountIslandMap, isUnlocked } from './island-map.js';
 import * as Sound from './sound.js';
@@ -128,14 +129,14 @@ function header() {
           <button type="button" class="sb-tool snd-tool" id="btnSound" aria-haspopup="dialog" title="Nhạc nền & âm thanh (không lời)">${SND_ICON}<span>Nhạc & âm thanh</span></button>
           <button type="button" class="sb-tool" id="btnVoice" aria-haspopup="dialog" title="Ngôn ngữ, giọng, tốc độ, phụ đề">${ICONS.voice}<span>Giọng Puppy<small id="voiceLabel"></small></span></button>
         </div>
-        <div class="sb-roles seg" role="tablist" aria-label="Chuyển vai trò">
+        ${Api.enabled() ? '' : `<div class="sb-roles seg" role="tablist" aria-label="Chuyển vai trò (bản chạy thử)">
           <button data-r="hs" role="tab" aria-selected="${r === 'hs'}" class="${r === 'hs' ? 'on' : ''}"><i aria-hidden="true">🎒</i>Học sinh</button>
           <button data-r="gv" role="tab" aria-selected="${r === 'gv'}" class="${r === 'gv' ? 'on' : ''}"><i aria-hidden="true">🍎</i>Giáo viên</button>
           <button data-r="ph" role="tab" aria-selected="${r === 'ph'}" class="${r === 'ph' ? 'on' : ''}"><i aria-hidden="true">🏠</i>Phụ huynh</button>
-        </div>
+        </div>`}
         <div class="sb-acct">
           <span class="sb-av" aria-hidden="true">${esc((Auth.account()?.name || 'K').trim().split(/\s+/).pop().charAt(0).toUpperCase())}</span>
-          <span class="sb-who"><b id="acctName"></b><small>${ROLE_NAME[r]}</small></span>
+          <span class="sb-who"><b id="acctName"></b><small>${ROLE_NAME[r]}${Api.enabled() && r === 'hs' ? ' · <span id="syncState" class="sync-st" role="status"></span>' : ''}</small></span>
           <button type="button" class="sb-out" id="btnLogout" title="Đăng xuất" aria-label="Đăng xuất">${ICONS.out}</button>
         </div>
       </div>
@@ -156,9 +157,14 @@ function header() {
   $('#sideScrim').onclick = () => setSide(false);
   const acc = Auth.account();
   $('#acctName').textContent = acc?.name || 'Khách';
-  $('#acctName').parentElement.title = `${acc?.name || ''}${acc?.email ? ' · ' + acc.email : ''} · đăng nhập ${{ google: 'bằng Google', email: 'bằng email', card: 'bằng thẻ', demo: 'học thử' }[acc?.method] || ''} · vai trò ${ROLE_NAME[acc?.role] || ''}`;
-  $('#btnLogout').onclick = () => { Voice.stop(); Auth.signOut(); lastRole = null; setSide(false); location.hash = '#/dang-nhap'; };
-  updateVoiceLabel(); updateMe();
+  $('#acctName').parentElement.title = `${acc?.name || ''}${acc?.email ? ' · ' + acc.email : ''} · đăng nhập ${{ google: 'bằng Google', email: 'bằng email', card: 'bằng thẻ', demo: 'học thử', parent: 'bằng mã phụ huynh' }[acc?.method] || ''} · vai trò ${ROLE_NAME[acc?.role] || ''}`;
+  $('#btnLogout').onclick = async (e) => {
+    Voice.stop();
+    if (Api.enabled()) { e.currentTarget.disabled = true; await Store.logout(); } // gửi nốt tiến độ, hủy phiên, xóa dữ liệu khỏi máy
+    Auth.signOut(); lastRole = null; setSide(false);
+    if (location.hash.startsWith('#/dang-nhap')) route(); else location.hash = '#/dang-nhap';
+  };
+  updateVoiceLabel(); updateMe(); paintSync();
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('side-open')) setSide(false); });
 // nhớ trang đang mở của từng vai trò để chuyển qua lại không mất chỗ
@@ -170,6 +176,14 @@ function switchRole(r) {
   try { to = sessionStorage.getItem('goc-phan-tu.last.' + r) || to; } catch {}
   location.hash = to;
 }
+function paintSync() {
+  const el = $('#syncState'); if (!el) return;
+  const st = Store.syncStatus();
+  el.textContent = st === 'offline' ? '⚠ chưa lưu được (mất mạng)' : st === 'saving' ? 'đang lưu…' : '☁ đã lưu';
+  el.dataset.st = st;
+  el.title = st === 'offline' ? 'Tiến độ vẫn được giữ trên máy này và sẽ tự gửi lên máy chủ khi có mạng.' : 'Tiến độ được lưu trên máy chủ của trường.';
+}
+document.addEventListener('hb-sync', paintSync);
 let lastLevel = null;
 function updateMe() {
   const b = $('#btnMe'); if (!b || !P) return;
@@ -187,11 +201,11 @@ function toggleMePanel() {
   pn = document.createElement('div'); pn.id = 'mePanel'; pn.className = 'pop-panel'; pn.setAttribute('role', 'dialog');
   pn.innerHTML = `<h4>👤 ${esc(me?.name || 'Học sinh')}</h4><p class="tiny">Lớp ${esc(me?.className || '')} · ⭐ ${st.stars} sao · 🔥 chuỗi ${st.streak} ngày · ${esc(st.level)}</p>
     <a class="btn sm full" href="#/thanh-tich">🏅 Thành tích & Luyện lại câu sai</a>
-    <form id="loginForm" class="login-f"><label>Đăng nhập bằng thẻ (do thầy cô cấp)</label>
+    ${Api.enabled() ? '' : `<form id="loginForm" class="login-f"><label>Đăng nhập bằng thẻ (do thầy cô cấp)</label>
       <div class="row nowrap"><input class="inp" id="lgCode" placeholder="Mã lớp, VD: 7A1-PT" autocomplete="off" required><input class="inp" id="lgPin" placeholder="Mã PIN" maxlength="6" autocomplete="off" required></div>
-      <button class="btn primary sm full">Vào học</button><p class="tiny" id="lgMsg" role="status"></p></form>`;
+      <button class="btn primary sm full">Vào học</button><p class="tiny" id="lgMsg" role="status"></p></form>`}`;
   document.body.append(pn);
-  $('#loginForm').onsubmit = (e) => {
+  if ($('#loginForm')) $('#loginForm').onsubmit = (e) => {
     e.preventDefault();
     const s = Store.loginWith($('#lgCode').value, $('#lgPin').value);
     if (!s) { $('#lgMsg').textContent = 'Mã lớp hoặc mã PIN chưa đúng, bạn kiểm tra lại thẻ nhé.'; return; }
@@ -783,7 +797,7 @@ function viewNotebook() {
 
 // ---------- điều hướng ----------
 let lastRole = null;
-function showLogin() {
+function showLogin(notice = '') {
   document.body.classList.add('login-mode');
   document.body.dataset.role = 'login';
   lastRole = null;
@@ -793,12 +807,13 @@ function showLogin() {
   document.getElementById('pup-chat')?.remove();
   document.title = 'Đăng nhập – ' + C.site.title;
   Sound.scene('login');
-  viewLogin(main, { onLogin: afterLogin });
+  viewLogin(main, { onLogin: afterLogin, notice });
   window.scrollTo({ top: 0 });
 }
 const ROLE_START = { hs: '#/', gv: '#/gv/lop', ph: '#/ph/bao-cao' };
 function afterLogin(acc) {
-  if (acc.studentId) Store.setCurrent(acc.studentId);
+  if (acc.studentId && !Api.enabled()) Store.setCurrent(acc.studentId);
+  loadP();
   document.body.classList.remove('login-mode');
   document.title = C.site.title + ' – ' + C.site.topic;
   lastRole = null;
@@ -811,9 +826,12 @@ function route() {
   Voice.stop();
   if (!Auth.account()) { showLogin(); return; }
   if (document.body.classList.contains('login-mode')) { document.body.classList.remove('login-mode'); document.title = C.site.title + ' – ' + C.site.topic; }
-  if (location.hash.startsWith('#/dang-nhap')) { location.replace('#/'); return; }
+  if (location.hash.startsWith('#/dang-nhap')) { location.replace(ROLE_HOME[Auth.account().role] || '#/'); return; }
   const [, page, a, b] = location.hash.split('/');
   const r = role();
+  // Có máy chủ: vai trò gắn với tài khoản – học sinh không vào được trang Giáo viên / Phụ huynh và ngược lại
+  const mine = Auth.account().role;
+  if (Api.enabled() && r !== mine) { location.replace(mine === 'hs' ? '#/' : ROLE_HOME[mine]); return; }
   loadP(); // luôn đọc dữ liệu mới nhất (giáo viên có thể vừa phản hồi, phụ huynh vừa bật chế độ…)
   if (r !== lastRole) { lastRole = r; header(); }
   Sound.scene('site');
@@ -840,9 +858,25 @@ function route() {
   document.body.classList.remove('fab-away');
 }
 // Đồng bộ: thay đổi ở vai trò khác (cùng tab) hoặc ở tab trình duyệt khác → cập nhật ngay
-document.addEventListener('store', () => { updateMe(); });
+document.addEventListener('store', (e) => {
+  updateMe();
+  // dữ liệu mới từ máy chủ (thầy cô vừa phản hồi, giao bài, phụ huynh bật giờ tập trung…): vẽ lại trang tổng hợp của học sinh
+  if (e.detail === 'sync' && Auth.account() && role() === 'hs') {
+    const page = location.hash.split('/')[1];
+    if (page === 'bai' || document.activeElement?.matches?.('input, textarea')) return; // không làm mất bài đang làm / chữ đang gõ
+    loadP();
+    if (['', undefined, 'so-tay', 'thanh-tich'].includes(page)) { const y = scrollY; route(); scrollTo(0, y); }
+  }
+});
+// phiên đăng nhập hết hạn / thẻ đã được cấp mã mới → về màn đăng nhập
+document.addEventListener('hb-unauth', () => {
+  if (!Auth.account()) return;
+  Voice.stop(); Store.expired(); Auth.signOut(); lastRole = null;
+  showLogin('Phiên đăng nhập đã hết (hoặc thẻ vừa được cấp mã mới) – bạn đăng nhập lại nhé.');
+  history.replaceState(null, '', '#/dang-nhap');
+});
 addEventListener('storage', (e) => {
-  if (!e.key?.startsWith('goc-phan-tu.')) return;
+  if (Api.enabled() || !e.key?.startsWith('goc-phan-tu.')) return;
   if (e.key === 'goc-phan-tu.account') { lastRole = null; route(); return; }
   if (e.key === 'goc-phan-tu.school' || e.key.startsWith('goc-phan-tu.progress')) {
     loadP(); updateMe();
@@ -876,9 +910,17 @@ Voice.on((type) => { if (type === 'start') Sound.duck(true); else if (type === '
     main.innerHTML = `<div class="card"><h2>Chưa tải được học liệu</h2><p>${esc(e.message)}. Hãy chạy trang bằng máy chủ (xem README).</p></div>`;
     return;
   }
-  CONFIG = { ai: false, tts: false, ...CONFIG };
+  CONFIG = { ai: false, tts: false, accounts: false, ...CONFIG };
   Voice.setServerTTS(CONFIG.tts);
-  Store.init(C);
+  let notice = '';
+  if (CONFIG.accounts) { // máy chủ có tài khoản thật → dữ liệu lấy từ máy chủ
+    Store.useServer(); Auth.useServer();
+    Store.init(C);
+    const acc = await Store.boot();
+    if (acc?.role) Auth.signIn(acc);
+    if (acc?.offline) setTimeout(() => toast('Đang mất mạng – bạn vẫn học tiếp được, Puppy sẽ tự lưu lên máy chủ khi có mạng lại.'), 400);
+    if (acc?.error) notice = acc.error;
+  } else Store.init(C);
   loadP();
   Store.watchVisibility((e) => { if (role() === 'hs') toast(`🎯 Giờ học tập trung: bạn vừa rời trang ${e.seconds} giây – đã ghi vào nhật ký cho bố mẹ. Quay lại học tiếp nào!`); });
   ELS = { ...asElements(), ...C.elements };
@@ -887,5 +929,5 @@ Voice.on((type) => { if (type === 'start') Sound.duck(true); else if (type === '
   mountPuppy(C, CONFIG, { addNote: (lessonId, stepId, text) => { Store.addNote(P, { lessonId, stepId, text }); saveP('notes'); } });
   mountBTH();
   addEventListener('hashchange', route);
-  route();
+  if (notice) showLogin(notice); else route();
 })();

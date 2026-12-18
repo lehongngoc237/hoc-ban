@@ -5,6 +5,7 @@
 //  POST /api/upload          → giáo viên tải ảnh/video (cần ADMIN_PASSWORD)
 //  POST /api/puppy           → Puppy trả lời gợi mở (Claude API, cần ANTHROPIC_API_KEY)
 //  POST /api/tts             → giọng thần kinh Azure có ngữ điệu SSML (cần AZURE_SPEECH_KEY)
+//  /api/auth/*, /api/me, /api/student|parent|teacher/* → tài khoản & dữ liệu học tập (lib/accounts.js, SQLite – Node ≥ 22.13)
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
@@ -12,6 +13,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { scriptToSSML } from './public/js/speech-text.js';
+import { openDb, createAccounts } from './lib/accounts.js';
+
+// SQLite có sẵn trong Node vẫn in cảnh báo "thử nghiệm" – ẩn riêng cảnh báo đó cho gọn nhật kí
+const _warn = process.emitWarning;
+process.emitWarning = (w, ...a) => (/SQLite/.test(String(w?.message || w)) ? undefined : _warn.call(process, w, ...a));
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 // nạp .env đơn giản
@@ -60,9 +66,10 @@ const isAdmin = (req) => ENV.ADMIN_PASSWORD && crypto.timingSafeEqual(
   crypto.createHash('sha256').update(ENV.ADMIN_PASSWORD).digest());
 
 // giới hạn tần suất đơn giản theo IP (bảo vệ chi phí AI/TTS)
+const clientIp = (req) => (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 const hits = new Map();
 function limited(req, key, max, windowMs) {
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const ip = clientIp(req);
   const k = key + ip, now = Date.now();
   const arr = (hits.get(k) || []).filter((t) => now - t < windowMs);
   arr.push(now); hits.set(k, arr);
@@ -70,6 +77,14 @@ function limited(req, key, max, windowMs) {
 }
 
 const loadContent = async () => JSON.parse(await fs.readFile(CONTENT, 'utf8'));
+
+// ---------- tài khoản & dữ liệu học tập trên máy chủ ----------
+// Tắt bằng ACCOUNTS=0 (khi đó trang chạy ở chế độ chạy thử, dữ liệu lưu trong trình duyệt như bản tĩnh).
+const DB_FILE = ENV.DB_FILE || path.join(DATA, 'hocban.db');
+const db = ENV.ACCOUNTS === '0' ? null : await openDb(DB_FILE);
+if (ENV.ACCOUNTS !== '0' && !db) console.warn('⚠️  Node ' + process.version + ' chưa có SQLite (cần Node ≥ 22.13) → tài khoản TẮT, trang chạy ở chế độ chạy thử.');
+const accounts = db ? createAccounts({ db, env: ENV, send: (...a) => send(...a), readBody: (...a) => readBody(...a), clientIp }) : null;
+const needLogin = (req, res) => { if (accounts && !accounts.session(req)) { send(res, 401, { error: 'Bạn cần đăng nhập' }); return true; } return false; };
 
 // ---------- Puppy: luật sư phạm ----------
 function puppySystem(content, lang) {
@@ -116,6 +131,7 @@ async function askClaude(system, messages) {
 
 async function puppy(req, res) {
   if (!anthropic) return send(res, 503, { error: 'AI chưa bật' });
+  if (needLogin(req, res)) return;
   if (limited(req, 'ai', +ENV.AI_LIMIT || 30, 10 * 60e3)) return send(res, 429, { error: 'Bạn hỏi nhanh quá, nghỉ một chút rồi hỏi tiếp nhé!' });
   const b = await readBody(req, 50e3);
   const content = await loadContent();
@@ -154,6 +170,7 @@ async function puppy(req, res) {
 // ---------- TTS Azure ----------
 async function tts(req, res) {
   if (!AZ) return send(res, 503, { error: 'Chưa cấu hình giọng máy chủ' });
+  if (needLogin(req, res)) return;
   if (limited(req, 'tts', +ENV.TTS_LIMIT || 400, 10 * 60e3)) return send(res, 429, { error: 'Quá nhiều yêu cầu' });
   const b = await readBody(req, 20e3);
   const lang = b.lang === 'en' ? 'en' : 'vi';
@@ -223,7 +240,8 @@ async function serveStatic(req, res) {
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
-    if (u.pathname === '/api/config') return send(res, 200, { ai: !!anthropic, tts: !!AZ, admin: !!ENV.ADMIN_PASSWORD });
+    if (u.pathname === '/api/config') return send(res, 200, { ai: !!anthropic, tts: !!AZ, admin: !!ENV.ADMIN_PASSWORD, accounts: !!accounts });
+    if (accounts && await accounts.handle(req, res, u)) return;
     if (u.pathname === '/api/content' && req.method === 'GET') return send(res, 200, await fs.readFile(CONTENT, 'utf8'));
     if (u.pathname === '/api/content' && req.method === 'PUT') return await saveContent(req, res);
     if (u.pathname === '/api/upload' && req.method === 'POST') return await upload(req, res);
@@ -238,5 +256,7 @@ http.createServer(async (req, res) => {
   }
 }).listen(PORT, () => {
   console.log(`🐶 Học Bàn đang chạy: http://localhost:${PORT}`);
+  console.log(`   Tài khoản & dữ liệu: ${accounts ? 'BẬT (' + path.relative(ROOT, DB_FILE) + ')' : 'tắt – chế độ chạy thử'}`);
+  if (accounts && !accounts.teacherCount()) console.log('   ⚠️  Chưa có tài khoản giáo viên → tạo bằng: npm run add-teacher -- ten@truong.edu.vn "Họ tên"  (hoặc đặt TEACHER_EMAIL / TEACHER_PASSWORD trong .env).\n      Muốn chạy thử như bản xem trước (dữ liệu lưu trong trình duyệt, đổi vai trò tự do): ACCOUNTS=0 npm start');
   console.log(`   Puppy AI: ${anthropic ? 'BẬT (' + MODEL + ')' : 'tắt – dùng gợi ý ngoại tuyến'} · Giọng máy chủ: ${AZ ? 'BẬT (Azure)' : 'tắt – dùng giọng trình duyệt'} · Sửa học liệu online: ${ENV.ADMIN_PASSWORD ? 'BẬT' : 'tắt'}`);
 });

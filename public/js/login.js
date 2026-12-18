@@ -7,7 +7,10 @@
 // Mọi chuyển động chỉ dùng transform/opacity (chạy bằng GPU) để mượt cả trên điện thoại.
 // Bản chạy thử: nút Google và mã email chưa nối dịch vụ thật — mọi email / mã thẻ đều vào được,
 // mã thẻ khớp với lớp (do giáo viên cấp ở mục "Thẻ đăng nhập") sẽ mở đúng vở của học sinh đó.
+// Có máy chủ (tài khoản thật): lá thư có 3 cách vào – Học sinh (mã lớp + PIN), Thầy cô (email + mật khẩu),
+// Phụ huynh (mã phụ huynh). Máy chủ kiểm tra mã, cấp phiên đăng nhập và quyết định vai trò.
 import * as Sound from './sound.js';
+import * as Api from './api.js';
 import * as Store from './store.js';
 import * as Auth from './auth.js';
 import { PuppyMascot } from './puppy-mascot.js';
@@ -83,8 +86,10 @@ export const brandHTML = (cls = '') => `
       <small class="hb-slogan"><span class="wv">HỌC${WAVE}</span> TRƯỚC Ở NHÀ - LÊN LỚP CÙNG <span class="wv">BÀN${WAVE}</span></small></div>
   </div>`;
 
-export function viewLogin(main, { onLogin }) {
+export function viewLogin(main, { onLogin, notice = '' }) {
+  const server = Api.enabled();
   const demoCode = String(Math.floor(100000 + Math.random() * 900000));
+  const views = server ? SERVER_VIEWS() : DEMO_VIEWS(demoCode);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let seen = false;
   try { seen = sessionStorage.getItem(INTRO_KEY) === '1'; } catch {}
@@ -120,54 +125,7 @@ export function viewLogin(main, { onLogin }) {
                   </header>
                   <p class="lt-hello">Chào bạn! Puppy đã giữ sẵn vở học cho bạn.</p>
 
-                  <!-- 1. Mặc định: Google / email -->
-                  <div class="lt-view" data-v="email">
-                    <button type="button" class="lt-google" id="gBtn">${G_LOGO}<span>Đăng nhập bằng Google</span></button>
-                    <p class="lt-or"><span>hoặc nhận mã qua email</span></p>
-                    <form id="emailForm" class="lt-form" novalidate>
-                      <label class="lt-label" for="lgEmail">Email</label>
-                      <div class="lt-control">${FI.mail}<input id="lgEmail" class="lt-input" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ten@gmail.com" required aria-describedby="emailErr"></div>
-                      <p class="lt-err" id="emailErr" role="alert"></p>
-                      <button class="lt-primary" type="submit" data-sfx="none">Gửi mã 6 số</button>
-                    </form>
-                    <p class="lt-note">${FI.lock} Không cần mật khẩu – mã 6 số tới hộp thư sau vài giây.</p>
-                    <button type="button" class="lt-alt" data-go="card">${FI.card}<span>Học sinh: đăng nhập bằng thẻ</span></button>
-                    <p class="lt-foot">Chưa có tài khoản? <button type="button" class="lt-link" id="regBtn">Đăng ký</button></p>
-                    <p class="lt-reg" id="regNote" hidden>${FI.info}<span>Tài khoản được tạo tự động ở lần đăng nhập đầu tiên bằng Google hoặc email.</span></p>
-                  </div>
-
-                  <!-- 2. Nhập mã 6 số gửi qua email -->
-                  <div class="lt-view" data-v="code" hidden>
-                    <p class="lt-sub">Mã 6 số đã gửi tới <b id="sentTo"></b></p>
-                    <p class="lt-demo">${FI.info}<span>Bản chạy thử chưa gửi email thật – mã thử <b>${demoCode.slice(0, 3)} ${demoCode.slice(3)}</b> đã điền sẵn.</span></p>
-                    <form id="codeForm" class="lt-form" novalidate>
-                      <label class="lt-label" for="lgCode6">Mã 6 số</label>
-                      <input id="lgCode6" class="lt-input code6" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" value="${demoCode}" required aria-describedby="codeErr">
-                      <p class="lt-err" id="codeErr" role="alert"></p>
-                      <fieldset class="lt-roles"><legend>Bạn vào với vai trò</legend>
-                        <label><input type="radio" name="role" value="hs" checked><span>🎒 Học sinh</span></label>
-                        <label><input type="radio" name="role" value="gv"><span>🍎 Giáo viên</span></label>
-                        <label><input type="radio" name="role" value="ph"><span>🏠 Phụ huynh</span></label>
-                      </fieldset>
-                      <button class="lt-primary" type="submit" data-sfx="none">Xác nhận &amp; mở vở</button>
-                    </form>
-                    <button type="button" class="lt-back" data-go="email">${FI.back}<span>Đổi email khác</span></button>
-                  </div>
-
-                  <!-- 3. Học sinh: đăng nhập bằng thẻ -->
-                  <div class="lt-view" data-v="card" hidden>
-                    <p class="lt-sub">Học sinh: đăng nhập bằng thẻ thầy cô phát</p>
-                    <form id="cardForm" class="lt-form" novalidate>
-                      <label class="lt-label" for="lgClass">Mã lớp</label>
-                      <div class="lt-control">${FI.school}<input id="lgClass" class="lt-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VD: 7A1" required></div>
-                      <label class="lt-label" for="lgCard">Mã thẻ 6 ký tự</label>
-                      <div class="lt-control">${FI.key}<input id="lgCard" class="lt-input mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="VD: HS-012" required aria-describedby="cardErr"></div>
-                      <p class="lt-err" id="cardErr" role="alert"></p>
-                      <button class="lt-primary" type="submit" data-sfx="none">Mở vở học ngay</button>
-                    </form>
-                    <button type="button" class="lt-back" data-go="email">${FI.back}<span>Quay lại đăng nhập bằng email</span></button>
-                  </div>
-
+${views}
                   <p class="lt-sign" aria-hidden="true">Thân mến, Puppy 🐾</p>
                 </div>
 
@@ -200,11 +158,15 @@ export function viewLogin(main, { onLogin }) {
 
             <div class="lt-help-pop" id="helpPop" hidden>
               <b>Hướng dẫn nhanh</b>
-              <ul>
+              <ul>${server ? `
+                <li><b>Học sinh</b>: nhập <b>Mã lớp</b> và <b>Mã PIN</b> in trên thẻ thầy cô phát.</li>
+                <li><b>Thầy cô</b>: bấm <i>Thầy cô: đăng nhập bằng email</i>, nhập email và mật khẩu do trường cấp.</li>
+                <li><b>Phụ huynh</b>: bấm <i>Phụ huynh: nhập mã phụ huynh</i>, nhập mã trên thẻ phụ huynh thầy cô gửi.</li>
+                <li>Dữ liệu học tập lưu trên máy chủ của trường – chỉ thầy cô lớp em và bố mẹ em xem được. Dùng máy chung thì nhớ bấm <b>Đăng xuất</b>.</li>` : `
                 <li><b>Thầy cô, phụ huynh</b> (hoặc học sinh có email): bấm <i>Đăng nhập bằng Google</i>, hoặc nhập email để nhận mã 6 số.</li>
                 <li><b>Học sinh</b>: bấm <i>Học sinh: đăng nhập bằng thẻ</i>, nhập <b>Mã lớp</b> và <b>Mã thẻ</b> in trên thẻ thầy cô phát.</li>
                 <li>Không cần mật khẩu. Tiến độ học được lưu để lần sau học tiếp.</li>
-                <li class="demo-li">Bản chạy thử: chưa gửi email thật – mọi email và mã thẻ đều vào được.</li>
+                <li class="demo-li">Bản chạy thử: chưa gửi email thật – mọi email và mã thẻ đều vào được.</li>`}
               </ul>
               <button type="button" class="lt-link" id="helpClose">Đã hiểu</button>
             </div>
@@ -223,9 +185,10 @@ export function viewLogin(main, { onLogin }) {
         </ul>
         <div class="hb-pup2" id="hbPup2" aria-hidden="true">${PuppyMascot({ mood: 'happy', size: 170, waving: true, label: 'Puppy vẫy tay chào' })}</div>
       </section>
-      <div class="hb-under" id="hbUnder">
+      <div class="hb-under" id="hbUnder">${server ? `
+        <p class="hb-demo">🔒 Dữ liệu học tập lưu trên máy chủ của trường · chỉ thầy cô lớp em và bố mẹ xem được · <button type="button" class="lt-link xs" id="hbReplay">↺ Xem lại cảnh mở thư</button></p>` : `
         <button type="button" class="hb-quick" data-quick>⚡ Vào học thử nhanh (Lớp 7A1)</button>
-        <p class="hb-demo">Bản chạy thử · chưa kết nối Google hay hộp thư thật · <button type="button" class="lt-link xs" id="hbReplay">↺ Xem lại cảnh mở thư</button></p>
+        <p class="hb-demo">Bản chạy thử · chưa kết nối Google hay hộp thư thật · <button type="button" class="lt-link xs" id="hbReplay">↺ Xem lại cảnh mở thư</button></p>`}
       </div>
     </div>
     <p class="sr-only" id="hbLive" aria-live="polite"></p>
@@ -442,8 +405,10 @@ export function viewLogin(main, { onLogin }) {
   };
   $('#helpBtn').onclick = () => helpToggle($('#helpPop').hidden);
   $('#helpClose').onclick = () => helpToggle(false);
+  const FOCUS = { card: '#lgClass', email: '#lgEmail', gv: '#lgEmail', ph: '#lgParent', code: '#lgCode6' };
+  $$('[data-go]', letter).forEach((b) => (b.onclick = () => show(b.dataset.go, FOCUS[b.dataset.go])));
+  if (server) { bindServer(); return; }
   $('#regBtn').onclick = () => { $('#regNote').hidden = false; $('#lgEmail').focus(); };
-  $$('[data-go]', letter).forEach((b) => (b.onclick = () => show(b.dataset.go, b.dataset.go === 'card' ? '#lgClass' : '#lgEmail')));
 
   // Google (chạy thử)
   $('#gBtn').onclick = (e) => {
@@ -490,5 +455,147 @@ export function viewLogin(main, { onLogin }) {
   }));
 
   show('email');
-  if (reduce || seen) { page.classList.add('ready'); finalState(); } else playIntro();
+  start();
+
+  function start() { if (reduce || seen) { page.classList.add('ready'); finalState(); } else playIntro(); }
+
+  // ---------- có máy chủ: đăng nhập thật ----------
+  function bindServer() {
+    const send = async (path, body, input, box, btn) => {
+      setErr(input, box, '');
+      btn.disabled = true; btn.classList.add('busy');
+      try {
+        const b = await Api.post(path, body);
+        finish(Store.signedIn(b), btn);
+      } catch (err) {
+        btn.disabled = false; btn.classList.remove('busy');
+        setErr(input, box, err.message);
+        $(input)?.focus();
+      }
+    };
+    $('#lgCard').oninput = (e) => { e.target.value = e.target.value.toUpperCase(); setErr('#lgCard', '#cardErr', ''); };
+    $('#lgClass').oninput = (e) => { e.target.value = e.target.value.toUpperCase(); setErr('#lgCard', '#cardErr', ''); };
+    $('#cardForm').onsubmit = (e) => {
+      e.preventDefault();
+      const cls = $('#lgClass').value.trim(), pin = $('#lgCard').value.trim();
+      if (!cls || !pin) { setErr(cls ? '#lgCard' : '#lgClass', '#cardErr', 'Em nhập đủ Mã lớp và Mã PIN nhé.'); return; }
+      send('/api/auth/student', { classCode: cls, pin }, '#lgCard', '#cardErr', e.submitter || $('#cardForm .lt-primary'));
+    };
+    $('#lgEmail').oninput = () => setErr('#lgEmail', '#gvErr', '');
+    $('#lgPass').oninput = () => setErr('#lgPass', '#gvErr', '');
+    $('#gvForm').onsubmit = (e) => {
+      e.preventDefault();
+      const email = $('#lgEmail').value.trim(), password = $('#lgPass').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErr('#lgEmail', '#gvErr', 'Email chưa đúng dạng, ví dụ: ten@truong.edu.vn'); $('#lgEmail').focus(); return; }
+      if (!password) { setErr('#lgPass', '#gvErr', 'Thầy cô nhập mật khẩu nhé.'); $('#lgPass').focus(); return; }
+      send('/api/auth/teacher', { email, password }, '#lgPass', '#gvErr', e.submitter || $('#gvForm .lt-primary'));
+    };
+    $('#lgParent').oninput = (e) => { e.target.value = e.target.value.toUpperCase(); setErr('#lgParent', '#phErr', ''); };
+    $('#phLoginForm').onsubmit = (e) => {
+      e.preventDefault();
+      const code = $('#lgParent').value.replace(/[\s-]/g, '');
+      if (code.length < 6) { setErr('#lgParent', '#phErr', 'Mã phụ huynh có dạng PH-XXX-XXX, anh/chị kiểm tra lại thẻ nhé.'); return; }
+      send('/api/auth/parent', { parentCode: code }, '#lgParent', '#phErr', e.submitter || $('#phLoginForm .lt-primary'));
+    };
+    show('card');
+    if (notice) $('#cardErr').textContent = notice;
+    start();
+  }
+}
+
+// Các màn trong lá thư (dựng lúc mở trang để dùng biến FI, G_LOGO…)
+function DEMO_VIEWS(demoCode) {
+  return `                  <!-- 1. Mặc định: Google / email -->
+                  <div class="lt-view" data-v="email">
+                    <button type="button" class="lt-google" id="gBtn">${G_LOGO}<span>Đăng nhập bằng Google</span></button>
+                    <p class="lt-or"><span>hoặc nhận mã qua email</span></p>
+                    <form id="emailForm" class="lt-form" novalidate>
+                      <label class="lt-label" for="lgEmail">Email</label>
+                      <div class="lt-control">${FI.mail}<input id="lgEmail" class="lt-input" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ten@gmail.com" required aria-describedby="emailErr"></div>
+                      <p class="lt-err" id="emailErr" role="alert"></p>
+                      <button class="lt-primary" type="submit" data-sfx="none">Gửi mã 6 số</button>
+                    </form>
+                    <p class="lt-note">${FI.lock} Không cần mật khẩu – mã 6 số tới hộp thư sau vài giây.</p>
+                    <button type="button" class="lt-alt" data-go="card">${FI.card}<span>Học sinh: đăng nhập bằng thẻ</span></button>
+                    <p class="lt-foot">Chưa có tài khoản? <button type="button" class="lt-link" id="regBtn">Đăng ký</button></p>
+                    <p class="lt-reg" id="regNote" hidden>${FI.info}<span>Tài khoản được tạo tự động ở lần đăng nhập đầu tiên bằng Google hoặc email.</span></p>
+                  </div>
+
+                  <!-- 2. Nhập mã 6 số gửi qua email -->
+                  <div class="lt-view" data-v="code" hidden>
+                    <p class="lt-sub">Mã 6 số đã gửi tới <b id="sentTo"></b></p>
+                    <p class="lt-demo">${FI.info}<span>Bản chạy thử chưa gửi email thật – mã thử <b>${demoCode.slice(0, 3)} ${demoCode.slice(3)}</b> đã điền sẵn.</span></p>
+                    <form id="codeForm" class="lt-form" novalidate>
+                      <label class="lt-label" for="lgCode6">Mã 6 số</label>
+                      <input id="lgCode6" class="lt-input code6" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" value="${demoCode}" required aria-describedby="codeErr">
+                      <p class="lt-err" id="codeErr" role="alert"></p>
+                      <fieldset class="lt-roles"><legend>Bạn vào với vai trò</legend>
+                        <label><input type="radio" name="role" value="hs" checked><span>🎒 Học sinh</span></label>
+                        <label><input type="radio" name="role" value="gv"><span>🍎 Giáo viên</span></label>
+                        <label><input type="radio" name="role" value="ph"><span>🏠 Phụ huynh</span></label>
+                      </fieldset>
+                      <button class="lt-primary" type="submit" data-sfx="none">Xác nhận &amp; mở vở</button>
+                    </form>
+                    <button type="button" class="lt-back" data-go="email">${FI.back}<span>Đổi email khác</span></button>
+                  </div>
+
+                  <!-- 3. Học sinh: đăng nhập bằng thẻ -->
+                  <div class="lt-view" data-v="card" hidden>
+                    <p class="lt-sub">Học sinh: đăng nhập bằng thẻ thầy cô phát</p>
+                    <form id="cardForm" class="lt-form" novalidate>
+                      <label class="lt-label" for="lgClass">Mã lớp</label>
+                      <div class="lt-control">${FI.school}<input id="lgClass" class="lt-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VD: 7A1" required></div>
+                      <label class="lt-label" for="lgCard">Mã thẻ 6 ký tự</label>
+                      <div class="lt-control">${FI.key}<input id="lgCard" class="lt-input mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="VD: HS-012" required aria-describedby="cardErr"></div>
+                      <p class="lt-err" id="cardErr" role="alert"></p>
+                      <button class="lt-primary" type="submit" data-sfx="none">Mở vở học ngay</button>
+                    </form>
+                    <button type="button" class="lt-back" data-go="email">${FI.back}<span>Quay lại đăng nhập bằng email</span></button>
+                  </div>`;
+}
+function SERVER_VIEWS() {
+  return `                  <!-- 1. Học sinh: mã lớp + mã PIN (mặc định) -->
+                  <div class="lt-view" data-v="card">
+                    <p class="lt-sub">Học sinh: nhập thẻ thầy cô phát</p>
+                    <form id="cardForm" class="lt-form" novalidate>
+                      <label class="lt-label" for="lgClass">Mã lớp</label>
+                      <div class="lt-control">${FI.school}<input id="lgClass" class="lt-input mono" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="VD: 7A1-K3M9" required></div>
+                      <label class="lt-label" for="lgCard">Mã PIN 6 ký tự</label>
+                      <div class="lt-control">${FI.key}<input id="lgCard" class="lt-input mono" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="VD: K3M9QZ" required aria-describedby="cardErr"></div>
+                      <p class="lt-err" id="cardErr" role="alert"></p>
+                      <button class="lt-primary" type="submit" data-sfx="none">Mở vở học ngay</button>
+                    </form>
+                    <div class="lt-alts">
+                      <button type="button" class="lt-alt" data-go="gv">${FI.mail}<span>Thầy cô: đăng nhập bằng email</span></button>
+                      <button type="button" class="lt-alt" data-go="ph">${FI.card}<span>Phụ huynh: nhập mã phụ huynh</span></button>
+                    </div>
+                  </div>
+
+                  <!-- 2. Thầy cô: email + mật khẩu -->
+                  <div class="lt-view" data-v="gv" hidden>
+                    <p class="lt-sub">Thầy cô đăng nhập</p>
+                    <form id="gvForm" class="lt-form" novalidate>
+                      <label class="lt-label" for="lgEmail">Email</label>
+                      <div class="lt-control">${FI.mail}<input id="lgEmail" class="lt-input" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ten@truong.edu.vn" required aria-describedby="gvErr"></div>
+                      <label class="lt-label" for="lgPass">Mật khẩu</label>
+                      <div class="lt-control">${FI.lock}<input id="lgPass" class="lt-input" type="password" autocomplete="current-password" required aria-describedby="gvErr"></div>
+                      <p class="lt-err" id="gvErr" role="alert"></p>
+                      <button class="lt-primary" type="submit" data-sfx="none">Vào bàn làm việc</button>
+                    </form>
+                    <p class="lt-note">${FI.info} Quên mật khẩu? Nhờ người quản trị trang của trường đặt lại.</p>
+                    <button type="button" class="lt-back" data-go="card">${FI.back}<span>Quay lại đăng nhập học sinh</span></button>
+                  </div>
+
+                  <!-- 3. Phụ huynh: mã phụ huynh -->
+                  <div class="lt-view" data-v="ph" hidden>
+                    <p class="lt-sub">Phụ huynh: nhập mã trên thẻ phụ huynh</p>
+                    <form id="phLoginForm" class="lt-form" novalidate>
+                      <label class="lt-label" for="lgParent">Mã phụ huynh</label>
+                      <div class="lt-control">${FI.key}<input id="lgParent" class="lt-input mono" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="VD: PH-K3M-9QZ" required aria-describedby="phErr"></div>
+                      <p class="lt-err" id="phErr" role="alert"></p>
+                      <button class="lt-primary" type="submit" data-sfx="none">Xem việc học của con</button>
+                    </form>
+                    <p class="lt-note">${FI.lock} Mỗi mã chỉ mở được báo cáo của một học sinh. Thầy cô cấp mã mới khi cần.</p>
+                    <button type="button" class="lt-back" data-go="card">${FI.back}<span>Quay lại đăng nhập học sinh</span></button>
+                  </div>`;
 }

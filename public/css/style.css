@@ -1497,3 +1497,28 @@ body[data-role=ph] .sb-av{background:var(--coral)}
   .imap-scroll.can-swipe .imap-swipe{display:block;position:sticky;left:50%;bottom:10px;width:max-content;margin:-36px 0 10px;transform:translateX(-50%);z-index:9;background:rgba(15,23,42,.78);color:#fff;font:800 12.5px var(--f-body);padding:6px 12px;border-radius:999px;pointer-events:none;transition:opacity .4s}
   .imap-scroll.swiped .imap-swipe{opacity:0}
 }
+
+/* ===== Tài khoản thật (máy chủ): đăng nhập 3 vai trò, mã ẩn, quyền riêng tư ===== */
+.lt-alts{display:grid;gap:8px;margin-top:12px}
+.lt-alts .lt-alt{height:42px;font-size:14px}
+.sync-st{font-weight:700}
+.sync-st[data-st=offline]{color:#B45309}
+.sync-st[data-st=saving]{color:var(--ink-2)}
+.pin.masked{color:var(--ink-2);letter-spacing:.18em;user-select:none}
+.pin-big.masked{color:var(--ink-2)}
+.pin-toggle{margin-left:6px;font-size:12px}
+.lc-row code.pin-big{background:none;padding:0}
+.ph-card{border-color:#E7B98F}
+.ph-card .lc-h b{color:var(--coral-ink)}
+.consent{border:2px solid #CBD7F6;background:linear-gradient(180deg,#F6F8FF,#fff 60%)}
+.consent h2{font:700 20px var(--f-head);margin:0 0 6px;color:var(--blue-2)}
+.consent-list{margin:6px 0 10px;padding-left:20px;line-height:1.55}
+.consent-list li{margin:3px 0}
+.consent-ok{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:10px 12px;border-radius:12px;background:var(--paper-2);font-weight:700;cursor:pointer}
+.consent-ok input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--blue)}
+@media print{
+  body.printing-cards[data-print=hs] .cards-print.ph,body.printing-cards[data-print=ph] .cards-print.hs{display:none!important}
+}
+.gv-table td:first-child>b{white-space:nowrap}
+.ph-card .lc-row span{white-space:nowrap;margin-right:8px}
+.ph-card .pin-big{font-size:18px!important;letter-spacing:.1em;white-space:nowrap}

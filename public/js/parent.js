@@ -27,9 +27,43 @@ function render() {
   <div class="gv-head"><div><p class="kicker">Góc phụ huynh</p><h1>${{ 'bao-cao': 'Báo cáo học tập của con', 'tap-trung': 'Giờ học tập trung', tin: 'Nhắn tin với giáo viên' }[tab] || 'Báo cáo học tập của con'}</h1></div>
     <div class="row"><span class="pill">👧 ${esc(kid?.name || 'Học sinh')} · Lớp ${esc(kid?.className || '')}</span>${f.on ? '<span class="pill ok">🎯 Đang bật giờ học tập trung</span>' : ''}${unread ? `<a class="pill warn" href="#/ph/tin">✉️ ${unread} tin từ thầy cô</a>` : ''}</div></div>
   ${unseen > 0 ? `<div class="alert" role="alert"><b>⚠️ Con đã rời trang học ${unseen} lần trong giờ học tập trung.</b> Lần gần nhất: ${hms(myLog.at(-1).leftAt)} (${dur(myLog.at(-1).seconds)}). <a href="#/ph/tap-trung">Xem nhật ký →</a></div>` : ''}
+  ${Store.consentAt(sid) ? '' : consentCard(kid)}
   <div id="phBody"></div>
-  <p class="tiny demo-note">Báo cáo của học sinh đang đăng nhập trên máy này. Bản chạy thử lưu dữ liệu trong trình duyệt.</p>`;
+  <p class="tiny demo-note">${Store.serverMode()
+    ? '🔒 Dữ liệu của con lưu trên máy chủ của nhà trường; chỉ thầy cô dạy lớp và phụ huynh của em xem được.'
+    : 'Báo cáo của học sinh đang đăng nhập trên máy này. Bản chạy thử lưu dữ liệu trong trình duyệt.'}</p>`;
+  bindConsent(sid);
   ({ 'bao-cao': tabReport, 'tap-trung': tabFocus, tin: tabMsg }[tab] || tabReport)($('#phBody'), sid, kid);
+}
+
+const act = (pr, ok) => Promise.resolve(pr)
+  .then((r) => { if (ok) toast(ok); return r; })
+  .catch((e) => toast('⚠️ ' + (e?.message || 'Chưa lưu được, anh/chị thử lại nhé.')));
+
+// ---------- QUYỀN RIÊNG TƯ: xin phụ huynh đồng ý trước khi dùng dữ liệu của con ----------
+// Dữ liệu của học sinh lớp 7 là dữ liệu cá nhân của trẻ em: cần sự đồng ý của cha/mẹ (người giám hộ) và của chính em.
+function consentCard(kid) {
+  const name = esc(kid?.name || 'học sinh');
+  return `<section class="card consent ph-keep" id="consentCard" aria-labelledby="consentH">
+    <h2 id="consentH">🔒 Quyền riêng tư của con – xin anh/chị xác nhận</h2>
+    <p>Để giúp con chuẩn bị bài, Học Bàn lưu những thông tin sau của em <b>${name}</b>:</p>
+    <ul class="consent-list">
+      <li><b>Họ tên, lớp</b> – do thầy cô nhập khi tạo lớp.</li>
+      <li><b>Quá trình học</b> – bước đã xem, câu trả lời, điểm Thử sức, ngày học, thắc mắc ghi trong Sổ chuẩn bị.</li>
+      <li><b>Tin nhắn</b> giữa phụ huynh và thầy cô.</li>
+      <li><b>Nhật ký Giờ học tập trung</b> – chỉ khi anh/chị tự bật: lúc con rời trang học và lúc quay lại. Học Bàn không quay màn hình và không biết con mở trang nào khác.</li>
+    </ul>
+    <p><b>Ai xem được:</b> thầy cô dạy lớp và phụ huynh của em. Không dùng để quảng cáo, không chia sẻ cho bên khác.
+      <b>Lưu ở đâu:</b> máy chủ của nhà trường. <b>Quyền của anh/chị:</b> xem toàn bộ dữ liệu của con ở trang này; nhắn thầy cô để sửa, xóa hẳn dữ liệu của con hoặc rút lại sự đồng ý bất cứ lúc nào.</p>
+    <label class="consent-ok"><input type="checkbox" id="cOk"> <span>Tôi là cha, mẹ hoặc người giám hộ của em ${name}, đã đọc và đồng ý. Con cũng đã được giải thích và đồng ý.</span></label>
+    <div class="row"><button class="btn primary" id="cBtn" disabled>Xác nhận đồng ý</button><a class="btn ghost" href="#/ph/tin">Hỏi thầy cô trước</a></div>
+    <p class="tiny">Theo quy định về bảo vệ dữ liệu cá nhân của trẻ em (Nghị định 13/2023/NĐ-CP): xử lí dữ liệu của trẻ từ đủ 7 tuổi cần sự đồng ý của trẻ và của cha, mẹ hoặc người giám hộ.</p>
+  </section>`;
+}
+function bindConsent(sid) {
+  const ok = $('#cOk'), btn = $('#cBtn'); if (!ok) return;
+  ok.onchange = () => { btn.disabled = !ok.checked; };
+  btn.onclick = () => { btn.disabled = true; act(Store.giveConsent(sid).then(() => render()), 'Cảm ơn anh/chị đã xác nhận. Chúc con học tốt!'); };
 }
 
 // ---------- BÁO CÁO ----------
@@ -85,9 +119,13 @@ function tabFocus(box, sid) {
     ${log.length ? `<div class="scroll"><table class="gv-table"><thead><tr><th>Ngày</th><th>Rời trang lúc</th><th>Quay lại lúc</th><th>Thời gian rời</th><th>Đang ở trang</th></tr></thead>
       <tbody>${log.map((x, i) => `<tr class="${i < log.length - Math.min(f.seen || 0, log.length) ? 'new' : ''}"><td>${dmy(x.leftAt)}</td><td>${hms(x.leftAt)}</td><td>${hms(x.backAt)}</td><td class="${x.seconds >= 60 ? 'bad' : ''}">${dur(x.seconds)}</td><td>${esc(pageName(x.page))}</td></tr>`).join('')}</tbody></table></div>`
     : '<p class="tiny">Chưa có lần rời trang nào được ghi nhận.</p>'}</section>`;
-  $('#fSwitch').onclick = () => { const on = !Store.focus().on; Store.setFocus({ on }); toast(on ? 'Đã bật Giờ học tập trung.' : 'Đã tắt Giờ học tập trung.'); };
-  $('#fSeen').onclick = () => Store.setFocus({ seen: Store.focus().log.filter((x) => x.studentId === sid).length });
-  $('#fClear').onclick = (e) => { const b = e.currentTarget; if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Bấm lần nữa để xóa'; return; } Store.setFocus({ log: Store.focus().log.filter((x) => x.studentId !== sid), seen: 0 }); };
+  $('#fSwitch').onclick = () => {
+    const on = !Store.focus().on;
+    if (on && !Store.consentAt(sid)) { toast('Anh/chị xác nhận đồng ý ở khung “Quyền riêng tư của con” phía trên trước khi bật nhé.'); $('#cOk')?.focus(); return; }
+    act(Store.setFocus({ on }), on ? 'Đã bật Giờ học tập trung.' : 'Đã tắt Giờ học tập trung.');
+  };
+  $('#fSeen').onclick = () => act(Store.setFocus({ seen: Store.focus().log.filter((x) => x.studentId === sid).length }));
+  $('#fClear').onclick = (e) => { const b = e.currentTarget; if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Bấm lần nữa để xóa'; return; } act(Store.clearFocusLog(sid), 'Đã xóa nhật ký.'); };
 }
 function pageName(h) {
   const [, p, a, b] = String(h).split('/');
@@ -113,5 +151,5 @@ function tabMsg(box, sid, kid) {
   Store.markRead(sid, 'gv');
   const list = $('#phMsgs'); list.scrollTop = list.scrollHeight;
   $$('[data-q]', box).forEach((b) => (b.onclick = () => { $('#phForm').t.value = quick[+b.dataset.q]; $('#phForm').t.focus(); }));
-  $('#phForm').onsubmit = (e) => { e.preventDefault(); const t = e.target.t.value.trim(); if (!t) return; e.target.t.value = ''; document.activeElement?.blur(); Store.sendMessage({ studentId: sid, from: 'ph', text: t }); toast('Đã gửi tin nhắn tới thầy cô.'); };
+  $('#phForm').onsubmit = (e) => { e.preventDefault(); const t = e.target.t.value.trim(); if (!t) return; e.target.t.value = ''; document.activeElement?.blur(); act(Store.sendMessage({ studentId: sid, from: 'ph', text: t }), 'Đã gửi tin nhắn tới thầy cô.'); };
 }

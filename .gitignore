@@ -3,3 +3,6 @@ node_modules/
 data/tts-cache/
 data/backups/
 dist/
+data/*.db
+data/*.db-wal
+data/*.db-shm

@@ -7,10 +7,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build:static": "node tools/build-static.js"
+    "build:static": "node tools/build-static.js",
+    "add-teacher": "node tools/add-teacher.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0"
